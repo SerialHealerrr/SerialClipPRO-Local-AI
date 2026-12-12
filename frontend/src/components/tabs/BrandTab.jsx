@@ -4,14 +4,13 @@ import { apiFetch, API_BASE_URL } from '../../api';
 import { useI18n } from '../../i18n/useI18n';
 import { TituloCompacto } from '../layout/TituloCompacto';
 import { BrandRange } from './BrandRange';
-import { FONTES_LEGENDA as FONTES, margemLateralPct } from '../../legendas';
+import { CORES_LEGENDA, FONTES_LEGENDA as FONTES, margemLateralPct, posicaoLegendaCss } from '../../legendas';
 import { ZONAS_PLATAFORMAS, centroDaLegenda, conflitoDaLegenda } from '../../zonasPlataformas';
 
 // Textos em marca.estilos.*; o exemplo é "antes / palavra falada / depois" para destacar a do meio.
 const ESTILOS_LEGENDA = ['destaque', 'classico'];
 const POSICOES = ['divisao', 'manual', 'topo'];
-const CORES = { amarelo: '#ffff00', branco: '#ffffff', ciano: '#00ffff', lima: '#b3ff33', rosa: '#ff69b4',
-  laranja: '#ff9500', vermelho: '#ff4d4d', azul: '#60a5fa', lilas: '#c4b5fd', dourado: '#ffd166' };
+const CORES = CORES_LEGENDA;
 const POSICOES_LEGENDA = ['embaixo', 'divisao', 'topo', 'automatica', 'manual'];
 // A plataforma vista na simulação fica neste navegador: é só para conferir, não vai para o corte.
 const CHAVE_ZONA = 'clippro.zonaPlataforma';
@@ -164,9 +163,7 @@ export function BrandTab({ compacto = false }) {
     ? conflitoDaLegenda(zonaAtual, centroDaLegenda(config), { tamanho: tamanhoLegenda, margem: margemLegenda }) : null;
   const conflitoTitulo = zonaAtual && mostrarTitulo
     ? conflitoDaLegenda(zonaAtual, config.altura_titulo ?? 22, { tamanho: tamanhoTitulo, margem: margemLateralPct(100) }) : null;
-  const posicaoExemplo = config?.posicao_legenda === 'manual' ? { top: `${config.altura_legenda}%`, transform: 'translateY(-50%)' }
-    : config?.posicao_legenda === 'topo' ? { top: '3.4722%' }
-      : config?.posicao_legenda === 'divisao' ? { top: '31.6667%', transform: 'translateY(-50%)' } : { bottom: '3.4722%' };
+  const posicaoExemplo = posicaoLegendaCss(config);
   // No Compacto, sem o card externo: os cards de dentro ficam direto na página, com o título padrão.
   return <section className={compacto ? '' : 'w-full lg:w-[94%] mx-auto bg-[#0a0712] border border-[#1b1528] p-6 rounded-2xl'}>
     {compacto ? <TituloCompacto titulo={t('marca.titulo')} subtitulo={t('marca.descricao')} secao="marca" /> : <>

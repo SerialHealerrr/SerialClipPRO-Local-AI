@@ -34,6 +34,39 @@ const edicao = corte => JSON.stringify([corte.legendas, corte.inicio_corte, cort
 const LIMITE_TITULO = 70;
 const limparTitulo = texto => texto.replace(/[\r\n<>{}\\]+/g, ' ').replace(/ {2,}/g, ' ').slice(0, LIMITE_TITULO);
 
+/** Abas das etapas do corte: ① Texto e ② Enquadramento; ③ Efeitos aparece como "em breve". */
+function EtapasCorte({ etapa, onEtapa, enquadramentoAlterado }) {
+  const { t } = useI18n();
+  const etapas = [['texto', '①'], ['enquadramento', '②'], ['efeitos', '③']];
+  function teclado(event) {
+    const ativas = ['texto', 'enquadramento'];
+    const passo = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+    if (!passo) return;
+    event.preventDefault();
+    const proxima = ativas[(ativas.indexOf(etapa) + passo + ativas.length) % ativas.length];
+    onEtapa(proxima);
+    document.getElementById(`aba-etapa-${proxima}`)?.focus();
+  }
+  return <div role="tablist" aria-label={t('revisao.etapas.titulo')} onKeyDown={teclado}
+    className="mb-5 grid grid-cols-3 gap-1 rounded-xl border border-purple-800/60 bg-[#05070b]/80 p-1">
+    {etapas.map(([id, numero]) => {
+      const futura = id === 'efeitos';
+      const ativa = etapa === id;
+      return <button key={id} id={`aba-etapa-${id}`} type="button" role="tab" aria-selected={ativa}
+        aria-controls={futura ? undefined : `etapa-${id}`} tabIndex={ativa ? 0 : -1} disabled={futura}
+        title={futura ? t('revisao.etapas.emBreveDica') : undefined}
+        onClick={() => onEtapa(id)}
+        className={`flex items-center justify-center gap-2 rounded-lg px-2 py-2 text-xs sm:text-sm font-bold whitespace-nowrap transition ${ativa
+          ? 'bg-gradient-to-r from-[#9333ea]/40 to-[#00ffff]/25 text-white shadow'
+          : futura ? 'cursor-not-allowed text-slate-500' : 'text-slate-400 hover:bg-[#0e0a1a] hover:text-slate-200'}`}>
+        <span aria-hidden="true">{numero}</span>{t(`revisao.etapas.${id}`)}
+        {id === 'enquadramento' && enquadramentoAlterado && <span className="text-[10px] font-normal text-cyan-300">· {t('revisao.enquadramentoAlterado')}</span>}
+        {futura && <span className="rounded-full border border-slate-600 px-1.5 text-[10px] font-normal">{t('revisao.etapas.emBreve')}</span>}
+      </button>;
+    })}
+  </div>;
+}
+
 export function ReviewTab({ detalhesClips = {}, ordenarPorNota = false, compacto = false }) {
   const [clips, setClips] = useState([]);
   const [corte, setCorte] = useState(null);
@@ -44,6 +77,8 @@ export function ReviewTab({ detalhesClips = {}, ordenarPorNota = false, compacto
   // Enquadramento individual do corte aberto; só vai no pedido se for alterado.
   const [enquadramento, setEnquadramento] = useState(null);
   const [enquadramentoAlterado, setEnquadramentoAlterado] = useState(false);
+  // Etapa do editor: ① Texto (legendas e título) ou ② Enquadramento. ③ Efeitos ainda não existe.
+  const [etapa, setEtapa] = useState('texto');
   const [erroOriginal, setErroOriginal] = useState(false);
   const [aparencia, setAparencia] = useState(null);
   // Compacto em tela larga: o editor ocupa a tela, sem rolar, e o enquadramento usa o Estúdio na
@@ -57,7 +92,6 @@ export function ReviewTab({ detalhesClips = {}, ordenarPorNota = false, compacto
   const [erroAparencia, setErroAparencia] = useState(false);
   const modal = useRef(null);
   const player = useRef(null);
-  const mediaBox = useRef(null);
   const reproduzindoSelecao = useRef(false);
   const estavaExecutando = useRef(false);
   const { ask } = useDialog();
@@ -105,7 +139,7 @@ export function ReviewTab({ detalhesClips = {}, ordenarPorNota = false, compacto
       setCorte(aberto);
       comoAbriu.current = edicao(aberto);
       setEnquadramento(configParaEnquadramento(dados.config));
-      setEnquadramentoAlterado(false); setErroOriginal(false);
+      setEnquadramentoAlterado(false); setErroOriginal(false); setEtapa('texto');
       reproduzindoSelecao.current = false;
       setTime(dados.inicio_corte ?? 0); setMessage('');
       setAparencia(null); setErroAparencia(false);
@@ -209,13 +243,16 @@ export function ReviewTab({ detalhesClips = {}, ordenarPorNota = false, compacto
           </div>
         </div>
         <p role="status" className="text-cyan-300">{message}</p>
-        {/* Compacto: a coluna do vídeo base tem 3/8 da largura, mas encolhe em janelas baixas para o
-            enquadramento manter os 470 px dele e tudo caber na altura, sem rolar a janela. */}
-        <div style={horizontal ? { gridTemplateColumns: 'min(calc((100% - 24px) * 3 / 8), calc((96vh - 640px) * 16 / 9)) minmax(0, 1fr)' } : undefined}
+        {/* Etapas do corte no topo: o vídeo e os limites ficam sempre à vista; embaixo troca só o painel.
+            Os dois painéis continuam montados (escondidos), para não perder o que foi mexido. */}
+        <EtapasCorte etapa={etapa} onEtapa={setEtapa} enquadramentoAlterado={enquadramentoAlterado} />
+        {/* Em cima, o vídeo base e o card da prévia vertical com o título e os limites; embaixo, as etapas.
+            Compacto: o vídeo base tem 3/8 da largura, mas encolhe em janelas baixas (nunca abaixo de 280 px). */}
+        <div style={horizontal ? { gridTemplateColumns: 'min(calc((100% - 24px) * 3 / 8), max(280px, calc((96vh - 700px) * 16 / 9))) minmax(0, 1fr)' } : undefined}
           className={horizontal
-          ? 'grid min-h-0 flex-1 grid-rows-[auto_minmax(470px,1fr)] gap-x-6 gap-y-3'
+          ? 'grid gap-x-6 gap-y-3 items-start'
           : 'grid lg:grid-cols-[minmax(0,9fr)_minmax(0,11fr)] gap-x-6 gap-y-2 items-start'}>
-          <div className="min-w-0 lg:col-start-1 lg:row-start-1"><span className="block mb-1 text-center text-[10px] text-slate-400">{t('revisao.base')}</span><div ref={mediaBox} className="relative overflow-hidden rounded-xl border border-purple-800/60 bg-black">
+          <div className="min-w-0 lg:col-start-1 lg:row-start-1"><span className="block mb-1 text-center text-[10px] text-slate-400">{t('revisao.base')}</span><div className="relative overflow-hidden rounded-xl border border-purple-800/60 bg-black">
             <video ref={player} controls preload="metadata" className="w-full" src={`${API_BASE_URL}/revisao/clips/${corte.id}/original`}
               onLoadedMetadata={e => { e.currentTarget.currentTime = corte.inicio_corte; }}
               onTimeUpdate={e => {
@@ -226,18 +263,17 @@ export function ReviewTab({ detalhesClips = {}, ordenarPorNota = false, compacto
                 }
                 setTime(video.currentTime);
               }} />
-            {aparencia?.mostrar_titulo && corte.titulo.trim() && <p data-testid="titulo-no-video" className="pointer-events-none absolute top-3 left-2 right-2 text-center text-white font-bold text-lg" style={{ textShadow: '1px 1px 3px black' }}>{corte.titulo}</p>}
             <p className="pointer-events-none absolute bottom-14 left-2 right-2 text-center text-yellow-300 font-bold text-xl" style={{ textShadow: '1px 1px 3px black' }}>{atual?.text}</p>
           </div>
             <p className="mt-2 text-center text-xs text-cyan-300">{t('revisao.posicaoAtual', { tempo: time.toFixed(2) })}</p>
 
           </div>
           <ReviewCutRange corte={corte} mediaUrl={`${API_BASE_URL}/revisao/clips/${corte.id}/original`}
-            mediaBox={mediaBox} sourcePlayer={player}
-            onChange={(inicio, fim) => { reproduzindoSelecao.current = false; setCorte(prev => ({ ...prev, inicio_corte: inicio, fim_corte: fim })); }} />
-          <div style={horizontal ? { height: 'auto' } : undefined} className="review-editor-panel min-w-0 lg:col-start-1 lg:row-start-2 rounded-xl border border-purple-500/50 bg-purple-950/20 p-3 sm:p-4">
-            {/* Título do corte: o mesmo campo vale com a legenda ligada ou não; vazio, o corte sai sem título. */}
-            <label className="mb-3 block shrink-0 rounded-xl border border-cyan-500/40 bg-cyan-950/20 p-2 text-xs font-semibold text-cyan-200">
+            sourcePlayer={player} aparencia={aparencia}
+            onChange={(inicio, fim) => { reproduzindoSelecao.current = false; setCorte(prev => ({ ...prev, inicio_corte: inicio, fim_corte: fim })); }}>
+            {/* Título do corte, solto dentro do card da prévia (sem card próprio): vale com a legenda ligada ou
+                não; vazio, o corte sai sem título. */}
+            <label className="block text-xs font-semibold text-cyan-200">
               <span className="flex items-center justify-between gap-2">{t('revisao.tituloVideo')}
                 <span className="font-mono font-normal text-slate-400">{corte.titulo.length}/{LIMITE_TITULO}</span></span>
               <input type="text" value={corte.titulo} maxLength={LIMITE_TITULO} placeholder={t('revisao.tituloPlaceholder')}
@@ -247,8 +283,19 @@ export function ReviewTab({ detalhesClips = {}, ordenarPorNota = false, compacto
                 {t(aparencia && !aparencia.mostrar_titulo ? 'revisao.tituloDesligado' : 'revisao.tituloDica')}
               </span>
             </label>
-            <h4 className="mb-3 text-center text-base font-bold text-purple-200">{t('revisao.textoSincronizacao')}</h4>
-            <div className="min-h-0 flex-1 overflow-y-auto space-y-2 pr-2">
+            <p className="text-xs leading-relaxed text-slate-400">{t('revisao.previaVerticalDica')}</p>
+            {aparencia && !aparencia.mostrar_titulo && <p className="text-xs text-amber-300">{t('revisao.previaSemTitulo')}</p>}
+            <details className="shrink-0 text-xs text-slate-300">
+              <summary className="cursor-pointer text-cyan-200">{t('revisao.aparenciaTitulo')}</summary>
+              <p className="mt-2 leading-relaxed">{aparencia ? resumoLegenda(aparencia, t)
+                : t(erroAparencia ? 'revisao.aparenciaIndisponivel' : 'revisao.aparenciaCarregando')}</p>
+            </details>
+          </ReviewCutRange>
+          <div id="etapa-texto" role="tabpanel" aria-labelledby="aba-etapa-texto" hidden={etapa !== 'texto'}
+            className={`review-editor-panel min-w-0 ${horizontal ? 'col-span-2' : 'lg:col-span-2 lg:row-start-3'} rounded-xl border border-purple-500/50 bg-purple-950/20 p-3 sm:p-4`}>
+            <div className="flex min-h-0 flex-1 flex-col">
+            <h4 className="mb-3 w-full max-w-[520px] shrink-0 text-center text-base font-bold text-purple-200">{t('revisao.textoSincronizacao')}</h4>
+            <div className="min-h-0 w-full max-w-[520px] flex-1 overflow-y-auto space-y-2 pr-2">
             {corte.legendas.map((g,i) => <div key={i} className={`rounded-xl border p-2 ${atual === g ? 'border-cyan-400 bg-cyan-950/30' : 'border-purple-700/60 bg-[#151024]'}`}>
               <div className="mb-1.5 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-slate-200">
                 <p className="mr-auto font-bold uppercase tracking-wide text-cyan-300">{t('revisao.legenda', { numero: i + 1 })}</p>
@@ -272,15 +319,12 @@ export function ReviewTab({ detalhesClips = {}, ordenarPorNota = false, compacto
             </div>)}
             <button className="w-full rounded-lg border border-dashed border-cyan-400/70 bg-cyan-950/40 px-4 py-3 text-sm font-semibold text-cyan-200 hover:bg-cyan-900/50 focus-visible:outline-2 focus-visible:outline-cyan-400" onClick={() => setCorte(prev => ({ ...prev, legendas: [...prev.legendas, { start: time, end: Math.min(prev.duracao,time+1), text: t('revisao.novaLegenda') }].sort((a,b) => a.start-b.start) }))}>+ {t('revisao.adicionar')}</button>
             </div>
-            <details className="mt-3 shrink-0 text-xs text-slate-300">
-              <summary className="cursor-pointer text-cyan-200">{t('revisao.aparenciaTitulo')}</summary>
-              <p className="mt-2 leading-relaxed">{aparencia ? resumoLegenda(aparencia, t)
-                : t(erroAparencia ? 'revisao.aparenciaIndisponivel' : 'revisao.aparenciaCarregando')}</p>
-            </details>
+            </div>
           </div>
           {horizontal ? (
-            <section ref={quadroRef} style={{ height: 'auto' }}
-              className="review-editor-panel min-w-0 col-start-2 row-start-2 gap-2 rounded-xl border border-purple-500/50 bg-purple-950/20 p-3">
+            <section id="etapa-enquadramento" role="tabpanel" aria-labelledby="aba-etapa-enquadramento" hidden={etapa !== 'enquadramento'}
+              ref={quadroRef}
+              className="review-editor-panel min-w-0 col-span-2 gap-2 rounded-xl border border-purple-500/50 bg-purple-950/20 p-3">
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                 <h4 className="text-base font-bold text-purple-200">
                   {t('revisao.enquadramento')}
@@ -305,7 +349,8 @@ export function ReviewTab({ detalhesClips = {}, ordenarPorNota = false, compacto
               </div>
             </section>
           ) : (
-            <div className="min-w-0 lg:col-start-2 lg:row-start-2">
+            <div id="etapa-enquadramento" role="tabpanel" aria-labelledby="aba-etapa-enquadramento" hidden={etapa !== 'enquadramento'}
+              className="min-w-0 lg:col-span-2 lg:row-start-3">
               <section className="review-editor-panel review-framing-panel rounded-xl border border-purple-500/50 bg-purple-950/20 p-3 sm:p-4">
                 <h4 className="text-center text-base font-bold text-purple-200">
                   {t('revisao.enquadramento')}

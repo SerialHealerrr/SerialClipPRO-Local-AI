@@ -140,17 +140,31 @@ describe('Revisão de Cortes: edição', () => {
   it('o enquadramento só vai no pedido quando foi mudado, e Desfazer volta ao salvo', async () => {
     const { aplicados } = backend();
     const janela = await abrirCorte1();
+    fireEvent.click(within(janela).getByRole('tab', { name: /Enquadramento/ }));
     const webcam = within(janela).getByRole('checkbox', { name: 'Webcam neste corte' });
     const desfazer = within(janela).getByRole('button', { name: 'Desfazer ajustes' });
     expect(desfazer.disabled).toBe(true);
     fireEvent.click(webcam);
-    expect(within(janela).getByText('· alterado')).toBeTruthy();
+    expect(within(janela).getAllByText('· alterado').length).toBeGreaterThan(0);
     fireEvent.click(desfazer);
     expect(webcam.checked).toBe(false);
     fireEvent.click(webcam);
     fireEvent.click(within(janela).getByRole('button', { name: 'Aplicar Correções' }));
     await waitFor(() => expect(aplicados).toHaveLength(1));
     expect(aplicados[0].enquadramento.modo_estudio_ativo).toBe(true);
+  });
+
+  it('o editor abre na etapa Texto; Enquadramento troca o painel e Efeitos ainda não abre', async () => {
+    backend();
+    const janela = await abrirCorte1();
+    const [texto, enquadramento, efeitos] = within(janela).getAllByRole('tab');
+    expect(texto.getAttribute('aria-selected')).toBe('true');
+    expect(within(janela).getByRole('tabpanel').id).toBe('etapa-texto');
+    expect(efeitos.disabled).toBe(true);
+    fireEvent.click(enquadramento);
+    expect(within(janela).getByRole('tabpanel').id).toBe('etapa-enquadramento');
+    fireEvent.keyDown(enquadramento, { key: 'ArrowRight' });
+    expect(texto.getAttribute('aria-selected')).toBe('true');
   });
 
   it('Voltar sem mudança fecha direto, sem perguntar', async () => {
@@ -184,9 +198,10 @@ describe('Revisão de Cortes: título no vídeo', () => {
       const janela = await abrirCorte1({ ask: vi.fn(async () => true) });
       const campo = within(janela).getByRole('textbox', { name: /Título no vídeo/ });
       expect(campo.value).toBe('O chefe caiu');
-      await waitFor(() => expect(within(janela).getByTestId('titulo-no-video').textContent).toBe('O chefe caiu'));
+      await waitFor(() => expect(within(janela).getByTestId('titulo-na-previa').textContent).toBe('O chefe caiu'));
       fireEvent.change(campo, { target: { value: 'Caiu {de}\nnovo' } });
       expect(campo.value).toBe('Caiu de novo');
+      expect(within(janela).getByTestId('titulo-na-previa').textContent).toBe('Caiu de novo');
       fireEvent.click(within(janela).getByRole('button', { name: 'Aplicar Correções' }));
       await waitFor(() => expect(aplicados).toHaveLength(1));
       expect(aplicados[0].titulo).toBe('Caiu de novo');
@@ -197,7 +212,8 @@ describe('Revisão de Cortes: título no vídeo', () => {
     const { aplicados } = backend();
     const janela = await abrirCorte1({ ask: vi.fn(async () => true) });
     expect(await within(janela).findByText(/O título está desligado na Marca do Canal/)).toBeTruthy();
-    expect(within(janela).queryByTestId('titulo-no-video')).toBeNull();
+    expect(within(janela).queryByTestId('titulo-na-previa')).toBeNull();
+    expect(within(janela).getByText('Título desligado na Marca do Canal')).toBeTruthy();
     fireEvent.click(within(janela).getByRole('button', { name: 'Aplicar Correções' }));
     await waitFor(() => expect(aplicados).toHaveLength(1));
     expect(aplicados[0].titulo).toBe('');

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/useI18n';
+import { CORES_LEGENDA, FONTES_LEGENDA, margemLateralPct, posicaoLegendaCss } from '../../legendas';
 
 function Icon({ kind }) {
   return <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -11,7 +12,27 @@ function Icon({ kind }) {
   </svg>;
 }
 
-export function ReviewCutRange({ corte, mediaUrl, mediaBox, sourcePlayer, onChange }) {
+/** Título e legenda por cima de uma prévia 9:16, com a fonte, as cores, os tamanhos e as alturas da
+ *  Marca do Canal. Sem a aparência carregada, a legenda sai no estilo simples de antes. */
+function TextosNoCorte({ aparencia, titulo, legenda }) {
+  const fonte = FONTES_LEGENDA.find(f => f.id === aparencia?.fonte_legenda) || FONTES_LEGENDA[0];
+  const texto = cor => ({ fontFamily: `'${fonte.familia}', sans-serif`, fontWeight: fonte.peso, color: cor,
+    WebkitTextStroke: '0.65px #000', paintOrder: 'stroke fill', textShadow: '1px 2px 0 #000' });
+  const tamanhoLegenda = aparencia?.tamanho_legenda || 100;
+  const margemLegenda = margemLateralPct(tamanhoLegenda);
+  return <>
+    {aparencia?.mostrar_legenda !== false && legenda && <span className="pointer-events-none absolute text-center leading-snug"
+      style={{ ...texto(CORES_LEGENDA[aparencia?.cor_legenda] || CORES_LEGENDA.amarelo), fontSize: `${14.8148 * tamanhoLegenda / 100}cqw`,
+        left: `${margemLegenda}%`, right: `${margemLegenda}%`, ...posicaoLegendaCss(aparencia) }}>{legenda}</span>}
+    {aparencia?.mostrar_titulo && titulo?.trim() && <span data-testid="titulo-na-previa" className="pointer-events-none absolute text-center leading-snug"
+      style={{ ...texto(CORES_LEGENDA[aparencia.cor_titulo] || CORES_LEGENDA.branco), fontSize: `${14.8148 * (aparencia.tamanho_titulo || 100) / 100}cqw`,
+        left: `${margemLateralPct(100)}%`, right: `${margemLateralPct(100)}%`, top: `${aparencia.altura_titulo ?? 22}%`, transform: 'translateY(-50%)' }}>{titulo}</span>}
+  </>;
+}
+
+/** Card de cima da Revisão: prévia vertical do corte (com título e legenda) no centro, o que vier em
+ *  ``children`` à esquerda dela (o campo do título) e, embaixo, a linha do tempo com os limites do corte. */
+export function ReviewCutRange({ corte, mediaUrl, sourcePlayer, onChange, aparencia, children }) {
   const { t } = useI18n();
   const panel = useRef(null);
   const video = useRef(null);
@@ -26,17 +47,13 @@ export function ReviewCutRange({ corte, mediaUrl, mediaBox, sourcePlayer, onChan
   const subtitle = corte.legendas.find(g => position >= g.start && position < g.end)?.text;
 
   useEffect(() => {
-    const element = mediaBox.current;
-    const update = () => {
-      panel.current?.style.setProperty('--review-video-height', `${element.getBoundingClientRect().height}px`);
-      panel.current?.style.setProperty('--review-video-offset', `${element.getBoundingClientRect().top - element.parentElement.getBoundingClientRect().top}px`);
-      setTickCount(Math.max(3, Math.min(9, Math.floor((panel.current?.clientWidth ?? 600) / 80))));
-    };
+    const element = panel.current;
+    const update = () => setTickCount(Math.max(3, Math.min(9, Math.floor((element?.clientWidth ?? 600) / 80))));
     update();
     const observer = new ResizeObserver(update);
     observer.observe(element);
     return () => observer.disconnect();
-  }, [mediaBox]);
+  }, []);
 
   useEffect(() => {
     const source = sourcePlayer.current;
@@ -72,10 +89,14 @@ export function ReviewCutRange({ corte, mediaUrl, mediaBox, sourcePlayer, onChan
   const arrow = (edge, delta, label) => <button type="button" className={button} title={t(label)} aria-label={t(label)}
     disabled={edge === 'start' ? (delta < 0 ? start <= 0 : start >= end - .01) : (delta < 0 ? end <= start + .01 : end >= duration)}
     onClick={() => boundary(edge, (edge === 'start' ? start : end) + delta)}><Icon kind={delta < 0 ? 'left' : 'right'} /></button>;
-  return <section ref={panel} className="review-cut-range relative min-w-0 rounded-xl border border-purple-500/50 bg-purple-950/20 p-2.5 lg:col-start-2 lg:row-start-1" aria-label={t('revisao.limitesTitulo')}>
+  const exato = (edge, valor, minimo, maximo, cor, rotulo) => <input type="number" min={minimo} max={maximo} step="0.01" value={valor}
+    aria-label={t(rotulo)} onChange={e => { if (e.target.value !== '' && Number.isFinite(e.target.valueAsNumber)) boundary(edge, e.target.valueAsNumber); }}
+    className={`w-20 rounded border ${cor} bg-[#0e0a1a] px-1 py-0.5 text-[11px] text-cyan-300`} />;
+  return <section ref={panel} className="review-cut-range relative min-w-0 rounded-xl border border-purple-500/50 bg-purple-950/20 p-3 lg:col-start-2 lg:row-start-1" aria-label={t('revisao.limitesTitulo')}>
     <span className="absolute inset-x-0 -top-[18px] text-center text-[10px] text-slate-400">{t('revisao.previaApoio')}</span>
-    <div className="relative min-h-0 flex-1 flex justify-center">
-    <div className="review-reference-frame relative h-full max-w-full overflow-hidden rounded-lg bg-black" style={{ aspectRatio: '9 / 16' }}>
+    <div className="review-cut-range__topo grid min-h-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-4">
+    <div className="min-w-0 w-full max-w-[380px] justify-self-start overflow-y-auto flex flex-col gap-3">{children}</div>
+    <div className="review-reference-frame relative h-full shrink-0 overflow-hidden rounded-lg bg-black" style={{ aspectRatio: '9 / 16', containerType: 'inline-size' }}>
       <video ref={video} src={mediaUrl} preload="metadata" playsInline className="h-full w-full object-contain"
         onLoadedMetadata={e => { e.currentTarget.currentTime = start; }}
         onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)}
@@ -84,12 +105,9 @@ export function ReviewCutRange({ corte, mediaUrl, mediaBox, sourcePlayer, onChan
           if (!player.paused && player.currentTime >= end) { player.pause(); player.currentTime = end; }
           setPosition(player.currentTime);
         }} />
-      <p className="pointer-events-none absolute bottom-2 left-1 right-1 text-center font-bold text-yellow-300" style={{ textShadow: '1px 1px 3px black' }}>{subtitle}</p>
+      <TextosNoCorte aparencia={aparencia} titulo={corte.titulo} legenda={subtitle} />
     </div>
-    <div className="absolute bottom-0 inset-x-0 flex items-center justify-between gap-1 text-[10px] text-cyan-300">
-      <input type="number" min="0" max={end - .01} step="0.01" value={start} aria-label={t('revisao.inicioExato')} onChange={e => { if (e.target.value !== '' && Number.isFinite(e.target.valueAsNumber)) boundary('start', e.target.valueAsNumber); }} className="w-20 rounded border border-cyan-700 bg-[#0e0a1a] px-1 py-0.5" />
-      <input type="number" min={start + .01} max={duration} step="0.01" value={end} aria-label={t('revisao.fimExato')} onChange={e => { if (e.target.value !== '' && Number.isFinite(e.target.valueAsNumber)) boundary('end', e.target.valueAsNumber); }} className="w-20 rounded border border-purple-700 bg-[#0e0a1a] px-1 py-0.5" />
-    </div>
+    <div aria-hidden="true" />
     </div>
     <div className="review-trim-timeline" style={{ '--trim-start': `${left}%`, '--trim-width': `${right-left}%`, '--trim-position': `${Math.max(0, Math.min(100, 100*position/duration))}%` }}>
       <div className="review-trim-timeline__track" aria-hidden="true"><div className="review-trim-timeline__selection" /><div className="review-trim-timeline__position" /></div>
@@ -102,7 +120,8 @@ export function ReviewCutRange({ corte, mediaUrl, mediaBox, sourcePlayer, onChan
       <div className="flex justify-between pt-5 font-mono text-[9px] text-slate-500" aria-hidden="true">{Array.from({ length: tickCount }, (_, i) => <span key={i}>{(duration * i / (tickCount - 1)).toFixed(1)}</span>)}</div>
     </div>
     <div className="flex items-center justify-between gap-1">
-      <div className="flex gap-1">{arrow('start', -.1, 'revisao.anteciparInicio')}{arrow('start', .1, 'revisao.avancarInicio')}</div>
+      <div className="flex items-center gap-1">{arrow('start', -.1, 'revisao.anteciparInicio')}{arrow('start', .1, 'revisao.avancarInicio')}
+        {exato('start', start, 0, end - .01, 'border-cyan-700', 'revisao.inicioExato')}</div>
       <div className="flex gap-1">
       <button type="button" className={button} title={t(playing ? 'revisao.pausarSelecao' : 'revisao.reproduzirSelecao')} aria-label={t(playing ? 'revisao.pausarSelecao' : 'revisao.reproduzirSelecao')} onClick={toggle}><Icon kind={playing ? 'pause' : 'play'} /></button>
       <button type="button" className={button} title={t('revisao.restaurarLimites')} aria-label={t('revisao.restaurarLimites')} onClick={() => {
@@ -110,7 +129,8 @@ export function ReviewCutRange({ corte, mediaUrl, mediaBox, sourcePlayer, onChan
         onChange(initialStart, corte.fim_inicial ?? duration); seek(initialStart);
       }}><Icon kind="reset" /></button>
       </div>
-      <div className="flex gap-1">{arrow('end', -.1, 'revisao.anteciparFim')}{arrow('end', .1, 'revisao.avancarFim')}</div>
+      <div className="flex items-center gap-1">{exato('end', end, start + .01, duration, 'border-purple-700', 'revisao.fimExato')}
+        {arrow('end', -.1, 'revisao.anteciparFim')}{arrow('end', .1, 'revisao.avancarFim')}</div>
     </div>
     <p className="text-center text-[10px] text-cyan-300">{t('revisao.duracaoSelecao', { duracao: (end-start).toFixed(2) })}</p>
   </section>;
