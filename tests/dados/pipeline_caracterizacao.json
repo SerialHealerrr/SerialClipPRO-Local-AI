@@ -132,7 +132,8 @@
     "modo": "hibrido",
     "limite_amostras": 12,
     "idioma": "pt",
-    "foco": "jogadas"
+    "foco": "jogadas",
+    "trechos": null
    }
   ],
   "legendas": [
@@ -460,7 +461,8 @@
     "modo": "hibrido",
     "limite_amostras": 12,
     "idioma": "pt",
-    "foco": "jogadas"
+    "foco": "jogadas",
+    "trechos": null
    }
   ],
   "legendas": [
@@ -876,7 +878,8 @@
     "modo": "hibrido",
     "limite_amostras": 12,
     "idioma": "pt",
-    "foco": "jogadas"
+    "foco": "jogadas",
+    "trechos": null
    }
   ],
   "legendas": [
@@ -1147,7 +1150,8 @@
     "modo": "hibrido",
     "limite_amostras": 12,
     "idioma": "pt",
-    "foco": "jogadas"
+    "foco": "jogadas",
+    "trechos": null
    }
   ],
   "legendas": [
@@ -1389,7 +1393,8 @@
     "modo": "hibrido",
     "limite_amostras": 12,
     "idioma": "pt",
-    "foco": "jogadas"
+    "foco": "jogadas",
+    "trechos": null
    }
   ],
   "legendas": [
@@ -1601,7 +1606,8 @@
     "modo": "contexto",
     "limite_amostras": 12,
     "idioma": "pt",
-    "foco": "jogadas"
+    "foco": "jogadas",
+    "trechos": null
    }
   ],
   "legendas": [
@@ -1813,7 +1819,8 @@
     "modo": "picos",
     "limite_amostras": 12,
     "idioma": "pt",
-    "foco": "jogadas"
+    "foco": "jogadas",
+    "trechos": null
    }
   ],
   "legendas": [
@@ -2011,7 +2018,8 @@
     "modo": "hibrido",
     "limite_amostras": 12,
     "idioma": "pt",
-    "foco": "jogadas"
+    "foco": "jogadas",
+    "trechos": null
    }
   ],
   "legendas": [],

@@ -121,7 +121,7 @@ class PipelineTests(unittest.TestCase):
         self.addCleanup(encoders.redefinir)
 
     def simular(self, cpu_falha=False, cancelar=False, youtube=False, amd_disponivel=False, intel_disponivel=False, cortes=1,
-                medicao=MEDICAO_LOUDNORM, modo='picos'):
+                medicao=MEDICAO_LOUDNORM, modo='picos', trechos=None):
         """Executa o pipeline com a curadoria simulada; FFmpeg e renderização passam por executar()."""
         with tempfile.TemporaryDirectory() as pasta, contextlib.ExitStack() as stack:
             root = Path(pasta)
@@ -166,7 +166,7 @@ class PipelineTests(unittest.TestCase):
 
             stack.enter_context(patch.object(review, 'ROOT', root / 'cache_revisao'))
             stack.enter_context(patch.object(pipeline, 'PASTA_TEMP', str(cache)))
-            stack.enter_context(patch.object(pipeline, 'verificar_ollama'))
+            self.ollama = stack.enter_context(patch.object(pipeline, 'verificar_ollama'))
             stack.enter_context(patch.object(pipeline, 'PASTA_DESTINO', str(destino)))
             stack.enter_context(patch.object(pipeline, 'REPORT_DIR', root / 'relatorios'))
             stack.enter_context(patch.object(pipeline, 'obter_dimensoes_video', return_value=(1920, 1080)))
@@ -174,14 +174,14 @@ class PipelineTests(unittest.TestCase):
             stack.enter_context(patch.object(pipeline, 'carregar_config_estudio', return_value={}))
             stack.enter_context(patch.object(pipeline, 'executar_comando', side_effect=executar))
             stack.enter_context(patch.object(pipeline, 'validar_video'))
-            stack.enter_context(patch.object(pipeline, 'tem_audio', return_value=True))
+            self.tem_audio = stack.enter_context(patch.object(pipeline, 'tem_audio', return_value=True))
             self.preparar_youtube = stack.enter_context(
                 patch.object(pipeline, 'preparar_origem_youtube', return_value=('audio.m4a', 'video-only')))
             self.stream_youtube = stack.enter_context(
                 patch.object(pipeline, 'obter_stream_youtube', return_value=('audio-stream', 'video-stream')))
             entrada = 'https://youtube.com/watch?v=teste' if youtube else str(origem)
             with contextlib.redirect_stdout(io.StringIO()):
-                pipeline.executar_pipeline_background(entrada, cortes, modo_curadoria=modo)
+                pipeline.executar_pipeline_background(entrada, cortes, modo_curadoria=modo, trechos=trechos)
             self.assertEqual(antigo.read_bytes(), b'preservar')
             self.assertEqual(list(cache.iterdir()), [])
             self.assertFalse(estado_pipeline['executando'])
@@ -266,6 +266,16 @@ class PipelineTests(unittest.TestCase):
                 self.stream_youtube.assert_not_called()
                 self.assertEqual((self.chamadas[0]['fonte_audio'], self.chamadas[0]['fonte_video']),
                                  ('audio.m4a', 'video-only'))
+
+    def test_modo_manual_nao_consulta_o_ollama_e_aceita_video_sem_audio(self):
+        trechos = [{'inicio': 10.0, 'fim': 40.0}]
+        estado, _, _ = self.simular(modo='manual', trechos=trechos)
+        self.ollama.assert_not_called()
+        self.tem_audio.assert_not_called()
+        self.assertEqual((self.chamadas[0]['modo'], self.chamadas[0]['trechos']), ('manual', trechos))
+        self.assertNotIn('Erro', estado['status'])
+        self.simular(modo='picos')
+        self.ollama.assert_called_once()
 
     def test_youtube_contexto_baixa_o_audio(self):
         self.simular(youtube=True, modo='contexto')

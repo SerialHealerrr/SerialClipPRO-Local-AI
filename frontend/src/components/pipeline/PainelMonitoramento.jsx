@@ -33,8 +33,8 @@ export function PainelMonitoramento({ statusInfo, carregando, compacto = false }
           {t('pipeline.baixarRelatorio')}
         </a>}
         {statusInfo.resumo_curadoria?.mensagem && <p role="status" className={`text-xs mt-2 ${
-          statusInfo.resumo_curadoria.situacao === 'completa' && !statusInfo.resumo_curadoria.sugestoes
-            ? 'text-slate-300' : 'text-amber-400'}`}>
+          (statusInfo.resumo_curadoria.situacao === 'completa' && !statusInfo.resumo_curadoria.sugestoes)
+            || statusInfo.resumo_curadoria.situacao === 'manual' ? 'text-slate-300' : 'text-amber-400'}`}>
           {statusInfo.resumo_curadoria.mensagem}
         </p>}
         {Number.isInteger(statusInfo.resumo_curadoria?.analisadas) && <p className="text-xs text-slate-400 mt-2">

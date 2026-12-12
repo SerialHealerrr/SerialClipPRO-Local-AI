@@ -7,6 +7,7 @@ import { IDIOMAS as IDIOMAS_INTERFACE, traduzir } from '../../i18n/traduzir';
 import { usePreferencia, so } from '../../preferencias';
 // Idiomas que o Whisper reconhece na live (os nomes ficam em pipeline.idiomasLive.*) e plataformas de link.
 import { IDIOMAS_LIVE, PLATAFORMAS_LINK, plataformaDoLink } from '../../opcoesPipeline';
+import { MeusTrechos } from './MeusTrechos';
 
 // Pontos de partida editáveis (pipeline.presets.*). A IA recebe o texto como prioridade, não como molde.
 const PRESETS = ['nenhum', 'mmorpg', 'fps', 'chatting', 'podcast'];
@@ -33,18 +34,20 @@ export function PainelConfiguracoes({
   maxCortes, setMaxCortes, ignorarInicio, setIgnorarInicio,
   modoCuradoria, setModoCuradoria, termosJogo, setTermosJogo,
   idioma, setIdioma, foco, setFoco, limiteAmostras, setLimiteAmostras,
-  carregando, iniciar, statusInfo, compacto = false,
+  carregando, iniciar, statusInfo, compacto = false, manual,
 }) {
+  // "Eu marco os trechos": a IA não escolhe; o limite de cortes, o foco e a abertura não se aplicam.
+  const marcaManual = modoCuradoria === 'manual' && Boolean(manual);
   const { notify } = useDialog();
   const { t } = useI18n();
   const presetAtual = presetDoFoco(foco);
   const resumoAvancado = [
     // O idioma aparece sempre: é o ajuste que mais muda o resultado (legendas e curadoria).
     t(`pipeline.idiomaCurto.${idioma}`),
-    foco.trim() && (presetAtual === 'personalizado' ? t('pipeline.resumo.focoPersonalizado')
+    !marcaManual && foco.trim() && (presetAtual === 'personalizado' ? t('pipeline.resumo.focoPersonalizado')
       : t('pipeline.resumo.foco', { nome: t(`pipeline.presets.${presetAtual}.rotulo`) })),
     termosJogo.trim() && t('pipeline.resumo.termos'),
-    Number(ignorarInicio) > 0 && t('pipeline.resumo.abertura', { segundos: Number(ignorarInicio) }),
+    !marcaManual && Number(ignorarInicio) > 0 && t('pipeline.resumo.abertura', { segundos: Number(ignorarInicio) }),
   ].filter(Boolean).join(' · ');
   const [selecionandoArquivo, setSelecionandoArquivo] = React.useState(false);
   const entradas = React.useRef({ arquivo: '', url: '' });
@@ -114,6 +117,7 @@ export function PainelConfiguracoes({
       <option value="hibrido">{t(`pipeline.${compacto ? 'modosCurtos' : 'modos'}.hibrido`)}</option>
       <option value="contexto">{t(`pipeline.${compacto ? 'modosCurtos' : 'modos'}.contexto`)}</option>
       <option value="picos">{t(`pipeline.${compacto ? 'modosCurtos' : 'modos'}.picos`)}</option>
+      <option value="manual">{t(`pipeline.${compacto ? 'modosCurtos' : 'modos'}.manual`)}</option>
     </select>
   );
 
@@ -221,8 +225,11 @@ export function PainelConfiguracoes({
           </div>
         </div>
 
+        {/* Modo manual: no lugar do limite de cortes, os trechos marcados (cada um vira um corte). */}
+        {marcaManual && <MeusTrechos entrada={entrada} modoInput={modoInput} trechos={manual.trechos} setTrechos={manual.setTrechos}
+          carregando={carregando} aberto={manual.aberto} setAberto={manual.setAberto} />}
         {/* No Compacto, o título sai (fica só para leitores de tela) e o "Até N cortes" vai ao lado da barra. */}
-        <div className="flex flex-col gap-2 mb-4">
+        {!marcaManual && <div className="flex flex-col gap-2 mb-4">
           <div className={compacto ? 'sr-only' : 'flex flex-wrap justify-between items-center gap-2 text-xs'}>
             <label htmlFor="limite-cortes" className="text-slate-400 font-medium text-sm">{t('pipeline.limiteCortes')}</label>
             {!compacto && <span className="font-mono text-[#b3ff33] font-bold whitespace-nowrap">{t('pipeline.ateCortes', { total: maxCortes })}</span>}
@@ -240,16 +247,17 @@ export function PainelConfiguracoes({
             </div>
             {compacto && <span className="shrink-0 font-mono text-xs text-[#b3ff33] font-bold whitespace-nowrap">{t('pipeline.ateCortes', { total: maxCortes })}</span>}
           </div>
-        </div>
+        </div>}
       </div>
 
       {!compacto && <div className="flex items-center justify-between gap-2 mb-1">
         <label htmlFor="modo-curadoria" className="text-sm text-slate-400">{t('pipeline.selecaoCortes')}</label>
         {botaoComoFunciona}
       </div>}
-      <label className={`text-sm text-slate-400 flex flex-col gap-1 ${compacto && modoCuradoria !== 'contexto' ? '' : 'mb-3'}`}>
+      <label className={`text-sm text-slate-400 flex flex-col gap-1 ${compacto && modoCuradoria !== 'contexto' && !marcaManual ? '' : 'mb-3'}`}>
         {!compacto && seletorModo}
         {modoCuradoria === 'contexto' && <span className="text-sm">{t('pipeline.dicaContexto')}</span>}
+        {marcaManual && <span className="text-sm">{t('pipeline.dicaManual')}</span>}
       </label>
       {modoCuradoria === 'hibrido' && <details className="text-sm text-slate-400 mb-3 border border-[#1f1633] rounded-lg p-3">
         <summary className="cursor-pointer font-medium text-slate-300">{t('pipeline.analiseAvancada')}</summary>
@@ -276,7 +284,7 @@ export function PainelConfiguracoes({
         </select>
         <span>{t('pipeline.dicaIdiomaLive')}</span>
       </label>
-      <label className="text-sm text-slate-400 mb-3 flex flex-col gap-1">
+      {!marcaManual && <label className="text-sm text-slate-400 mb-3 flex flex-col gap-1">
         {t('pipeline.oQueProcurar')}
         <select value={presetAtual} disabled={carregando}
           onChange={e => { if (e.target.value !== 'personalizado') setFoco(t(`pipeline.presets.${e.target.value}.texto`)); }}
@@ -288,20 +296,20 @@ export function PainelConfiguracoes({
           placeholder={t('pipeline.placeholderFoco')}
           className="bg-[#0e0a1a] border border-[#1f1633] rounded p-2" />
         <span>{t('pipeline.dicaFoco')}</span>
-      </label>
+      </label>}
       <label className="text-sm text-slate-400 mb-3 flex flex-col gap-1">
         {t('pipeline.termos')}
         <input value={termosJogo} onChange={e => setTermosJogo(e.target.value)} maxLength={500} disabled={carregando}
           placeholder={t('pipeline.placeholderTermos')}
           className="bg-[#0e0a1a] border border-[#1f1633] rounded p-2" />
       </label>
-      <label className="text-sm text-slate-400 mb-3 flex flex-col gap-1">
+      {!marcaManual && <label className="text-sm text-slate-400 mb-3 flex flex-col gap-1">
         {t('pipeline.ignorarAbertura')}
         <input type="number" min="0" value={ignorarInicio}
           onChange={e => setIgnorarInicio(e.target.value)}
           className="bg-[#0e0a1a] border border-[#1f1633] rounded p-2" />
         <span>{t('pipeline.dicaAbertura')}</span>
-      </label>
+      </label>}
         </div>
       </details>
 

@@ -184,7 +184,11 @@ def obter_dimensoes_video(caminho_ou_url, execucao=None):
     return 1920, 1080
 
 def _preparar_fontes(entrada, modo_curadoria, pasta_temp, execucao):
-    """(áudio da análise, vídeo dos cortes) pela origem: YouTube, Twitch/Kick ou arquivo local."""
+    """(áudio da análise, vídeo dos cortes) pela origem: YouTube, Twitch/Kick ou arquivo local.
+
+    No modo manual, um arquivo sem áudio é aceito: os trechos já vêm marcados e o corte sai com
+    uma faixa de silêncio (vídeo de celular às vezes vem mudo).
+    """
     origem = plataforma(entrada)
     if origem != 'arquivo':
         if origem == 'youtube':
@@ -199,7 +203,7 @@ def _preparar_fontes(entrada, modo_curadoria, pasta_temp, execucao):
         audio_analise_path = video_corte_fonte
         registro.atividade('fonte', f"Usando o arquivo local: {video_corte_fonte}")
         # Sem fala não há transcrição nem curadoria: avisa já, em vez de um erro do FFmpeg depois.
-        if not tem_audio(video_corte_fonte, execucao):
+        if modo_curadoria != 'manual' and not tem_audio(video_corte_fonte, execucao):
             raise RuntimeError(tr('pipeline.arquivo_sem_audio'))
     return audio_analise_path, video_corte_fonte
 
@@ -317,7 +321,7 @@ def executar_pipeline_background(*args, **kwargs):
         return _executar_pipeline(*args, **kwargs)
 
 
-def _executar_pipeline(entrada: str, max_cortes: int, execucao=None, ignorar_inicio_segundos=600, modo_curadoria="picos", termos_jogo="", limite_amostras=40, idioma="pt", foco=""):
+def _executar_pipeline(entrada: str, max_cortes: int, execucao=None, ignorar_inicio_segundos=600, modo_curadoria="picos", termos_jogo="", limite_amostras=40, idioma="pt", foco="", trechos=None):
     execucao = execucao or reservar_execucao()
     if execucao is None:
         raise RuntimeError(tr('pipeline.em_andamento'))
@@ -340,10 +344,14 @@ def _executar_pipeline(entrada: str, max_cortes: int, execucao=None, ignorar_ini
             raise ValueError(tr('pipeline.entrada_invalida'))
         # Antes de baixar ou transcrever: sem espaço, a execução falharia no meio, depois de muito tempo.
         conferir_espaco(PASTA_TEMP)
-        modelo_llm = modelo_ia()
-        atualizar_estado(tr('status.verificando_ollama', modelo=modelo_llm), 1, 1)
-        verificar_ollama(execucao, modelo_llm)
-        registro.atividade('ia', f'[Curadoria] Ollama respondeu e {modelo_llm} está instalado. Iniciando preparação da mídia.')
+        if modo_curadoria == 'manual':
+            # Trechos marcados à mão: a IA não escolhe nada, então o Ollama nem precisa estar aberto.
+            registro.atividade('pipeline', f'[Manual] {len(trechos or [])} trecho(s) marcado(s); curadoria da IA desligada.')
+        else:
+            modelo_llm = modelo_ia()
+            atualizar_estado(tr('status.verificando_ollama', modelo=modelo_llm), 1, 1)
+            verificar_ollama(execucao, modelo_llm)
+            registro.atividade('ia', f'[Curadoria] Ollama respondeu e {modelo_llm} está instalado. Iniciando preparação da mídia.')
         # Rascunhos existentes permanecem disponíveis até exclusão explícita.
         # -------------------------------------------------------------
         # PASSO 1: Obtenção inteligente (Áudio leve para YT / CDN / Local)
@@ -362,7 +370,7 @@ def _executar_pipeline(entrada: str, max_cortes: int, execucao=None, ignorar_ini
         tempos[etapa_medida] = time.monotonic() - marco_etapa
         marco_etapa = time.monotonic()
         etapa_medida = "analise_e_extracao"
-        if modo_curadoria not in ("contexto", "hibrido", "picos"):
+        if modo_curadoria not in ("contexto", "hibrido", "picos", "manual") or (modo_curadoria == "manual" and not trechos):
             raise ValueError(tr('pipeline.modo_invalido'))
         # Os três modos usam a mesma curadoria: transcrevem (a fonte inteira ou
         # amostras), avaliam todos os trechos e escolhem os melhores pela nota.
@@ -370,7 +378,7 @@ def _executar_pipeline(entrada: str, max_cortes: int, execucao=None, ignorar_ini
             entrada, audio_analise_path, video_corte_fonte, pasta_temp,
             max_cortes, execucao, ignorar_inicio_segundos, termos_jogo,
             resolver_video=_resolvedor_de_links(entrada, modo_curadoria),
-            modo=modo_curadoria, limite_amostras=limite_amostras, idioma=idioma, foco=foco,
+            modo=modo_curadoria, limite_amostras=limite_amostras, idioma=idioma, foco=foco, trechos=trechos,
         )
 
         total_validos = len(cortes_validados)

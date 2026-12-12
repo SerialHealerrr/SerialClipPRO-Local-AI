@@ -14,7 +14,7 @@ export function PipelineTab({
   maxCortes, setMaxCortes, ignorarInicio, setIgnorarInicio,
   modoCuradoria, setModoCuradoria, termosJogo, setTermosJogo, detalhesClips = {}, ordenarPorNota, setOrdenarPorNota,
   idioma, setIdioma, foco, setFoco,
-  limiteAmostras, setLimiteAmostras,
+  limiteAmostras, setLimiteAmostras, manual,
   carregando, iniciarGeracao,
   statusInfo, estadoOllama,
   selecionados, toggleCheckbox, marcarVarios, exportarSelecionados,
@@ -78,7 +78,7 @@ export function PipelineTab({
           maxCortes={maxCortes} setMaxCortes={setMaxCortes} ignorarInicio={ignorarInicio} setIgnorarInicio={setIgnorarInicio}
           modoCuradoria={modoCuradoria} setModoCuradoria={setModoCuradoria} termosJogo={termosJogo} setTermosJogo={setTermosJogo}
           idioma={idioma} setIdioma={setIdioma} foco={foco} setFoco={setFoco}
-          limiteAmostras={limiteAmostras} setLimiteAmostras={setLimiteAmostras}
+          limiteAmostras={limiteAmostras} setLimiteAmostras={setLimiteAmostras} manual={manual}
           carregando={carregando} iniciar={iniciar} statusInfo={statusInfo} compacto={semHardware}
         />
 

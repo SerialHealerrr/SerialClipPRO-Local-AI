@@ -22,6 +22,8 @@ function Painel({ notify = vi.fn(), iniciar = vi.fn(), carregando = false, inici
   const [idioma, setIdioma] = useState('pt');
   const [foco, setFoco] = useState('');
   const [limiteAmostras, setLimiteAmostras] = useState(40);
+  const [trechos, setTrechos] = useState(inicial.trechos ?? []);
+  const [aberto, setAberto] = useState(false);
   return (
     <I18nContext.Provider value={{ idioma: 'pt-BR', setIdioma: vi.fn(), t }}>
       <DialogContext.Provider value={{ notify, ask: vi.fn() }}>
@@ -33,6 +35,7 @@ function Painel({ notify = vi.fn(), iniciar = vi.fn(), carregando = false, inici
           termosJogo={termosJogo} setTermosJogo={setTermosJogo} idioma={idioma} setIdioma={setIdioma}
           foco={foco} setFoco={setFoco} limiteAmostras={limiteAmostras} setLimiteAmostras={setLimiteAmostras}
           carregando={carregando} iniciar={iniciar} statusInfo={{ cancelando: false }}
+          manual={{ trechos, setTrechos, aberto, setAberto }}
         />
       </DialogContext.Provider>
     </I18nContext.Provider>
@@ -42,7 +45,12 @@ function Painel({ notify = vi.fn(), iniciar = vi.fn(), carregando = false, inici
 const campoDoLink = () => screen.getByRole('textbox', { name: /Link do vídeo/ });
 const botaoPlataforma = (nome) => screen.getByRole('button', { name: nome });
 
-beforeEach(() => window.localStorage.clear());
+beforeEach(() => {
+  window.localStorage.clear();
+  // O jsdom não abre <dialog>: o mesmo apoio de test/telas.jsx.
+  HTMLDialogElement.prototype.showModal ??= function () { this.open = true; };
+  HTMLDialogElement.prototype.close ??= function () { this.open = false; };
+});
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
@@ -133,6 +141,52 @@ describe('Configurações do Pipeline: modo de análise e avançadas', () => {
     expect(foco.value).toBe(t('pipeline.presets.fps.texto'));
     fireEvent.change(foco, { target: { value: 'só as jogadas de clutch' } });
     expect(pontoDePartida.value).toBe('personalizado');
+  });
+});
+
+describe('Configurações do Pipeline: Eu marco os trechos', () => {
+  it('no modo manual, os trechos tomam o lugar do limite de cortes, do foco e da abertura', () => {
+    render(<Painel inicial={{ modoCuradoria: 'manual' }} />);
+    expect(screen.queryByRole('slider', { name: /Limite de cortes/ })).toBeNull();
+    expect(screen.queryByText('O que procurar')).toBeNull();
+    expect(screen.getByText('0 trecho(s) pronto(s) para virar corte')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Marcar trechos' })).toBeTruthy();
+  });
+
+  it('adicionar, digitar, arrumar e excluir trechos; o resumo conta só os certos', () => {
+    render(<Painel inicial={{ modoCuradoria: 'manual', entrada: 'https://www.twitch.tv/videos/123' }} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Marcar trechos' }));
+    const janela = screen.getByRole('dialog');
+    expect(janela.open).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: '+ Adicionar trecho' }));
+    const inicio = screen.getByRole('textbox', { name: 'Início do trecho 1' });
+    const fim = screen.getByRole('textbox', { name: 'Fim do trecho 1' });
+    expect([inicio.value, fim.value]).toEqual(['0:00', '0:30']);
+    fireEvent.change(inicio, { target: { value: '62:30' } });
+    fireEvent.blur(inicio);
+    expect(inicio.value).toBe('1:02:30');
+    expect(screen.getByText('O fim precisa vir depois do início.')).toBeTruthy();
+    expect(screen.getByText(/1 para arrumar/)).toBeTruthy();
+    fireEvent.change(fim, { target: { value: '1:03:10' } });
+    expect(screen.getByText('40 s')).toBeTruthy();
+    // Link da Twitch: abre a VOD no começo do trecho.
+    expect(screen.getByRole('link', { name: /Abrir no VOD/ }).getAttribute('href')).toBe('https://www.twitch.tv/videos/123?t=1h2m30s');
+    // O próximo começa onde este termina.
+    fireEvent.click(screen.getByRole('button', { name: '+ Adicionar trecho' }));
+    expect(screen.getByRole('textbox', { name: 'Início do trecho 2' }).value).toBe('1:03:10');
+    expect(screen.getByText('2 trecho(s) pronto(s) para virar corte')).toBeTruthy();
+    fireEvent.click(screen.getAllByRole('button', { name: 'Excluir' })[1]);
+    expect(screen.getAllByTestId('trecho-manual')).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Pronto' }));
+    expect(janela.open).toBe(false);
+    expect(screen.getByRole('button', { name: 'Ver e editar os trechos' })).toBeTruthy();
+  });
+
+  it('arquivo do computador não tem o link para o VOD', () => {
+    render(<Painel inicial={{ modoCuradoria: 'manual', modoInput: 'arquivo', entrada: 'C:/videos/tour.mp4',
+      trechos: [{ inicio: '0:10', fim: '0:40' }] }} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Ver e editar os trechos' }));
+    expect(screen.queryByRole('link', { name: /Abrir no VOD/ })).toBeNull();
   });
 });
 

@@ -54,7 +54,48 @@ def renovar_fontes(resolver_video, fonte_audio, fonte_video):
     return (fonte_audio if audio_separado else fontes), fontes
 
 
-def preparar_cortes_contextuais(entrada, fonte_audio, fonte_video, pasta_temp, max_cortes, execucao, ignorar_inicio, termos, resolver_video=None, modo="contexto", limite_amostras=40, idioma="pt", foco=""):
+def trechos_manuais(trechos, fonte_audio, fonte_video, pasta_temp, execucao, termos, idioma, com_audio):
+    """Modo manual: (transcrição, resultado) no formato da curadoria, com os trechos marcados à mão.
+
+    Não há IA: cada trecho vira um corte, na ordem do vídeo. Com áudio, o Whisper transcreve só os
+    trechos (a legenda); sem áudio, os cortes saem sem legenda. Trecho além do fim do vídeo é
+    recusado com a duração real, antes de baixar qualquer coisa.
+    """
+    from core.audio import medir_duracao
+    from core.config import formatar_tempo
+    from core.erros import ErroEsperado
+    from core.hybrid import _transcrever_amostra
+    from core.whisper import carregar_modelo
+    duracao = medir_duracao(fonte_video, execucao)
+    if not duracao:
+        raise ErroEsperado(tr('manual.sem_duracao'))
+    ordenados = sorted(trechos, key=lambda t: (t['inicio'], t['fim']))
+    fora = [str(n) for n, t in enumerate(ordenados, 1) if t['fim'] > duracao + .5]
+    if fora:
+        raise ErroEsperado(tr('manual.fora_do_video', duracao=formatar_tempo(duracao), trechos=', '.join(fora)))
+    modelo = carregar_modelo() if com_audio else None
+    tempos = {'extracao_audio_trechos': 0., 'transcricao_trechos': 0.}
+    palavras, selecionados = [], []
+    for indice, trecho in enumerate(ordenados):
+        execucao.verificar()
+        inicio, fim = trecho['inicio'], min(trecho['fim'], duracao)
+        if modelo is not None:
+            atualizar_estado(tr('status.manual_transcrevendo', atual=indice+1, total=len(ordenados)), 2,
+                             30 + int(18 * indice / len(ordenados)))
+            extra = _transcrever_amostra(modelo, fonte_audio, {'inicio': inicio, 'fim': fim},
+                                         Path(pasta_temp) / f"manual_{indice}.wav", execucao, termos, tempos, idioma)
+            palavras += [{'start': inicio + p['start'], 'end': inicio + p['end'], 'word': p['word'], 'amostra': indice}
+                         for seg in extra['segmentos'] for p in seg['palavras']]
+        selecionados.append({'inicio': inicio, 'fim': fim, 'amostra': indice, 'avaliacao': 'manual'})
+    resumo = dict(situacao='manual', mensagem=tr('curadoria.manual', total=len(selecionados)),
+                  selecionados=len(selecionados))
+    # A margem da Revisão transcreve só o que ficou fora dos trechos (com áudio); sem áudio, não há o que transcrever.
+    amostragem = [{'inicio': t['inicio'], 'fim': t['fim']} for t in selecionados] if modelo is not None else []
+    return ({'duracao': duracao, 'palavras': palavras, 'amostragem': amostragem, 'manual': True},
+            {'selecionados': selecionados, 'resumo_curadoria': resumo, 'tempos_manual': tempos})
+
+
+def preparar_cortes_contextuais(entrada, fonte_audio, fonte_video, pasta_temp, max_cortes, execucao, ignorar_inicio, termos, resolver_video=None, modo="contexto", limite_amostras=40, idioma="pt", foco="", trechos=None):
     report_id = uuid.uuid4().hex + ".json"
     caminho = REPORT_DIR / report_id
     with estado_lock:
@@ -68,21 +109,30 @@ def preparar_cortes_contextuais(entrada, fonte_audio, fonte_video, pasta_temp, m
 
     registrar({})
     try:
-        if modo in AMOSTRADOS:
+        # Sem trilha de áudio (só no modo manual chega aqui): o corte ganha uma faixa de silêncio.
+        com_audio = modo != 'manual' or tem_trilha(fonte_audio, 'a', execucao)
+        if modo == 'manual':
+            transcricao, resultado = trechos_manuais(trechos or [], fonte_audio, fonte_video, pasta_temp, execucao,
+                                                     termos, idioma, com_audio)
+            with estado_lock:
+                estado_pipeline['resumo_curadoria'] = resultado['resumo_curadoria']
+            registrar({**resultado, "termos_jogo": termos, "idioma": idioma, "estado": "extraindo"})
+        elif modo in AMOSTRADOS:
             transcricao, _ = transcrever_hibrido(fonte_audio, pasta_temp, execucao, termos, ignorar_inicio,
                                                  limite_amostras, registrar, entrada=entrada, modo=modo, idioma=idioma)
             cache = str(REPORT_DIR / (report_id[:-5] + "_amostras.json"))
             salvar_json(cache, transcricao)
         else:
             transcricao, cache = transcrever_completo(fonte_audio, entrada, pasta_temp, execucao, termos, idioma)
-        registrar({"transcricao": cache, "termos_jogo": termos, "idioma": idioma, "foco": foco, "estado": "analisando"})
-        inicio_curadoria = time.monotonic()
-        resultado = analisar_contexto(transcricao, max_cortes, execucao, ignorar_inicio, termos, registrar,
-                                      usar_cache=True, idioma=idioma, foco=foco)
-        resumo = resultado.get('resumo_curadoria') or resumir_curadoria(resultado)
-        with estado_lock:
-            estado_pipeline['resumo_curadoria'] = resumo
-        registrar({**resultado, "estado": "extraindo", "tempo_curadoria": time.monotonic()-inicio_curadoria})
+        if modo != 'manual':
+            registrar({"transcricao": cache, "termos_jogo": termos, "idioma": idioma, "foco": foco, "estado": "analisando"})
+            inicio_curadoria = time.monotonic()
+            resultado = analisar_contexto(transcricao, max_cortes, execucao, ignorar_inicio, termos, registrar,
+                                          usar_cache=True, idioma=idioma, foco=foco)
+            resumo = resultado.get('resumo_curadoria') or resumir_curadoria(resultado)
+            with estado_lock:
+                estado_pipeline['resumo_curadoria'] = resumo
+            registrar({**resultado, "estado": "extraindo", "tempo_curadoria": time.monotonic()-inicio_curadoria})
         # Os links da CDN não são renovados por precaução: cada consulta à plataforma pode esbarrar num
         # bloqueio (o "not a bot" do YouTube) mesmo com os links atuais ainda válidos, e a análise inteira
         # se perdia. Um link vencido falha logo na extração (403), que pede links novos e tenta de novo.
@@ -116,7 +166,11 @@ def preparar_cortes_contextuais(entrada, fonte_audio, fonte_video, pasta_temp, m
                 margem = min(MARGEM_EXTRACAO, a)
                 antes = f"{a - margem:.3f}"
                 cmd = ["ffmpeg", "-y", "-nostats", "-progress", str(progresso), "-ss", antes, "-i", fonte_video]
-                if fonte_audio != fonte_video:
+                if not com_audio:
+                    # Vídeo mudo: silêncio do tamanho do trecho, para o corte e a Revisão terem áudio.
+                    cmd += ["-f", "lavfi", "-t", f"{b - a + margem:.3f}", "-i", "anullsrc=r=48000:cl=stereo",
+                            "-map", "0:v:0", "-map", "1:a:0"]
+                elif fonte_audio != fonte_video:
                     cmd += ["-ss", antes, "-i", fonte_audio, "-map", "0:v:0", "-map", "1:a:0"]
                 # crf 18: este arquivo vira a base da Revisão, que é renderizada de novo a cada ajuste.
                 return cmd + ["-ss", f"{margem:.3f}", "-t", str(b-a), "-c:v", "libx264", "-preset", "ultrafast",
@@ -166,7 +220,7 @@ def preparar_cortes_contextuais(entrada, fonte_audio, fonte_video, pasta_temp, m
             palavras = [
                 {"word": p["word"], "start": max(0, p["start"]-inicio), "end": min(fim, p["end"])-inicio}
                 for p in transcricao["palavras"] if p["end"] > inicio and p["start"] < fim
-                and (modo not in AMOSTRADOS or p.get("amostra") == candidato.get("amostra"))
+                and (modo not in AMOSTRADOS + ("manual",) or p.get("amostra") == candidato.get("amostra"))
             ]
             cortes.append({"inicio": inicio, "duracao": fim-inicio, "palavras": palavras,
                            "trecho_path": trecho, "curadoria": {**candidato, "relatorio": report_id},

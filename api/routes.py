@@ -72,7 +72,8 @@ def iniciar_pipeline(data: PipelineRequest, background_tasks: BackgroundTasks):
     try:
         background_tasks.add_task(executar_pipeline_background, data.entrada, data.max_cortes, execucao, data.ignorar_inicio_segundos,
                                   modo_curadoria=data.modo_curadoria, termos_jogo=data.termos_jogo,
-                                  limite_amostras=data.limite_amostras, idioma=data.idioma, foco=data.foco)
+                                  limite_amostras=data.limite_amostras, idioma=data.idioma, foco=data.foco,
+                                  trechos=[t.model_dump() for t in data.trechos] if data.modo_curadoria == 'manual' else None)
     except Exception:
         finalizar_execucao(execucao)
         raise
