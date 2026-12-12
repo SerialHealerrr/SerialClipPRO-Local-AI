@@ -38,6 +38,20 @@ class DiscoTests(unittest.TestCase):
         with patch('core.disco.shutil.disk_usage', side_effect=OSError('pasta de rede')):
             disco.conferir_espaco('C:/dados')
 
+    def test_indicador_da_barra_lateral(self):
+        with patch('core.disco.shutil.disk_usage', return_value=Uso(500 * GB, 380 * GB, 120 * GB)):
+            medida = disco.espaco(r'C:\\Dados\\ClipPRO')
+        self.assertEqual(medida['livre'], 120 * GB)
+        self.assertEqual(medida['total'], 500 * GB)
+        self.assertEqual((medida['minimo'], medida['atencao']), (disco.ESPACO_MINIMO, disco.ESPACO_ATENCAO))
+        with patch('core.disco.shutil.disk_usage', side_effect=OSError('rede')):
+            self.assertIsNone(disco.espaco('Z:/'))
+
+    def test_limpar_cache_traz_o_espaco_livre_junto(self):
+        from api.review import cache
+        with patch('core.disco.shutil.disk_usage', return_value=Uso(500 * GB, 380 * GB, 120 * GB)):
+            self.assertEqual(cache(None)['disco']['livre'], 120 * GB)
+
     def test_numeros_em_ingles_usam_ponto(self):
         with patch('core.interface.idioma', return_value='en'):
             self.assertEqual(disco.gigabytes(int(1.5 * GB)), '1.5')

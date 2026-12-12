@@ -107,6 +107,7 @@ const ICONES_NAVEGACAO = {
   // Inseto (bug): o botão Relatar um problema.
   relatar: <path fillRule="evenodd" d="M8.6 3.4 10.1 5a4.2 4.2 0 0 1 3.8 0l1.5-1.6 1.2 1.1-1.3 1.4A4 4 0 0 1 16.2 8H7.8a4 4 0 0 1 .9-2.1L7.4 4.5l1.2-1.1ZM6.4 9.4h11.2v5.4a5.6 5.6 0 0 1-11.2 0V9.4Zm4.8 1.4v8.4h1.6v-8.4h-1.6ZM2.6 10.8h2.8v1.6H2.6v-1.6Zm16 0h2.8v1.6h-2.8v-1.6ZM3 17.6l2.8-1.2.6 1.5-2.8 1.2-.6-1.5Zm14.6.3.6-1.5 2.8 1.2-.6 1.5-2.8-1.2Z" />,
   apoiar: <path d="M12 21s-8.5-5.2-8.5-11.2A4.8 4.8 0 0 1 12 6.6a4.8 4.8 0 0 1 8.5 3.2C20.5 15.8 12 21 12 21Z" />,
+  disco: <path fillRule="evenodd" d="M5 4h14l3 9v5a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-5l3-9Zm-1 11v3h16v-3H4Zm13 .5h2v2h-2v-2Z" />,
   barra: <path d="M3 4h2v16H3V4Zm6 7h8.2l-3.6-3.6L15 6l6 6-6 6-1.4-1.4 3.6-3.6H9v-2Z" />,
 };
 

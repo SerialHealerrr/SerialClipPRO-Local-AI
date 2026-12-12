@@ -95,6 +95,13 @@ export default {
     erro: 'Could not load the release notes.',
   },
   compacto: {
+    disco: {
+      rotulo: 'Disk {unidade}',
+      livres: '{tamanho} free',
+      dica: 'Free space on the disk where the app saves the clips ({unidade}). Each clip takes about 240 MB, counting its Review base.',
+      pouco: 'Low space: use Clear cache or delete clips.',
+      critico: 'Below {minimo} generation will not start. Use Clear cache.',
+    },
     navegacao: 'Navigation',
     abrir: 'Open the sidebar',
     verHardware: 'See the AI model, hardware and dependencies',

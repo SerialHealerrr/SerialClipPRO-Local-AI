@@ -71,4 +71,33 @@ describe('BarraLateral', () => {
     expect(setAbaAtiva).not.toHaveBeenCalled();
     vi.unstubAllGlobals();
   });
+  describe('espaço livre no disco', () => {
+    const GB = 1024 ** 3;
+    const disco = livre => ({ livre: livre * GB, total: 500 * GB, unidade: 'C:', minimo: 2 * GB, atencao: 10 * GB });
+
+    it('mostra o livre do disco dos dados, sem aviso quando sobra espaço', () => {
+      render(<Barra disco={disco(120.4)} />);
+      const grupo = screen.getByRole('group', { name: 'Disco C: · 120.4 GB livres' });
+      expect(grupo.textContent).toContain('120.4 GB livres');
+      expect(grupo.getAttribute('title')).toContain('Cada corte ocupa cerca de 240 MB');
+      expect(grupo.textContent).not.toContain('Limpar cache');
+    });
+
+    it('avisa em âmbar abaixo de 10 GB e em vermelho abaixo do mínimo da geração', () => {
+      const { rerender } = render(<Barra disco={disco(6)} />);
+      expect(screen.getByText('Pouco espaço: use Limpar cache ou exclua cortes.').className).toContain('text-amber-300');
+      rerender(<Barra disco={disco(1.5)} />);
+      expect(screen.getByText('Abaixo de 2.0 GB a geração não inicia. Use Limpar cache.').className).toContain('text-red-400');
+    });
+
+    it('recolhida, fica só a barrinha com tudo na dica; sem medição, nada aparece', () => {
+      window.localStorage.setItem('clippro_barra_aberta', 'false');
+      const { rerender } = render(<Barra disco={disco(6)} />);
+      const grupo = screen.getByRole('group', { name: /Disco C:/ });
+      expect(grupo.textContent).toBe('');
+      expect(grupo.getAttribute('title')).toContain('Pouco espaço');
+      rerender(<Barra disco={null} />);
+      expect(screen.queryByRole('group', { name: /Disco/ })).toBeNull();
+    });
+  });
 });

@@ -57,7 +57,11 @@ def _preservar(entrada):
 def cache(entrada: str | None = Query(None, max_length=4096)):
     from core import social
     # Cache dos sites da aba Social (só no app desktop): sai junto, e os logins ficam.
-    return {**review.estatisticas(*_preservar(entrada)), 'bytes_navegador': social.tamanho_cache_navegador()}
+    from core.config import DATA_DIR
+    from core.disco import espaco
+    # O espaço livre vai junto: o indicador da barra lateral é medido nas mesmas horas que o Limpar cache.
+    return {**review.estatisticas(*_preservar(entrada)), 'bytes_navegador': social.tamanho_cache_navegador(),
+            'disco': espaco(DATA_DIR)}
 
 
 @router.delete('/cache')

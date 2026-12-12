@@ -95,6 +95,13 @@ export default {
     erro: 'Não foi possível carregar as novidades.',
   },
   compacto: {
+    disco: {
+      rotulo: 'Disco {unidade}',
+      livres: '{tamanho} livres',
+      dica: 'Espaço livre no disco onde o app grava os cortes ({unidade}). Cada corte ocupa cerca de 240 MB, contando a base da Revisão.',
+      pouco: 'Pouco espaço: use Limpar cache ou exclua cortes.',
+      critico: 'Abaixo de {minimo} a geração não inicia. Use Limpar cache.',
+    },
     navegacao: 'Navegação',
     abrir: 'Abrir a barra',
     verHardware: 'Ver o modelo de IA, o hardware e as dependências',

@@ -6,6 +6,7 @@ não chega a poucos cortes; acima disso, se o disco encher no meio, os cortes pr
 é a mesma, em vez do erro técnico do Python, do yt-dlp ou do FFmpeg.
 """
 import errno
+import os
 import shutil
 
 from core import interface
@@ -13,6 +14,8 @@ from core.erros import ErroEsperado
 from core.textos import tr
 
 ESPACO_MINIMO = 2 * 1024 ** 3
+#: Abaixo disto, o indicador da barra lateral avisa: cabem poucas dezenas de cortes (~240 MB cada).
+ESPACO_ATENCAO = 10 * 1024 ** 3
 
 #: Windows: ERROR_HANDLE_DISK_FULL (39) e ERROR_DISK_FULL (112).
 _WINERRORS_DISCO_CHEIO = {39, 112}
@@ -23,6 +26,16 @@ def gigabytes(total_bytes):
     """Tamanho em GB com uma casa, com a vírgula decimal em português."""
     texto = f"{total_bytes / 1024 ** 3:.1f}"
     return texto if interface.idioma() == 'en' else texto.replace('.', ',')
+
+
+def espaco(pasta):
+    """Livre e total do disco da pasta, para o indicador da barra lateral; None se não der para medir."""
+    try:
+        uso = shutil.disk_usage(pasta)
+    except OSError:
+        return None
+    return {'livre': uso.free, 'total': uso.total, 'unidade': os.path.splitdrive(os.path.abspath(pasta))[0],
+            'minimo': ESPACO_MINIMO, 'atencao': ESPACO_ATENCAO}
 
 
 def conferir_espaco(pasta, minimo=ESPACO_MINIMO):

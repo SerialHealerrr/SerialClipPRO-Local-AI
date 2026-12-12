@@ -10,7 +10,7 @@ import { useDoacoes, useRelatar } from './useCabecalho';
 const TRABALHO = ['pipeline', 'revisao', 'marca', 'social', 'copyright'];
 const AJUDA = ['passos', 'comoUsar', 'novidades'];
 
-export function BarraLateral({ abaAtiva, setAbaAtiva, limparCache, descartavel = 0 }) {
+export function BarraLateral({ abaAtiva, setAbaAtiva, limparCache, descartavel = 0, disco = null }) {
   const { t } = useI18n();
   // Aberta no padrão: quem chega pela primeira vez vê o nome de cada lugar.
   const [aberta, setAberta] = usePreferencia('clippro_barra_aberta', true, so.booleano);
@@ -79,8 +79,40 @@ export function BarraLateral({ abaAtiva, setAbaAtiva, limparCache, descartavel =
           </div>
         )}
         {item('limparCache', t('abas.limparCache'), 'limparCache', cache, { onClick: limparCache, 'aria-current': undefined })}
+        <EspacoLivre disco={disco} aberta={aberta} />
       </div>
     </nav>
+  );
+}
+
+// Espaço livre no disco dos dados do app, no fim da barra: âmbar abaixo de 10 GB, vermelho abaixo do
+// mínimo para iniciar uma geração (2 GB). Recolhida, fica só a barrinha, com tudo na dica.
+function EspacoLivre({ disco, aberta }) {
+  const { t } = useI18n();
+  if (!disco?.total) return null;
+  const nivel = disco.livre < disco.minimo ? 'critico' : disco.livre < disco.atencao ? 'pouco' : 'ok';
+  const cor = { ok: 'text-slate-300', pouco: 'text-amber-300', critico: 'text-red-400' }[nivel];
+  const barra = { ok: 'bg-gradient-to-r from-[#9333ea] to-[#00ffff]', pouco: 'bg-amber-400', critico: 'bg-red-500' }[nivel];
+  const usado = Math.min(100, Math.max(2, 100 - (disco.livre / disco.total) * 100));
+  const rotulo = t('compacto.disco.rotulo', { unidade: disco.unidade }).trim();
+  const livres = t('compacto.disco.livres', { tamanho: tamanho(disco.livre) });
+  const aviso = nivel === 'ok' ? '' : t(`compacto.disco.${nivel}`, { minimo: tamanho(disco.minimo) });
+  const dica = [t('compacto.disco.dica', { unidade: disco.unidade || '—' }), aviso].filter(Boolean).join(' ');
+  return (
+    <div title={dica} aria-label={[`${rotulo} · ${livres}`, aviso].filter(Boolean).join('. ')} role="group"
+      className="mt-3 flex flex-col gap-1.5 border-t border-[#1b1528] px-[9px] pt-3">
+      {aberta && (
+        <div className="flex items-center gap-2 text-[11px]">
+          <NavIcon nome="disco" className="h-3.5 w-3.5 shrink-0" />
+          <span className="text-slate-500">{rotulo}</span>
+          <span className={`ml-auto font-semibold ${cor}`}>{livres}</span>
+        </div>
+      )}
+      <div aria-hidden="true" className="h-1 w-full overflow-hidden rounded-full bg-[#1b1528]">
+        <div className={`h-full rounded-full ${barra}`} style={{ width: `${usado}%` }} />
+      </div>
+      {aberta && aviso && <p className={`whitespace-normal text-[10.5px] leading-snug ${cor}`}>{aviso}</p>}
+    </div>
   );
 }
 

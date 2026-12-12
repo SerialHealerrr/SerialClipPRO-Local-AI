@@ -40,6 +40,7 @@ function App() {
       const dados = await (await apiFetch(`/revisao/cache${consulta}`)).json();
       const total = dados.bytes_bases + dados.bytes_temporarios + dados.bytes_registros + (dados.bytes_antigos || 0) + (dados.bytes_navegador || 0);
       setDescartavel(total);
+      setDisco(dados.disco || null);
       if (!total && !dados.bases) { notify(t('app.limparCacheVazio')); return; }
       // Cada linha só aparece quando há algo dela para apagar.
       const itens = [
@@ -95,6 +96,7 @@ function App() {
   const [abaAtiva, setAbaAtiva] = useState('pipeline');
   // Espaço que Limpar cache liberaria; medido a cada troca de aba, só para mostrar no botão.
   const [descartavel, setDescartavel] = useState(0);
+  const [disco, setDisco] = useState(null);
   const [remedir, setRemedir] = useState(0);
   // Seção do Como usar pedida por um botão "?"; o contador força rolar de novo ao repetir o clique.
   const [secaoGuia, setSecaoGuia] = useState(null);
@@ -138,10 +140,12 @@ function App() {
       try {
         const dados = await (await apiFetch(`/revisao/cache${consultaCache(entrada)}`)).json();
         setDescartavel(dados.bytes_bases + dados.bytes_temporarios + dados.bytes_registros + (dados.bytes_antigos || 0) + (dados.bytes_navegador || 0));
-      } catch { setDescartavel(0); }
+        setDisco(dados.disco || null);
+      } catch { setDescartavel(0); setDisco(null); }
     }, 400);
     return () => clearTimeout(medicao);
-  }, [abaAtiva, entrada, remedir]);
+    // Mede de novo quando cortes chegam ou saem da galeria: é o que mais muda o espaço livre.
+  }, [abaAtiva, entrada, remedir, statusInfo.videos.length]);
 
   // Carrega os clipes salvos assim que a aplicação é montada
   useEffect(() => {
@@ -325,7 +329,7 @@ function App() {
     <div className="flex h-screen flex-col overflow-hidden bg-[#05070b] font-sans text-slate-100 selection:bg-[#9333ea] selection:text-white">
       <BarraSuperior estadoOllama={estadoOllama} abrirHardware={() => setAbaAtiva('passos')} />
       <div className="flex min-h-0 flex-1">
-        <BarraLateral abaAtiva={abaAtiva} setAbaAtiva={setAbaAtiva} limparCache={limparCache} descartavel={descartavel} />
+        <BarraLateral abaAtiva={abaAtiva} setAbaAtiva={setAbaAtiva} limparCache={limparCache} descartavel={descartavel} disco={disco} />
         <main className="flex min-w-0 flex-1 flex-col overflow-y-auto px-6 py-5">
           {/* Toda página abre com o mesmo título (TituloCompacto). O Pipeline não tem um
               próprio; as outras abas o desenham elas mesmas, com o Como Funciona de cada uma. */}
