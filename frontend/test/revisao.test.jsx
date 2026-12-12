@@ -109,6 +109,22 @@ describe('Revisão de Cortes: edição', () => {
     expect(await screen.findByText(/Revisão iniciada/)).toBeTruthy();
   });
 
+  it('a prévia vertical é o único player: a barra dela posiciona o vídeo e as legendas usam esse tempo', async () => {
+    const { aplicados } = backend();
+    const janela = await abrirCorte1({ ask: vi.fn(async () => true) });
+    // Na etapa Texto há um vídeo só (o outro é o do editor de enquadramento, na etapa escondida).
+    const etapaTexto = janela.querySelector('#etapa-texto');
+    expect(etapaTexto.querySelectorAll('video')).toHaveLength(1);
+    const video = etapaTexto.querySelector('video');
+    video.pause = vi.fn();
+    fireEvent.change(within(janela).getByRole('slider', { name: 'Posição no vídeo' }), { target: { value: '16.25' } });
+    expect(video.currentTime).toBeCloseTo(16.25);
+    fireEvent.click(within(janela).getAllByRole('button', { name: 'Fim na posição atual' })[0]);
+    fireEvent.click(within(janela).getByRole('button', { name: 'Aplicar Correções' }));
+    await waitFor(() => expect(aplicados).toHaveLength(1));
+    expect(aplicados[0].legendas[0]).toMatchObject({ start: 15, end: 16.25 });
+  });
+
   it('desistir na confirmação não envia nada', async () => {
     const { aplicados } = backend();
     const janela = await abrirCorte1({ ask: vi.fn(async () => false) });

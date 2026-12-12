@@ -117,7 +117,9 @@ body {
   margin-top: 18px;
 }
 /* A prévia vertical do corte: alta o bastante para ler título e legenda, sem passar da tela. */
-.review-cut-range__topo { height: clamp(300px, 44vh, 480px); }
+.review-cut-range__previa { height: 460px; }
+/* A janela menos o cabeçalho, as abas e os controles embaixo da prévia: tudo cabe sem rolar. */
+@media (min-width: 1024px) { .review-cut-range__previa { height: clamp(280px, calc(100vh - 480px), 520px); } }
 
 .review-trim-timeline { position: relative; flex-shrink: 0; margin: 0 7px; }
 .review-trim-timeline__track { position: absolute; top: 9px; left: 0; right: 0; height: 4px; border-radius: 4px; background: #241831; }
