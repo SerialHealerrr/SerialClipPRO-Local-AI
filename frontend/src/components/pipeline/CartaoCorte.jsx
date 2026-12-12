@@ -4,6 +4,7 @@ import { notaDoCorte } from '../../notaCorte';
 import { CirculoNota } from '../layout/CirculoNota';
 import { useDialog } from '../layout/useDialog';
 import { useI18n } from '../../i18n/useI18n';
+import { TextoPublicacao } from './TextoPublicacao';
 
 // Um corte da galeria: avaliação e nota da IA, o vídeo, a seleção e o botão Baixar.
 export function CartaoCorte({ vidUrl, detalhesClips, selecionados, cliqueNoCorte, semSelecionarTexto, marcarCorte }) {
@@ -71,6 +72,7 @@ export function CartaoCorte({ vidUrl, detalhesClips, selecionados, cliqueNoCorte
         </a>
       </div>
       <p className="text-[10px] text-slate-400">{clipIdentity(vidUrl, t).sessao}</p>
+      <TextoPublicacao nome={vidUrl.split('/').pop()} rotulo={`${clipIdentity(vidUrl, t).titulo} · ${clipIdentity(vidUrl, t).sessao}`} />
     </div>
   );
 }

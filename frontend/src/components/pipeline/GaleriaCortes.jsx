@@ -19,13 +19,15 @@ export function GaleriaCortes({
 
   // Seleção na galeria como no Windows: Ctrl + clique marca ou desmarca um corte; Shift + clique marca
   // todos entre o último corte clicado e este. Sem tecla, o clique segue para o vídeo e os botões.
+  // Janelas abertas de dentro do cartão (Texto para publicar) ficam de fora: lá, Shift + clique seleciona texto.
+  const naJanela = event => Boolean(event.target?.closest?.('dialog'));
   const ancoraSelecao = useRef(null);
   const marcarCorte = (vidUrl) => {
     ancoraSelecao.current = vidUrl;
     toggleCheckbox(vidUrl);
   };
   const cliqueNoCorte = (event, vidUrl) => {
-    if (!event.ctrlKey && !event.metaKey && !event.shiftKey) return;
+    if ((!event.ctrlKey && !event.metaKey && !event.shiftKey) || naJanela(event)) return;
     event.preventDefault();
     event.stopPropagation();
     const lista = videosExibidos;
@@ -41,7 +43,7 @@ export function GaleriaCortes({
     }
   };
   // Shift + clique selecionaria o texto da página entre os cliques.
-  const semSelecionarTexto = (event) => { if (event.shiftKey) event.preventDefault(); };
+  const semSelecionarTexto = (event) => { if (event.shiftKey && !naJanela(event)) event.preventDefault(); };
 
   const abrirPastaExportados = async () => {
     try {

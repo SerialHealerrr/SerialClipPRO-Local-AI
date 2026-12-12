@@ -15,7 +15,7 @@ class DeleteTests(unittest.TestCase):
         self.assertEqual(result['arquivos'], [])
 
     def test_video_excluido_conta_mesmo_com_metadata_bloqueado(self):
-        with patch('api.routes.os.unlink', side_effect=[None, PermissionError]):
+        with patch('api.routes.os.unlink', side_effect=[None, PermissionError, None]):
             result = deletar_selecionados(ExportRequest(videos=['/videos/a.mp4']))
         self.assertEqual(result['arquivos'], ['a.mp4'])
         self.assertEqual(len(result['avisos']), 1)

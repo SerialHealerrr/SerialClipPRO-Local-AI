@@ -9,6 +9,7 @@ from fastapi import APIRouter, BackgroundTasks, HTTPException, Query, Request
 from fastapi.responses import JSONResponse, FileResponse
 from core.context_pipeline import REPORT_DIR
 from core.clip_order import chave_corte
+from core import publicacao
 from core import registro as registro_log
 import json
 from api.origem import origem_permitida
@@ -471,6 +472,7 @@ def deletar_selecionados(payload: ExportRequest):
                 pass
             except OSError:
                 avisos.append({"nome": nome, "motivo": tr('galeria.metadados')})
+            publicacao.remover(nome)
         pendentes = bloqueados
         if not pendentes:
             break

@@ -240,6 +240,14 @@ TEXTOS = {
     'galeria.metadados': ('Vídeo excluído; metadados não puderam ser removidos.', 'Video deleted; its metadata could not be removed.'),
     'galeria.excluidos': ('{apagados} corte(s) excluído(s). {falhas} não puderam ser excluídos. {ausentes} já estavam ausentes.',
                           '{apagados} clip(s) deleted. {falhas} could not be deleted. {ausentes} were already missing.'),
+    'publicacao.sem_base': ('Este corte não tem a fala guardada (é de uma versão antiga do app). Gere o vídeo de novo para sugerir o texto.',
+                            'This clip has no saved speech (it is from an older version of the app). Generate the video again to suggest the text.'),
+    'publicacao.sem_fala': ('Quase não há fala neste corte, então não dá para sugerir o texto. Escreva o seu nos campos.',
+                            'There is almost no speech in this clip, so the text cannot be suggested. Write your own in the fields.'),
+    'publicacao.ocupado': ('O Ollama está ocupado com a geração dos cortes. Peça o texto quando ela terminar.',
+                           'Ollama is busy generating the clips. Ask for the text when it finishes.'),
+    'publicacao.offline': ('O Ollama não respondeu. Abra o Ollama e tente de novo.', 'Ollama did not respond. Open Ollama and try again.'),
+    'publicacao.falhou': ('A IA não conseguiu sugerir o texto agora. Tente de novo.', 'The AI could not suggest the text right now. Try again.'),
     'galeria.nao_encontrado': ('Corte não encontrado.', 'Clip not found.'),
 
     # --- Revisão ---

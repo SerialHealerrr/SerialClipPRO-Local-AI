@@ -7,6 +7,7 @@ export default {
     confirmar: 'Confirm',
     cancelar: 'Cancel',
     entendi: 'Got it',
+    fechar: 'Close',
   },
   telaErro: {
     titulo: 'Something went wrong on this screen',
@@ -956,10 +957,14 @@ export default {
         },
         enviar: {
           titulo: '③ Upload',
-          texto: 'On the site, click to upload a video. The file picker already opens in Cortes_Exportados: pick the clip and finish publishing on the site itself (title, description, visibility).',
+          texto: 'On the site, click to upload a video. The file picker already opens in Cortes_Exportados: pick the clip and finish publishing on the site itself. For the title, description and hashtags, use the clip\'s Text to post button in the gallery: the AI suggests them and you copy.',
         },
       },
       duvidas: {
+        texto: {
+          pergunta: 'Where does the Text to post come from?',
+          resposta: 'From Ollama, the same one used for curation: it reads what is said in the clip and suggests a title, description and hashtags in the stream\'s language, also using the game terms from the advanced settings. It only runs when you click Suggest, with generation stopped. Everything is editable and saved with the clip; Suggest again replaces the text, and Back to the previous text undoes it. For a clip with almost no speech, write your own.',
+        },
         sessao: {
           pergunta: 'Is the login saved? For how long?',
           resposta: 'Yes, in the profile of the app windows, like in a browser. It lasts as long as the site allows: on YouTube, usually months. Updating the app does not erase it. To sign out, use the site itself.',
@@ -1154,13 +1159,32 @@ export default {
     },
     canaisOficiais: 'Official channels',
   },
+  publicacao: {
+    abrir: '📝 Text to post',
+    titulo: 'Text to post',
+    dica: 'Title, description and hashtags to paste on YouTube, TikTok and Instagram. The AI reads what is said in this clip and suggests them; edit freely. Everything is saved with the clip.',
+    sugerir: '✨ Suggest with AI',
+    sugerirDeNovo: '✨ Suggest again',
+    sugerindo: 'Suggesting... (a few seconds)',
+    voltar: '↶ Back to the previous text',
+    campoTitulo: 'Title',
+    campoDescricao: 'Description',
+    campoHashtags: 'Hashtags',
+    exemploHashtags: '#newworld #pvp #clips',
+    copiar: 'Copy',
+    copiado: '✓ Copied',
+    copiarTudo: 'Copy all',
+    tudoCopiado: '✓ Title, description and hashtags copied.',
+    copiaFalhou: 'Could not copy. Select the text and press Ctrl + C.',
+    salvo: '✓ Saved with the clip.',
+  },
   social: {
     titulo: 'Social • Publish',
     descricao: 'Publish your clips on the official sites, in a window inside the app. You sign in once and the login is saved.',
     passos: {
       exportar: { titulo: '① Export', texto: 'In the gallery, select the clips and click Export Selected.' },
       abrir: { titulo: '② Open the platform', texto: 'Click Open site. The first time, sign in to your account.' },
-      enviar: { titulo: '③ Upload', texto: 'When you upload on the site, the file picker already opens in the exported clips folder.' },
+      enviar: { titulo: '③ Upload', texto: 'When you upload on the site, the file picker already opens in the exported clips folder. Each clip\'s title, description and hashtags are under the Text to post button, in the gallery.' },
     },
     abrirPasta: 'Open Exported folder',
     resumos: {

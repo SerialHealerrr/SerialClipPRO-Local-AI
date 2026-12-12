@@ -7,6 +7,7 @@ export default {
     confirmar: 'Confirmar',
     cancelar: 'Cancelar',
     entendi: 'Entendi',
+    fechar: 'Fechar',
   },
   telaErro: {
     titulo: 'Algo deu errado nesta tela',
@@ -956,10 +957,14 @@ export default {
         },
         enviar: {
           titulo: '③ Envie',
-          texto: 'No site, clique para enviar um vídeo. O seletor de arquivos já abre em Cortes_Exportados: escolha o corte e termine a publicação no próprio site (título, descrição, visibilidade).',
+          texto: 'No site, clique para enviar um vídeo. O seletor de arquivos já abre em Cortes_Exportados: escolha o corte e termine a publicação no próprio site. Para o título, a descrição e as hashtags, use o botão Texto para publicar do corte, na galeria: a IA sugere e você copia.',
         },
       },
       duvidas: {
+        texto: {
+          pergunta: 'De onde vem o Texto para publicar?',
+          resposta: 'Do Ollama, o mesmo da curadoria: ele lê a fala do corte e sugere título, descrição e hashtags no idioma da live, usando também os termos do jogo das configurações avançadas. Só roda quando você clica em Sugerir, com a geração parada. Tudo é editável e fica salvo com o corte; Sugerir de novo troca o texto, e Voltar ao texto anterior desfaz. Num corte quase sem fala, escreva o seu.',
+        },
         sessao: {
           pergunta: 'O login fica salvo? Por quanto tempo?',
           resposta: 'Fica, no perfil das janelas do app, como num navegador. Dura o quanto o site permitir: no YouTube, costuma durar meses. Atualizar o app não apaga. Para sair da conta, use o próprio site.',
@@ -1154,13 +1159,32 @@ export default {
     },
     canaisOficiais: 'Canais oficiais',
   },
+  publicacao: {
+    abrir: '📝 Texto para publicar',
+    titulo: 'Texto para publicar',
+    dica: 'Título, descrição e hashtags para colar no YouTube, TikTok e Instagram. A IA lê a fala deste corte e sugere; edite à vontade. Tudo fica salvo com o corte.',
+    sugerir: '✨ Sugerir com a IA',
+    sugerirDeNovo: '✨ Sugerir de novo',
+    sugerindo: 'Sugerindo... (alguns segundos)',
+    voltar: '↶ Voltar ao texto anterior',
+    campoTitulo: 'Título',
+    campoDescricao: 'Descrição',
+    campoHashtags: 'Hashtags',
+    exemploHashtags: '#newworld #pvp #cortes',
+    copiar: 'Copiar',
+    copiado: '✓ Copiado',
+    copiarTudo: 'Copiar tudo',
+    tudoCopiado: '✓ Título, descrição e hashtags copiados.',
+    copiaFalhou: 'Não deu para copiar. Selecione o texto e use Ctrl + C.',
+    salvo: '✓ Salvo com o corte.',
+  },
   social: {
     titulo: 'Social • Publicar',
     descricao: 'Publique os cortes nos sites oficiais, numa janela do próprio app. Você entra na conta uma vez e o login fica salvo.',
     passos: {
       exportar: { titulo: '① Exporte', texto: 'Na galeria, selecione os cortes e clique em Exportar Selecionados.' },
       abrir: { titulo: '② Abra a plataforma', texto: 'Clique em Abrir site. Na primeira vez, entre na sua conta.' },
-      enviar: { titulo: '③ Envie', texto: 'No envio do site, o seletor já abre na pasta dos cortes exportados.' },
+      enviar: { titulo: '③ Envie', texto: 'No envio do site, o seletor já abre na pasta dos cortes exportados. O título, a descrição e as hashtags de cada corte estão no botão Texto para publicar, na galeria.' },
     },
     abrirPasta: 'Abrir pasta Exportados',
     resumos: {
