@@ -18,6 +18,7 @@ from api.ia import router as ia_router
 from api.interface import router as interface_router
 from api.atualizacao import router as atualizacao_router
 from api.novidades import router as novidades_router
+from api.video_local import router as video_local_router
 from core.version import APP_VERSION
 
 from fastapi import Request
@@ -77,6 +78,7 @@ app.include_router(ia_router, prefix="/api")
 app.include_router(interface_router, prefix="/api")
 app.include_router(atualizacao_router, prefix="/api")
 app.include_router(novidades_router, prefix="/api")
+app.include_router(video_local_router, prefix="/api")
 
 # API and media routes take precedence over the built React interface.
 frontend_dist = BASE_DIR / "frontend" / "dist"

@@ -224,6 +224,8 @@ TEXTOS = {
     'seletor.titulo': ('Selecionar vídeo — Serial ClipPRO', 'Choose video — Serial ClipPRO'),
     'seletor.videos': ('Vídeos', 'Videos'),
     'seletor.todos': ('Todos os arquivos', 'All files'),
+    'video_local.nao_e_video': ('Esse arquivo não é um vídeo.', 'That file is not a video.'),
+    'video_local.indisponivel': ('O vídeo não está mais disponível. Escolha o vídeo de novo.', 'The video is no longer available. Choose the video again.'),
 
     # --- Galeria ---
     'galeria.relatorio_ausente': ('Relatório não encontrado.', 'Report not found.'),
