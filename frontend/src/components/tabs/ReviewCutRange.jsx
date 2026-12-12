@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/useI18n';
+import { MontagemCorte } from '../studio/MontagemCorte';
 import { CORES_LEGENDA, FONTES_LEGENDA, margemLateralPct, posicaoLegendaCss } from '../../legendas';
 
 function Icon({ kind }) {
@@ -33,11 +34,26 @@ function TextosNoCorte({ aparencia, titulo, legenda }) {
 /** Etapa Texto e título, num card só: o título à esquerda, as legendas ao lado e, no canto direito, a
  *  prévia vertical (o único player do editor) com a posição e os limites do corte logo abaixo dela.
  *  O play da seleção para no fim do corte; a reprodução pelos controles do vídeo segue livre. */
-export function ReviewCutRange({ corte, mediaUrl, onPlayer, onTime, onChange, aparencia, titulo, legendas }) {
+export function ReviewCutRange({ corte, mediaUrl, onPlayer, onTime, onChange, aparencia, enquadramento, titulo, legendas }) {
   const { t } = useI18n();
   const panel = useRef(null);
   const video = useRef(null);
   const tocandoSelecao = useRef(false);
+  // A montagem do corte usa vídeos espelho (recortes do mesmo original) que seguem este player.
+  const tela = useRef(null);
+  const [aspecto, setAspecto] = useState(16 / 9);
+  const espelhos = () => [...(tela.current?.querySelectorAll('video[data-espelho]') ?? [])];
+  function alinharEspelhos(tocar) {
+    const atual = video.current;
+    if (!atual) return;
+    for (const espelho of espelhos()) {
+      if (Math.abs(espelho.currentTime - atual.currentTime) > .12) espelho.currentTime = atual.currentTime;
+      if (tocar === true && espelho.paused) espelho.play()?.catch?.(() => {});
+      if (tocar === false && !espelho.paused) espelho.pause();
+    }
+  }
+  // Espelhos que aparecem depois (trocar o enquadramento) entram no tempo e no estado do player.
+  useEffect(() => { alinharEspelhos(video.current ? !video.current.paused : false); });
   const [playing, setPlaying] = useState(false);
   const [tickCount, setTickCount] = useState(7);
   const [position, setPosition] = useState(corte.inicio_corte);
@@ -99,17 +115,26 @@ export function ReviewCutRange({ corte, mediaUrl, onPlayer, onTime, onChange, ap
     <div className="flex min-w-0 max-h-[520px] flex-col lg:h-0 lg:min-h-full lg:max-h-none">{legendas}</div>
     <div aria-hidden="true" className="hidden lg:block" />
     <div className="flex w-full flex-col gap-2 justify-self-center sm:w-[400px]">
-    <div className="review-cut-range__previa review-reference-frame relative self-center overflow-hidden rounded-lg bg-black" style={{ aspectRatio: '9 / 16', containerType: 'inline-size' }}>
-      <video ref={el => { video.current = el; onPlayer(el); }} src={mediaUrl} preload="metadata" playsInline className="h-full w-full object-contain"
-        onLoadedMetadata={e => { e.currentTarget.currentTime = start; }}
-        onPlay={() => setPlaying(true)} onPause={() => { setPlaying(false); tocandoSelecao.current = false; }} onEnded={() => setPlaying(false)}
+    <div ref={tela} data-testid="previa-corte" className="review-cut-range__previa review-reference-frame relative self-center overflow-hidden rounded-lg bg-black" style={{ aspectRatio: '9 / 16', containerType: 'inline-size' }}>
+      {/* O player (som e tempo) fica escondido; a tela mostra o corte montado com o enquadramento. */}
+      <video ref={el => { video.current = el; onPlayer(el); }} src={mediaUrl} preload="metadata" playsInline className="hidden"
+        onLoadedMetadata={e => {
+          const atual = e.currentTarget;
+          if (atual.videoWidth > 0 && atual.videoHeight > 0) setAspecto(atual.videoWidth / atual.videoHeight);
+          atual.currentTime = start;
+        }}
+        onPlay={() => { setPlaying(true); alinharEspelhos(true); }}
+        onPause={() => { setPlaying(false); tocandoSelecao.current = false; alinharEspelhos(false); }}
+        onEnded={() => setPlaying(false)} onSeeked={() => alinharEspelhos()}
         onTimeUpdate={e => {
           const atual = e.currentTarget;
           if (tocandoSelecao.current && !atual.paused && atual.currentTime >= end) { atual.pause(); atual.currentTime = end; }
-          setPosition(atual.currentTime); onTime(atual.currentTime);
+          setPosition(atual.currentTime); onTime(atual.currentTime); alinharEspelhos();
         }} />
+      <MontagemCorte value={enquadramento} mediaUrl={mediaUrl} aspecto={aspecto} />
       <TextosNoCorte aparencia={aparencia} titulo={corte.titulo} legenda={subtitle} />
     </div>
+    {enquadramento.ativo && <p className="text-center text-[10px] leading-snug text-slate-400">{t('revisao.previaAproximada')}</p>}
     {/* Posição no vídeo. */}
     <input type="range" min="0" max={duration} step="0.01" value={position} aria-label={t('revisao.posicaoVideo')}
       aria-valuetext={`${position.toFixed(2)} s`} onChange={e => seek(Number(e.target.value))} className="w-full accent-cyan-400" />

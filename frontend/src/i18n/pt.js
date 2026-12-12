@@ -451,6 +451,7 @@ export default {
     aparenciaDica: 'São as escolhas atuais da aba Marca do Canal, mesmo para cortes antigos. A aplicação usa essas escolhas para gerar novamente o vídeo; não preserva a aparência original da legenda.',
     aparenciaCarregando: 'Consultando as configurações atuais de legenda…',
     aparenciaIndisponivel: 'Não foi possível consultar a aparência. As configurações serão verificadas novamente antes da confirmação.',
+    previaAproximada: 'Com o Modo Estúdio, a prévia mostra a montagem principal. As trocas de cena (close, só conteúdo, rostos) aparecem no corte final.',
     posicaoVideo: 'Posição no vídeo',
     posicaoAtual: 'Posição atual: {tempo} s',
     dicaTempos: 'Tempos exibidos em centésimos de segundo. Pause na fala desejada e use a posição atual como início ou fim. Tempos não editados mantêm a precisão original.',

@@ -451,6 +451,7 @@ export default {
     aparenciaDica: 'These are the current choices in Channel Branding, including for older clips. Applying uses these choices to regenerate the video; it does not preserve the original subtitle appearance.',
     aparenciaCarregando: 'Checking the current subtitle settings…',
     aparenciaIndisponivel: 'Could not check the appearance. Settings will be checked again before confirmation.',
+    previaAproximada: 'With Studio Mode, the preview shows the main layout. Scene changes (close-up, content only, faces) show up in the final clip.',
     posicaoVideo: 'Position in the video',
     posicaoAtual: 'Current position: {tempo} s',
     dicaTempos: 'Times shown in hundredths of a second. Pause on the line you want and use the current position as start or end. Times you do not edit keep their original precision.',

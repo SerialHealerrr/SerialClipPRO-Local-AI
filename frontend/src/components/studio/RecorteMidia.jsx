@@ -1,12 +1,14 @@
 import React from 'react';
 
 // Trecho da mídia recortado numa área: usado pela lupa da webcam e pela prévia do Podcast.
-export function RecorteMidia({ box, mediaUrl, videoRef, onError }) {
+// ``espelho``: não toca sozinho; quem segue o player (a prévia da Revisão) acha pelo data-espelho.
+export function RecorteMidia({ box, mediaUrl, videoRef, onError, espelho = false }) {
   return (
     <video
       ref={videoRef}
       src={mediaUrl}
-      autoPlay loop muted playsInline
+      autoPlay={!espelho} loop={!espelho} muted playsInline
+      data-espelho={espelho || undefined} preload={espelho ? 'auto' : undefined}
       className="absolute max-w-none"
       style={{
         width: `${100 * (100 / box.width)}%`,

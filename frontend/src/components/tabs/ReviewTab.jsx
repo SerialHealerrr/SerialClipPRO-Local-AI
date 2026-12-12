@@ -248,7 +248,7 @@ export function ReviewTab({ detalhesClips = {}, ordenarPorNota = false, compacto
           {/* Etapa Texto e título: um card só, com o título, a prévia vertical (o player do editor) e as legendas. */}
           <div id="etapa-texto" role="tabpanel" aria-labelledby="aba-etapa-texto" hidden={etapa !== 'texto'} className="min-w-0">
           <ReviewCutRange corte={corte} mediaUrl={`${API_BASE_URL}/revisao/clips/${corte.id}/original`}
-            onPlayer={el => { player.current = el; }} onTime={setTime} aparencia={aparencia}
+            onPlayer={el => { player.current = el; }} onTime={setTime} aparencia={aparencia} enquadramento={enquadramento}
             onChange={(inicio, fim) => setCorte(prev => ({ ...prev, inicio_corte: inicio, fim_corte: fim }))}
             titulo={<>
               {/* Título do corte, solto dentro do card da prévia (sem card próprio): vale com a legenda ligada ou

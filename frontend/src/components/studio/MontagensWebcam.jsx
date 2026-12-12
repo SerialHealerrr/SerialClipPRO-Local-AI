@@ -4,22 +4,22 @@ import { useI18n } from '../../i18n/useI18n';
 import { RecorteMidia } from './RecorteMidia';
 
 // Espaço da webcam no corte: 608 de 1920 px de altura (mesma conta de core/composition.py).
-const FRACAO_WEBCAM = 608 / 1920;
+export const FRACAO_WEBCAM = 608 / 1920;
 
 // Webcam no espaço 16:9: fora do 16:9 ela entra inteira e as sobras recebem a mesma webcam desfocada.
-function WebcamNoEspaco({ box, preenche, proporcao, mediaUrl, videoRefs, onMediaError }) {
+export function WebcamNoEspaco({ box, preenche, proporcao, mediaUrl, videoRefs = [], onMediaError, espelho = false }) {
   const [frente, fundo] = videoRefs;
-  if (preenche) return <RecorteMidia box={box} mediaUrl={mediaUrl} videoRef={frente} onError={onMediaError} />;
+  if (preenche) return <RecorteMidia box={box} mediaUrl={mediaUrl} videoRef={frente} onError={onMediaError} espelho={espelho} />;
   const largo = proporcao > 16 / 9;
   return (
     <>
       <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 overflow-hidden blur-sm brightness-90"
         style={{ aspectRatio: proporcao, ...(largo ? { height: '100%' } : { width: '100%' }) }}>
-        <RecorteMidia box={box} mediaUrl={mediaUrl} videoRef={fundo} onError={onMediaError} />
+        <RecorteMidia box={box} mediaUrl={mediaUrl} videoRef={fundo} onError={onMediaError} espelho={espelho} />
       </div>
       <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 overflow-hidden"
         style={{ aspectRatio: proporcao, ...(largo ? { width: '100%' } : { height: '100%' }) }}>
-        <RecorteMidia box={box} mediaUrl={mediaUrl} videoRef={frente} onError={onMediaError} />
+        <RecorteMidia box={box} mediaUrl={mediaUrl} videoRef={frente} onError={onMediaError} espelho={espelho} />
       </div>
     </>
   );

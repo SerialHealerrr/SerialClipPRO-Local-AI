@@ -19,7 +19,7 @@ const CORTE = {
 const MARCA = { fonte_legenda: 'anton', estilo_legenda: 'destaque', cor_legenda: 'amarelo', tamanho_legenda: 110,
   posicao_legenda: 'embaixo' };
 
-function backend({ status = { executando: false }, marca = MARCA } = {}) {
+function backend({ status = { executando: false }, marca = MARCA, corte = CORTE } = {}) {
   const aplicados = [];
   const fetch = vi.fn(async (url, opcoes = {}) => {
     const caminho = String(url).replace(/^\/api/, '').split('?')[0];
@@ -27,7 +27,7 @@ function backend({ status = { executando: false }, marca = MARCA } = {}) {
     if (caminho === '/revisao/clips') return responder(CLIPS);
     if (caminho === '/revisao/status') return responder(typeof status === 'function' ? status() : status);
     if (caminho === '/revisao/clips/c1' && opcoes.method === 'POST') { aplicados.push(JSON.parse(opcoes.body)); return responder({}); }
-    if (caminho === '/revisao/clips/c1') return responder(structuredClone(CORTE));
+    if (caminho === '/revisao/clips/c1') return responder(structuredClone(corte));
     if (caminho === '/marca') return responder(marca);
     return responder({}, false);
   });
@@ -112,10 +112,10 @@ describe('Revisão de Cortes: edição', () => {
   it('a prévia vertical é o único player: a barra dela posiciona o vídeo e as legendas usam esse tempo', async () => {
     const { aplicados } = backend();
     const janela = await abrirCorte1({ ask: vi.fn(async () => true) });
-    // Na etapa Texto há um vídeo só (o outro é o do editor de enquadramento, na etapa escondida).
+    // Na etapa Texto há um player só; os outros vídeos da prévia são espelhos da montagem, que o seguem.
     const etapaTexto = janela.querySelector('#etapa-texto');
-    expect(etapaTexto.querySelectorAll('video')).toHaveLength(1);
-    const video = etapaTexto.querySelector('video');
+    expect(etapaTexto.querySelectorAll('video:not([data-espelho])')).toHaveLength(1);
+    const video = etapaTexto.querySelector('video:not([data-espelho])');
     video.pause = vi.fn();
     fireEvent.change(within(janela).getByRole('slider', { name: 'Posição no vídeo' }), { target: { value: '16.25' } });
     expect(video.currentTime).toBeCloseTo(16.25);
@@ -123,6 +123,22 @@ describe('Revisão de Cortes: edição', () => {
     fireEvent.click(within(janela).getByRole('button', { name: 'Aplicar Correções' }));
     await waitFor(() => expect(aplicados).toHaveLength(1));
     expect(aplicados[0].legendas[0]).toMatchObject({ start: 15, end: 16.25 });
+  });
+
+  it('a prévia monta o corte com o enquadramento: preencher, vídeo inteiro ou webcam e conteúdo', async () => {
+    const montagem = async (config) => {
+      backend({ corte: { ...CORTE, config: { ...CORTE.config, ...config } } });
+      const janela = await abrirCorte1();
+      const tela = within(janela.querySelector('[data-testid="previa-corte"]'));
+      const resultado = ['montagem-preencher', 'montagem-inteiro', 'montagem-fundo', 'montagem-webcam']
+        .filter(id => tela.queryByTestId(id));
+      cleanup();
+      return resultado;
+    };
+    expect(await montagem({})).toEqual(['montagem-preencher']);
+    expect(await montagem({ enquadramento_vertical: 'inteiro' })).toEqual(['montagem-inteiro', 'montagem-fundo']);
+    expect(await montagem({ enquadramento_vertical: 'inteiro', fundo_inteiro: 'preto' })).toEqual(['montagem-inteiro']);
+    expect(await montagem({ modo_estudio_ativo: true, crop_webcam: { x: 70, y: 5, w: 25, h: 25 } })).toEqual(['montagem-webcam']);
   });
 
   it('desistir na confirmação não envia nada', async () => {
