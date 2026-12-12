@@ -1,9 +1,10 @@
 import { API_BASE_URL } from '../../api';
 import { useI18n } from '../../i18n/useI18n';
 import { CopiarDiagnostico } from './PainelHardware';
+import { faixaDeTempo } from '../../estimativa';
 
 // Painel 2: o que a execução está fazendo agora, o resumo da curadoria e os tempos.
-export function PainelMonitoramento({ statusInfo, carregando }) {
+export function PainelMonitoramento({ statusInfo, carregando, estimativa = null }) {
   const { t } = useI18n();
   return (
     <div className="bg-[#0a0712] border border-[#1b1528] p-5 rounded-2xl shadow-xl flex flex-col justify-between">
@@ -61,10 +62,19 @@ export function PainelMonitoramento({ statusInfo, carregando }) {
           <span className="text-[10px] font-mono text-slate-400 uppercase">{t('pipeline.decorrido')}</span>
           <span className="text-sm font-mono font-bold text-white mt-0.5">{statusInfo.tempo_decorrido || '00:00'}</span>
         </div>
-        <div className="bg-[#0e0a1a] border border-[#1f1633] p-3 rounded-xl flex flex-col">
-          <span className="text-[10px] font-mono text-slate-400 uppercase">{t('pipeline.totalRegistrado')}</span>
-          <span className="text-sm font-mono font-bold text-[#00ffff] mt-0.5">{statusInfo.tempo_total || '00:00'}</span>
-        </div>
+        {/* Com histórico desta máquina, o segundo contador vira a previsão; na primeira vez, o Total registrado. */}
+        {estimativa ? (
+          <div title={t('pipeline.estimadoDica')} className="bg-[#0e0a1a] border border-[#1f1633] p-3 rounded-xl flex flex-col">
+            <span className="text-[10px] font-mono text-slate-400 uppercase">{t('pipeline.estimado')}</span>
+            <span className="text-sm font-mono font-bold text-[#00ffff] mt-0.5">{faixaDeTempo(estimativa)}</span>
+            <span className="text-[10px] text-slate-500">{t('pipeline.estimadoCortes', { cortes: estimativa.cortes })}</span>
+          </div>
+        ) : (
+          <div className="bg-[#0e0a1a] border border-[#1f1633] p-3 rounded-xl flex flex-col">
+            <span className="text-[10px] font-mono text-slate-400 uppercase">{t('pipeline.totalRegistrado')}</span>
+            <span className="text-sm font-mono font-bold text-[#00ffff] mt-0.5">{statusInfo.tempo_total || '00:00'}</span>
+          </div>
+        )}
       </div>
     </div>
   );

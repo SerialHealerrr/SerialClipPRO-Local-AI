@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { apiFetch } from '../../api';
+import { useEstimativa } from '../../estimativa';
 import { StudioCropper } from '../studio/StudioCropper';
 import { useLargura, useTelaLarga } from '../studio/useEstudioHorizontal';
 import { PainelConfiguracoes } from '../pipeline/PainelConfiguracoes';
@@ -26,6 +27,8 @@ export function PipelineTab({
   deletarSelecionados,
 }) {
   const { t } = useI18n();
+  const estimativa = useEstimativa({ entrada, modoCuradoria, maxCortes, ignorarInicio, trechos: manual?.trechos,
+    executando: carregando || Boolean(statusInfo?.executando) });
   // As etapas são um recurso a mais, nunca imposto: o app abre no painel completo, quem quiser abre as
   // etapas pelo botão, e a escolha fica lembrada.
   const [visao, setVisao] = usePreferencia('clippro_pipeline_visao', 'completo', so.opcao(['etapas', 'completo']));
@@ -129,7 +132,7 @@ export function PipelineTab({
             <ResumoEtapas itens={resumo} setEtapa={setEtapa} />
             <PainelConfiguracoes {...propsConfiguracoes} parte="acoes" />
           </div>
-          <PainelMonitoramento statusInfo={statusInfo} carregando={carregando} />
+          <PainelMonitoramento statusInfo={statusInfo} carregando={carregando} estimativa={estimativa} />
         </div>
         {galeria}
       </>,
@@ -155,7 +158,7 @@ export function PipelineTab({
 
 
         {/* 2. MONITORAMENTO EM TEMPO REAL */}
-        <PainelMonitoramento statusInfo={statusInfo} carregando={carregando} />
+        <PainelMonitoramento statusInfo={statusInfo} carregando={carregando} estimativa={estimativa} />
 
         <div className={`min-w-0 flex flex-col gap-3 ${estudioHorizontal ? 'self-stretch' : ''}`}>
         {/* 3. MODO ESTÚDIO COMPONENTIZADO (em tela larga, na horizontal: altura da linha, até metade da largura) */}

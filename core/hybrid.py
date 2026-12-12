@@ -116,6 +116,12 @@ def _transcrever_amostra(modelo, fonte, janela, arquivo, execucao, termos, tempo
     return {'versao': 1, 'duracao': duracao, 'segmentos': segmentos}
 
 
+def cache_do_mapa(entrada, duracao, ignorar_inicio):
+    """Onde fica o mapa de áudio deste VOD (com esta duração e esta abertura ignorada)."""
+    return transcription.CACHE_DIR / 'mapas' / (transcription.chave(
+        'mapa_audio', 1, transcription.identidade_entrada(entrada), round(duracao), ignorar_inicio) + '.json')
+
+
 def mapear_audio(fonte, entrada, ignorar_inicio, execucao, rotulo=''):
     """Picos de áudio da fonte, com cache por VOD.
 
@@ -127,8 +133,7 @@ def mapear_audio(fonte, entrada, ignorar_inicio, execucao, rotulo=''):
     duracao = medir_duracao(fonte, execucao)
     if entrada is not None:
         if duracao:
-            cache = transcription.CACHE_DIR / 'mapas' / (transcription.chave(
-                'mapa_audio', 1, transcription.identidade_entrada(entrada), round(duracao), ignorar_inicio) + '.json')
+            cache = cache_do_mapa(entrada, duracao, ignorar_inicio)
             salvo = transcription.ler_json(cache)
             if isinstance(salvo, dict) and isinstance(salvo.get('picos'), list) and salvo.get('duracao', 0) > 0:
                 atualizar_estado(tr('status.mapa_cache'), 2, 15)

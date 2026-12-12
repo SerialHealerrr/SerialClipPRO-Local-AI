@@ -531,6 +531,11 @@ def gerar_preview_estudio(entrada: str, nome_arquivo: str = "preview.mp4", ao_fa
         return _gerar_preview(limpar_entrada(entrada), os.path.basename(nome_arquivo), pasta_temp, ao_falhar)
 
 
+def arquivo_duracao(nome_preview):
+    """Duração do vídeo medida pelo preview do estúdio, ao lado dele no cache temporário."""
+    return os.path.join(PASTA_TEMP, f"{nome_preview}.duracao.json")
+
+
 def _gerar_preview(entrada, nome_arquivo, pasta_temp, ao_falhar=None):
     """Extrai o preview do estúdio rapidamente sob demanda."""
     try:
@@ -559,6 +564,12 @@ def _gerar_preview(entrada, nome_arquivo, pasta_temp, ao_falhar=None):
         # Sem duração conhecida, valem os pontos antigos (30 min na Twitch, 1 min nos demais).
         inicios = ("00:30:00",) if origem == 'twitch' else ("00:01:00", "0")
         duracao = medir_duracao(video_corte_fonte)
+        if duracao:
+            # A estimativa de tempo (core/estimativa.py) usa a duração sem precisar resolver o link de novo.
+            try:
+                salvar_json(arquivo_duracao(nome_arquivo), {'duracao': duracao})
+            except OSError as erro:
+                registro.aviso('arquivos', f"[Preview Isolado] Duração não guardada: {erro}")
         if duracao and duracao > 20:
             inicios = (f"{duracao / 2:.3f}",) + inicios
         tentativas = []
