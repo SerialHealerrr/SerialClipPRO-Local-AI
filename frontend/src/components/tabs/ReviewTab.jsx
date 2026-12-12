@@ -29,7 +29,7 @@ function TempoLegenda({ label, value, onChange }) {
 }
 
 /** O que o usuário edita num corte, para saber se há algo a perder ao fechar. */
-const edicao = corte => JSON.stringify([corte.legendas, corte.inicio_corte, corte.fim_corte, corte.titulo]);
+const edicao = corte => JSON.stringify([corte.legendas, corte.inicio_corte, corte.fim_corte, corte.titulo, corte.altura_legenda]);
 // Mesmo limite e mesmos caracteres recusados do backend (LIMITE_TITULO em core/subtitles.py).
 const LIMITE_TITULO = 70;
 const limparTitulo = texto => texto.replace(/[\r\n<>{}\\]+/g, ' ').replace(/ {2,}/g, ' ').slice(0, LIMITE_TITULO);
@@ -71,6 +71,8 @@ export function ReviewTab({ detalhesClips = {}, ordenarPorNota = false, compacto
   const [clips, setClips] = useState([]);
   const [corte, setCorte] = useState(null);
   const [busy, setBusy] = useState(false);
+  // Corte que o backend está refazendo agora (borda animada no card dele).
+  const [renderizando, setRenderizando] = useState(null);
   const [message, setMessage] = useState('');
   const [time, setTime] = useState(0);
   const [origem, setOrigem] = useState('salvos');
@@ -113,6 +115,7 @@ export function ReviewTab({ detalhesClips = {}, ordenarPorNota = false, compacto
         const status = await (await apiFetch('/revisao/status')).json();
         if (!active) return;
         setBusy(status.executando);
+        setRenderizando(status.executando ? status.id ?? null : null);
         if (status.executando) setMessage(tAtual.current('revisao.reaplicando'));
         else if (estavaExecutando.current && !status.erro) setMessage(tAtual.current('revisao.concluida'));
         estavaExecutando.current = status.executando;
@@ -133,7 +136,7 @@ export function ReviewTab({ detalhesClips = {}, ordenarPorNota = false, compacto
       const dados = await (await apiFetch(`/revisao/clips/${id}`)).json();
       // Bases salvas antes do arredondamento guardam resíduos da subtração (10.450000000000001).
       const limite = (valor, padrao) => Math.min(dados.duracao, Math.round((valor ?? padrao) * 1000) / 1000);
-      const aberto = { ...dados, titulo: dados.titulo || '', inicio_corte: limite(dados.inicio_corte, 0), fim_corte: limite(dados.fim_corte, dados.duracao),
+      const aberto = { ...dados, titulo: dados.titulo || '', altura_legenda: dados.altura_legenda ?? null, inicio_corte: limite(dados.inicio_corte, 0), fim_corte: limite(dados.fim_corte, dados.duracao),
         inicio_inicial: limite(dados.inicio_inicial, 0), fim_inicial: limite(dados.fim_inicial, dados.duracao) };
       setCorte(aberto);
       comoAbriu.current = edicao(aberto);
@@ -168,11 +171,11 @@ export function ReviewTab({ detalhesClips = {}, ordenarPorNota = false, compacto
       // Reconsulta antes de confirmar: não usa um resumo que ficou antigo durante a edição.
       const atualizada = await lerAparencia();
       const pergunta = enquadramentoAlterado ? 'revisao.aplicarPerguntaEnquadramento' : 'revisao.aplicarPergunta';
-      if (!await ask(`${t(pergunta)}\n\n${t('revisao.intervaloResumo', { inicio: corte.inicio_corte.toFixed(2), fim: corte.fim_corte.toFixed(2), duracao: (corte.fim_corte-corte.inicio_corte).toFixed(2) })}\n\n${resumoLegenda(atualizada, t)}`, t('revisao.aplicarTitulo'))) return;
+      if (!await ask(`${t(pergunta)}\n\n${t('revisao.intervaloResumo', { inicio: corte.inicio_corte.toFixed(2), fim: corte.fim_corte.toFixed(2), duracao: (corte.fim_corte-corte.inicio_corte).toFixed(2) })}\n\n${resumoLegenda(atualizada, t)}${corte.altura_legenda == null ? '' : `\n${t('revisao.legendaNesteCorteResumo', { altura: Math.round(corte.altura_legenda) })}`}`, t('revisao.aplicarTitulo'))) return;
       player.current?.pause();
       await apiFetch(`/revisao/clips/${corte.id}`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ revisao: corte.revisao, legendas: corte.legendas, inicio: corte.inicio_corte, fim: corte.fim_corte,
-          titulo: corte.titulo.trim(),
+          titulo: corte.titulo.trim(), altura_legenda: corte.altura_legenda,
           ...(enquadramentoAlterado && { enquadramento: enquadramentoParaConfig(enquadramento) }) }) });
       setBusy(true); setCorte(null); setMessage(t('revisao.iniciada'));
     } catch (e) { setMessage(e.message); }
@@ -206,7 +209,8 @@ export function ReviewTab({ detalhesClips = {}, ordenarPorNota = false, compacto
         // Salvos na mesma ordem da galeria: geração ou nota da IA, como estiver escolhido lá.
         const lista = clips.filter(c => origem === 'salvos' ? c.origens.includes('salvo') : !c.origens.includes('salvo'));
         return origem === 'salvos' && ordenarPorNota ? ordenarPelaNota(lista, c => detalhesClips[`/videos/${c.nome}`]) : lista;
-      })().map(c => <article key={c.nome} className="overflow-hidden rounded-xl border border-[#1f1633] bg-[#0e0a1a] transition-colors hover:border-purple-500/60">
+      })().map(c => <article key={c.nome} data-renderizando={(c.id && c.id === renderizando) || undefined}
+        className={`overflow-hidden rounded-xl border border-[#1f1633] bg-[#0e0a1a] transition-colors hover:border-purple-500/60 ${c.id && c.id === renderizando ? 'corte-renderizando' : ''}`}>
         <button disabled={!c.id || busy} onClick={() => abrir(c.id)} aria-label={t('revisao.revisarDe', { nome: c.nome })} className="block w-full focus-visible:outline-2 focus-visible:outline-cyan-400 focus-visible:outline-offset-[-2px]">
           <ClipThumbnail src={`${MEDIA_BASE_URL}/${c.origens.includes('salvo') ? 'videos' : 'exportados'}/${encodeURIComponent(c.nome)}`} />
         </button>
@@ -218,6 +222,8 @@ export function ReviewTab({ detalhesClips = {}, ordenarPorNota = false, compacto
           <p className="text-[10px] text-slate-400">{clipIdentity(c.nome, t).sessao}</p>
           <p className="mt-1 truncate text-[10px] text-slate-400" title={c.nome}>{c.nome}</p>
           <p className="text-xs text-slate-400 my-2">{c.origens.map(o => t(`revisao.origens.${o}`)).join(' • ')}</p>
+          {c.id && c.id === renderizando && <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-cyan-300">
+            <span aria-hidden="true" className="h-2 w-2 animate-pulse rounded-full bg-cyan-300 motion-reduce:animate-none" />{t('revisao.renderizandoEste')}</p>}
           <button disabled={!c.id || busy} onClick={() => abrir(c.id)} className="w-full bg-purple-700 hover:bg-purple-600 rounded-lg px-2 py-2 text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed">{c.id ? t('revisao.revisar') : t('revisao.semBase')}</button>
         </div>
       </article>)}
@@ -250,6 +256,7 @@ export function ReviewTab({ detalhesClips = {}, ordenarPorNota = false, compacto
           <ReviewCutRange corte={corte} mediaUrl={`${API_BASE_URL}/revisao/clips/${corte.id}/original`}
             onPlayer={el => { player.current = el; }} onTime={setTime} aparencia={aparencia} enquadramento={enquadramento}
             onChange={(inicio, fim) => setCorte(prev => ({ ...prev, inicio_corte: inicio, fim_corte: fim }))}
+            onAlturaLegenda={altura => setCorte(prev => ({ ...prev, altura_legenda: altura }))}
             titulo={<>
               {/* Título do corte, solto dentro do card da prévia (sem card próprio): vale com a legenda ligada ou
                   não; vazio, o corte sai sem título. */}
@@ -265,6 +272,15 @@ export function ReviewTab({ detalhesClips = {}, ordenarPorNota = false, compacto
               </label>
               <p className="text-xs leading-relaxed text-slate-400">{t('revisao.previaVerticalDica')}</p>
               {aparencia && !aparencia.mostrar_titulo && <p className="text-xs text-amber-300">{t('revisao.previaSemTitulo')}</p>}
+              {/* Posição da legenda só neste corte: arrastada na prévia; o resto da aparência segue a Marca. */}
+              {aparencia && aparencia.mostrar_legenda !== false && <div data-testid="posicao-legenda-corte" className="text-xs leading-relaxed">
+                <p className="font-semibold text-cyan-200">{t('revisao.posicaoLegenda')}
+                  {corte.altura_legenda != null && <span className="font-normal text-amber-300"> · {t('revisao.alterado')}</span>}</p>
+                <p className="text-slate-400">{t(corte.altura_legenda == null ? 'revisao.posicaoLegendaMarca' : 'revisao.posicaoLegendaCorte',
+                  { altura: Math.round(corte.altura_legenda ?? 0) })}</p>
+                {corte.altura_legenda != null && <button type="button" onClick={() => setCorte(prev => ({ ...prev, altura_legenda: null }))}
+                  className="mt-1 rounded text-cyan-300 underline underline-offset-2 hover:text-cyan-100 focus-visible:outline-2 focus-visible:outline-cyan-400">{t('revisao.voltarPadraoMarca')}</button>}
+              </div>}
               <details className="shrink-0 text-xs text-slate-300">
                 <summary className="cursor-pointer text-cyan-200">{t('revisao.aparenciaTitulo')}</summary>
                 <p className="mt-2 leading-relaxed">{aparencia ? resumoLegenda(aparencia, t)

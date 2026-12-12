@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/useI18n';
 import { MontagemCorte } from '../studio/MontagemCorte';
-import { CORES_LEGENDA, FONTES_LEGENDA, margemLateralPct, posicaoLegendaCss } from '../../legendas';
+import { CORES_LEGENDA, FONTES_LEGENDA, limitarAltura, margemLateralPct, posicaoLegendaCss } from '../../legendas';
+import { centroDaLegenda } from '../../zonasPlataformas';
 
 function Icon({ kind }) {
   return <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -14,17 +15,21 @@ function Icon({ kind }) {
 }
 
 /** Título e legenda por cima de uma prévia 9:16, com a fonte, as cores, os tamanhos e as alturas da
- *  Marca do Canal. Sem a aparência carregada, a legenda sai no estilo simples de antes. */
-function TextosNoCorte({ aparencia, titulo, legenda }) {
+ *  Marca do Canal. Sem a aparência carregada, a legenda sai no estilo simples de antes.
+ *  ``arrastar``: atributos que deixam a legenda arrastável; sem frase no instante, ``fantasma`` aparece
+ *  apagada no lugar dela, para dar onde pegar. */
+function TextosNoCorte({ aparencia, titulo, legenda, fantasma, arrastar }) {
   const fonte = FONTES_LEGENDA.find(f => f.id === aparencia?.fonte_legenda) || FONTES_LEGENDA[0];
   const texto = cor => ({ fontFamily: `'${fonte.familia}', sans-serif`, fontWeight: fonte.peso, color: cor,
     WebkitTextStroke: '0.65px #000', paintOrder: 'stroke fill', textShadow: '1px 2px 0 #000' });
   const tamanhoLegenda = aparencia?.tamanho_legenda || 100;
   const margemLegenda = margemLateralPct(tamanhoLegenda);
+  const frase = legenda || (arrastar && fantasma);
   return <>
-    {aparencia?.mostrar_legenda !== false && legenda && <span className="pointer-events-none absolute text-center leading-snug"
+    {aparencia?.mostrar_legenda !== false && frase && <span data-testid="legenda-na-previa" {...arrastar}
+      className={`absolute text-center leading-snug ${legenda ? '' : 'opacity-50'} ${arrastar ? arrastar.className : 'pointer-events-none'}`}
       style={{ ...texto(CORES_LEGENDA[aparencia?.cor_legenda] || CORES_LEGENDA.amarelo), fontSize: `${14.8148 * tamanhoLegenda / 100}cqw`,
-        left: `${margemLegenda}%`, right: `${margemLegenda}%`, ...posicaoLegendaCss(aparencia) }}>{legenda}</span>}
+        left: `${margemLegenda}%`, right: `${margemLegenda}%`, ...posicaoLegendaCss(aparencia) }}>{frase}</span>}
     {aparencia?.mostrar_titulo && titulo?.trim() && <span data-testid="titulo-na-previa" className="pointer-events-none absolute text-center leading-snug"
       style={{ ...texto(CORES_LEGENDA[aparencia.cor_titulo] || CORES_LEGENDA.branco), fontSize: `${14.8148 * (aparencia.tamanho_titulo || 100) / 100}cqw`,
         left: `${margemLateralPct(100)}%`, right: `${margemLateralPct(100)}%`, top: `${aparencia.altura_titulo ?? 22}%`, transform: 'translateY(-50%)' }}>{titulo}</span>}
@@ -34,7 +39,7 @@ function TextosNoCorte({ aparencia, titulo, legenda }) {
 /** Etapa Texto e título, num card só: o título à esquerda, as legendas ao lado e, no canto direito, a
  *  prévia vertical (o único player do editor) com a posição e os limites do corte logo abaixo dela.
  *  O play da seleção para no fim do corte; a reprodução pelos controles do vídeo segue livre. */
-export function ReviewCutRange({ corte, mediaUrl, onPlayer, onTime, onChange, aparencia, enquadramento, titulo, legendas }) {
+export function ReviewCutRange({ corte, mediaUrl, onPlayer, onTime, onChange, onAlturaLegenda, aparencia, enquadramento, titulo, legendas }) {
   const { t } = useI18n();
   const panel = useRef(null);
   const video = useRef(null);
@@ -63,6 +68,42 @@ export function ReviewCutRange({ corte, mediaUrl, onPlayer, onTime, onChange, ap
   const left = 100 * start / duration;
   const right = 100 * end / duration;
   const subtitle = corte.legendas.find(g => position >= g.start && position < g.end)?.text;
+
+  // Altura da legenda só neste corte (arrastada na prévia); sem ela vale a posição da Marca do Canal.
+  const [arrastandoLegenda, setArrastandoLegenda] = useState(false);
+  const aparenciaDoCorte = corte.altura_legenda == null ? aparencia
+    : { ...aparencia, posicao_legenda: 'manual', altura_legenda: corte.altura_legenda };
+  const centroLegenda = corte.altura_legenda ?? centroDaLegenda(aparencia);
+  function arrastarLegenda(evento) {
+    const caixa = tela.current?.getBoundingClientRect();
+    if (!caixa?.height) return;
+    evento.preventDefault();
+    evento.currentTarget.setPointerCapture?.(evento.pointerId);
+    setArrastandoLegenda(true);
+    const inicio = { y: evento.clientY, centro: centroLegenda };
+    // Só o movimento muda a altura: um clique sem arrastar não tira a legenda do padrão da Marca.
+    const mover = e => onAlturaLegenda(limitarAltura(inicio.centro + (e.clientY - inicio.y) / caixa.height * 100));
+    const soltar = () => {
+      window.removeEventListener('pointermove', mover);
+      window.removeEventListener('pointerup', soltar);
+      setArrastandoLegenda(false);
+    };
+    window.addEventListener('pointermove', mover);
+    window.addEventListener('pointerup', soltar);
+  }
+  // Pelo teclado: setas mudam 1% (com Shift, 5%).
+  function alturaPeloTeclado(evento) {
+    const passo = { ArrowUp: -1, ArrowDown: 1 }[evento.key];
+    if (!passo) return;
+    evento.preventDefault();
+    onAlturaLegenda(limitarAltura(centroLegenda + passo * (evento.shiftKey ? 5 : 1)));
+  }
+  const legendaArrastavel = onAlturaLegenda && aparencia && {
+    role: 'slider', tabIndex: 0, 'aria-label': t('revisao.alturaLegenda'), 'aria-valuemin': 5, 'aria-valuemax': 95,
+    'aria-valuenow': Math.round(centroLegenda), 'aria-valuetext': `${Math.round(centroLegenda)}%`,
+    title: t('revisao.arrastarLegenda'), onPointerDown: arrastarLegenda, onKeyDown: alturaPeloTeclado,
+    className: `z-10 select-none touch-none rounded outline-dashed outline-1 focus-visible:outline-cyan-300 ${arrastandoLegenda ? 'cursor-grabbing outline-cyan-300' : 'cursor-ns-resize outline-transparent hover:outline-cyan-300/70'}`,
+  };
 
   useEffect(() => {
     const element = panel.current;
@@ -132,7 +173,8 @@ export function ReviewCutRange({ corte, mediaUrl, onPlayer, onTime, onChange, ap
           setPosition(atual.currentTime); onTime(atual.currentTime); alinharEspelhos();
         }} />
       <MontagemCorte value={enquadramento} mediaUrl={mediaUrl} aspecto={aspecto} />
-      <TextosNoCorte aparencia={aparencia} titulo={corte.titulo} legenda={subtitle} />
+      <TextosNoCorte aparencia={aparenciaDoCorte} titulo={corte.titulo} legenda={subtitle}
+        fantasma={corte.legendas[0]?.text} arrastar={legendaArrastavel} />
     </div>
     {enquadramento.ativo && <p className="text-center text-[10px] leading-snug text-slate-400">{t('revisao.previaAproximada')}</p>}
     {/* Posição no vídeo. */}

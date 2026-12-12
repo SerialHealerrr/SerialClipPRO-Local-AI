@@ -265,6 +265,43 @@ body {
   .notificacao-painel, .notificacao-sino, .notificacao-estrela { animation: none; }
 }
 
+/* Revisão: o corte que está sendo refeito ganha uma borda com um brilho que gira em volta dele
+   (ciano, roxo e um toque de lima) e um halo que respira, até o render terminar. */
+@property --corte-render-angulo {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes corte-render-giro { to { --corte-render-angulo: 360deg; } }
+@keyframes corte-render-halo {
+  0%, 100% { box-shadow: 0 0 10px rgba(34, 211, 238, .18), 0 0 0 rgba(168, 85, 247, 0); }
+  50% { box-shadow: 0 0 22px rgba(34, 211, 238, .38), 0 0 36px rgba(168, 85, 247, .22); }
+}
+.corte-renderizando {
+  position: relative;
+  border-color: transparent !important;
+  animation: corte-render-halo 2.4s ease-in-out infinite;
+}
+.corte-renderizando::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  padding: 2px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: conic-gradient(from var(--corte-render-angulo), rgba(34, 211, 238, .12) 0deg, rgba(34, 211, 238, .12) 150deg,
+    #a855f7 220deg, #22d3ee 285deg, #d9f99d 315deg, #22d3ee 335deg, rgba(34, 211, 238, .12) 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: corte-render-giro 2.4s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .corte-renderizando { animation: none; box-shadow: 0 0 18px rgba(34, 211, 238, .3); }
+  .corte-renderizando::before { animation: none; background: linear-gradient(135deg, #a855f7, #22d3ee); }
+}
+
 /* Preenchimento automático do navegador (link já digitado antes, por exemplo): o Chromium pinta o
    campo de azul-claro por cima do tema e o texto branco some. Vale para todos os campos do app:
    o fundo continua escuro e o texto, claro. */

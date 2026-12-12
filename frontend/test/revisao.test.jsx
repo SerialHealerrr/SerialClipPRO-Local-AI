@@ -73,6 +73,19 @@ describe('Revisão de Cortes: lista', () => {
     expect(await screen.findByText('Renderização da revisão em andamento…')).toBeTruthy();
     await waitFor(() => expect(screen.getByRole('button', { name: 'Revisar corte de corte_20261207_101500_ab12_1.mp4' }).disabled).toBe(true));
   });
+
+  it('o corte que está sendo refeito ganha a borda animada e o aviso; os outros não', async () => {
+    let executando = true;
+    backend({ status: () => ({ executando, id: executando ? 'c1' : undefined }) });
+    renderizar(<ReviewTab />);
+    const card = id => screen.getByRole('button', { name: `Revisar corte de ${id}` }).closest('article');
+    await waitFor(() => expect(card('corte_20261207_101500_ab12_1.mp4').className).toContain('corte-renderizando'));
+    expect(within(card('corte_20261207_101500_ab12_1.mp4')).getByText('Aplicando as alterações neste corte…')).toBeTruthy();
+    expect(card('corte_20261207_101500_ab12_2.mp4').className).not.toContain('corte-renderizando');
+    executando = false;
+    await waitFor(() => expect(card('corte_20261207_101500_ab12_1.mp4').className).not.toContain('corte-renderizando'), { timeout: 4000 });
+    expect(screen.queryByText('Aplicando as alterações neste corte…')).toBeNull();
+  });
 });
 
 describe('Revisão de Cortes: edição', () => {
@@ -249,6 +262,43 @@ describe('Revisão de Cortes: título no vídeo', () => {
     fireEvent.click(within(janela).getByRole('button', { name: 'Aplicar Correções' }));
     await waitFor(() => expect(aplicados).toHaveLength(1));
     expect(aplicados[0].titulo).toBe('');
+  });
+
+  it('a legenda muda de altura só neste corte, na prévia, e volta ao padrão da Marca', async () => {
+    const { aplicados } = backend();
+    const janela = await abrirCorte1({ ask: vi.fn(async () => true) });
+    const bloco = await within(janela).findByTestId('posicao-legenda-corte');
+    expect(bloco.textContent).toContain('Segue a Marca do Canal');
+    expect(bloco.textContent).not.toContain('alterado');
+    const legenda = within(janela).getByRole('slider', { name: 'Altura da legenda neste corte' });
+    expect(legenda.textContent).toBe('Olha isso');
+    const inicial = Number(legenda.getAttribute('aria-valuenow'));
+    fireEvent.keyDown(legenda, { key: 'ArrowUp', shiftKey: true });
+    expect(legenda.getAttribute('aria-valuenow')).toBe(String(Math.round(inicial - 5)));
+    expect(legenda.style.top).toBe(`${inicial - 5}%`);
+    expect(bloco.textContent).toContain('alterado');
+    // Voltar ao padrão tira a altura do corte; mudar de novo e Aplicar envia a deste corte.
+    fireEvent.click(within(bloco).getByRole('button', { name: 'Voltar ao padrão da Marca' }));
+    expect(bloco.textContent).not.toContain('alterado');
+    expect(legenda.style.top).toBe('');
+    fireEvent.keyDown(legenda, { key: 'ArrowDown' });
+    fireEvent.click(within(janela).getByRole('button', { name: 'Aplicar Correções' }));
+    await waitFor(() => expect(aplicados).toHaveLength(1));
+    expect(aplicados[0].altura_legenda).toBe(inicial + 1);
+  });
+
+  it('a altura salva no corte abre marcada como alterada; sem mudança, Aplicar envia a mesma', async () => {
+    const { aplicados } = backend({ corte: { ...CORTE, altura_legenda: 40 } });
+    const ask = vi.fn(async () => true);
+    const janela = await abrirCorte1({ ask });
+    const bloco = await within(janela).findByTestId('posicao-legenda-corte');
+    expect(bloco.textContent).toContain('alterado');
+    expect(bloco.textContent).toContain('40%');
+    expect(within(janela).getByRole('slider', { name: 'Altura da legenda neste corte' }).style.top).toBe('40%');
+    fireEvent.click(within(janela).getByRole('button', { name: 'Aplicar Correções' }));
+    await waitFor(() => expect(aplicados).toHaveLength(1));
+    expect(aplicados[0].altura_legenda).toBe(40);
+    expect(ask.mock.calls.at(-1)[0]).toContain('Legenda: altura de 40% só neste corte.');
   });
 
   it('mudar só o título conta como mudança ao fechar', async () => {

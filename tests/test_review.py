@@ -254,6 +254,38 @@ class ReviewTests(TestCase):
         # O render falhou: o título salvo continua o de antes.
         self.assertEqual(review.carregar(identificador)['titulo'], 'O (chefe) caiu de novo')
 
+    def test_altura_da_legenda_do_corte_substitui_a_da_marca(self):
+        identificador = self.guardar()
+        # Uma altura salva antes neste corte (de um render válido anterior).
+        arquivo = review.pasta(identificador)/'dados.json'
+        dados = review.carregar(identificador)
+        review.salvar_json(arquivo, {**dados, 'altura_legenda': 40})
+        opcoes = dict(estilo_legenda='destaque', posicao_legenda='embaixo', altura_legenda=70, mostrar_legenda=True)
+        for pedida, esperado in ((..., .40), (None, False), (62.5, .625)):
+            with self.subTest(pedida=pedida):
+                centros = []
+                extra = {} if pedida is ... else {'altura_legenda': pedida}
+                with patch.object(review, 'config_legenda', return_value=opcoes), \
+                        patch.object(review, 'escrever_ass', side_effect=lambda c, g, e, centro=False, titulo='': centros.append(centro)), \
+                        patch.object(review, 'filtro_legenda', return_value=',legenda'), \
+                        patch.object(review, 'executar_comando', return_value=subprocess.CompletedProcess([], 1, '', 'falha')):
+                    with self.assertRaises(RuntimeError):
+                        review.aplicar(identificador, [dict(start=0, end=.8, text='Teste')], 0, **extra)
+                self.assertEqual(centros, [esperado])
+        # O render falhou: a altura salva continua a de antes.
+        self.assertEqual(review.carregar(identificador)['altura_legenda'], 40)
+
+    def test_api_altura_da_legenda_ausente_nula_ou_numero(self):
+        identificador = self.guardar()
+        for corpo, esperado in (({}, ...), ({'altura_legenda': None}, None), ({'altura_legenda': 33}, 33)):
+            with self.subTest(corpo=corpo), patch.object(review, 'aplicar') as aplicar:
+                resposta = self.client.post(f'/revisao/clips/{identificador}', json={'revisao': 0, 'legendas': [], **corpo})
+                self.assertEqual(resposta.status_code, 200, resposta.text)
+                self.assertEqual(aplicar.call_args.kwargs['altura_legenda'], esperado)
+        for fora in (2, 99):
+            resposta = self.client.post(f'/revisao/clips/{identificador}', json={'revisao': 0, 'legendas': [], 'altura_legenda': fora})
+            self.assertEqual(resposta.status_code, 422)
+
     def test_api_recusa_titulo_com_quebra_de_linha_ou_comando(self):
         identificador = self.guardar()
         for titulo in ('linha\noutra', '{\\b1}negrito', 'x' * 71):

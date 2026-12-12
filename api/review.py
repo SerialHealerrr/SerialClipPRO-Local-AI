@@ -29,6 +29,8 @@ class Edicao(BaseModel):
     fim: float | None = Field(default=None, gt=0, allow_inf_nan=False)
     #: Título deste corte (vazio = sem título); ausente mantém o salvo. Uma linha, sem comandos do ASS.
     titulo: str | None = Field(default=None, max_length=LIMITE_TITULO, pattern=r'^[^\r\n<>\{\}\\]*$')
+    #: Altura (%) da legenda só neste corte; null volta ao padrão da Marca, ausente mantém a salva.
+    altura_legenda: float | None = Field(default=None, ge=5, le=95, allow_inf_nan=False)
 
 
 @router.get('/status')
@@ -93,7 +95,9 @@ def executar(identificador, payload):
     try:
         review.aplicar(identificador, [g.model_dump() for g in payload.legendas], payload.revisao,
                        payload.enquadramento.model_dump() if payload.enquadramento else None,
-                       inicio=payload.inicio, fim=payload.fim, titulo=payload.titulo)
+                       inicio=payload.inicio, fim=payload.fim, titulo=payload.titulo,
+                       altura_legenda=(payload.altura_legenda if 'altura_legenda' in payload.model_fields_set
+                                       else ...))
     except Exception as erro:
         if isinstance(erro, ErroFFmpeg):
             registro.erro('ffmpeg', f'Revisão: {erro}\n{erro.detalhe}')

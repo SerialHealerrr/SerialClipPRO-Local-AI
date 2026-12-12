@@ -4,7 +4,7 @@ import { apiFetch, API_BASE_URL } from '../../api';
 import { useI18n } from '../../i18n/useI18n';
 import { TituloCompacto } from '../layout/TituloCompacto';
 import { BrandRange } from './BrandRange';
-import { CORES_LEGENDA, FONTES_LEGENDA as FONTES, margemLateralPct, posicaoLegendaCss } from '../../legendas';
+import { CORES_LEGENDA, FONTES_LEGENDA as FONTES, limitarAltura, margemLateralPct, posicaoLegendaCss } from '../../legendas';
 import { ZONAS_PLATAFORMAS, centroDaLegenda, conflitoDaLegenda } from '../../zonasPlataformas';
 
 // Textos em marca.estilos.*; o exemplo é "antes / palavra falada / depois" para destacar a do meio.
@@ -14,7 +14,6 @@ const CORES = CORES_LEGENDA;
 const POSICOES_LEGENDA = ['embaixo', 'divisao', 'topo', 'automatica', 'manual'];
 // A plataforma vista na simulação fica neste navegador: é só para conferir, não vai para o corte.
 const CHAVE_ZONA = 'clippro.zonaPlataforma';
-const limitarAltura = valor => Math.round(Math.max(5, Math.min(95, valor)) * 10) / 10;
 // Margem do topo no corte de 1920 px (MARGEM_TOPO_PODCAST no backend), em % da altura.
 const TOPO_PCT = 48 / 1920 * 100;
 

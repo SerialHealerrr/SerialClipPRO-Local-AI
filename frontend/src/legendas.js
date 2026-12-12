@@ -23,6 +23,9 @@ export function posicaoLegendaCss(config) {
   return { bottom: '3.4722%' };
 }
 
+// Altura arrastada da legenda ou do título, em % da tela: entre 5% e 95%, com uma casa decimal.
+export const limitarAltura = valor => Math.round(Math.max(5, Math.min(95, valor)) * 10) / 10;
+
 // Margem de cada lado da legenda, em % da largura do corte; igual a margem_lateral no backend
 // (core/subtitles.py): abaixo de 100% a legenda encolhe por inteiro, letra e largura juntas.
 export const margemLateralPct = tamanho => (384 - 364 * Math.min(1, (tamanho ?? 100) / 100)) / 2 / 384 * 100;

@@ -236,12 +236,15 @@ def palavras_no_intervalo(grupos, inicio, fim):
              for p in g['palavras'] if p['end'] > inicio and p['start'] < fim] for g in grupos]
 
 
-def aplicar(identificador, legendas, revisao, enquadramento=None, inicio=None, fim=None, titulo=None):
+def aplicar(identificador, legendas, revisao, enquadramento=None, inicio=None, fim=None, titulo=None,
+            altura_legenda=...):
     """Refaz o corte com as legendas revisadas.
 
     ``enquadramento`` (mesmo formato do studio-config) vale só para este corte:
     substitui o da execução e fica salvo na base depois de um render válido.
     ``titulo``: o título deste corte (vazio = sem título); ausente mantém o salvo na base.
+    ``altura_legenda``: altura (%) da legenda só neste corte, no lugar da posição da Marca do Canal;
+    None volta ao padrão da Marca e ausente (``...``) mantém o salvo na base.
     """
     from core.pipeline import validar_video
     dados = carregar(identificador)
@@ -256,6 +259,10 @@ def aplicar(identificador, legendas, revisao, enquadramento=None, inicio=None, f
             raise ValueError(tr('revisao.tempos'))
         anterior = grupo['end']
     titulo = texto_titulo(dados.get('titulo') if titulo is None else titulo)
+    if altura_legenda is ...:
+        altura_legenda = dados.get('altura_legenda')
+    posicao, altura = (('manual', altura_legenda) if altura_legenda is not None
+                       else (opcoes_legenda['posicao_legenda'], opcoes_legenda.get('altura_legenda', 50)))
     base = pasta(identificador)
     with tempfile.TemporaryDirectory(prefix='render_', dir=base) as temporario:
         tmp = Path(temporario)
@@ -279,8 +286,7 @@ def aplicar(identificador, legendas, revisao, enquadramento=None, inicio=None, f
         linha = linha_titulo(titulo, fim - inicio, opcoes_legenda)
         escrever_ass(legenda, palavras_no_intervalo(legendas, inicio, fim) if com_legenda else [],
                      opcoes_legenda['estilo_legenda'],
-                     centro=posicao_da_legenda(config, segmentos, opcoes_legenda['posicao_legenda'],
-                                               opcoes_legenda.get('altura_legenda', 50)), titulo=linha)
+                     centro=posicao_da_legenda(config, segmentos, posicao, altura), titulo=linha)
         filtro, altura = compor_video(config, dados['largura'], dados['altura'],
                                       filtro_legenda(legenda, opcoes_legenda) if com_legenda or linha else '', segmentos)
         entradas = ['ffmpeg', '-y', '-i', str(fonte)]
@@ -306,5 +312,5 @@ def aplicar(identificador, legendas, revisao, enquadramento=None, inicio=None, f
         destino = Path(PASTA_DESTINO)/dados['nome']
         os.replace(video, destino)
         dados.update(legendas=legendas, config=config, revisao=revisao+1,
-                     inicio_corte=inicio, fim_corte=fim, titulo=titulo)
+                     inicio_corte=inicio, fim_corte=fim, titulo=titulo, altura_legenda=altura_legenda)
         salvar_json(base/'dados.json', dados)
