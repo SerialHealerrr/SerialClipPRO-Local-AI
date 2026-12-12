@@ -64,7 +64,7 @@ describe('Configurações do Pipeline: link e plataforma', () => {
     fireEvent.change(campoDoLink(), { target: { value: 'https://www.twitch.tv/videos/123' } });
     expect(botaoPlataforma('Twitch').getAttribute('aria-pressed')).toBe('true');
     expect(botaoPlataforma('YouTube').getAttribute('aria-pressed')).toBe('false');
-    expect(screen.getByText(/VOD do Twitch/)).toBeTruthy();
+    expect(campoDoLink().getAttribute('placeholder')).toBe('https://www.twitch.tv/videos/...');
     // E fica lembrada para a próxima vez que o app abrir.
     expect(window.localStorage.getItem('clippro_pipeline_plataforma')).toBe('twitch');
   });

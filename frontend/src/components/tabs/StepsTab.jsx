@@ -137,7 +137,7 @@ function ModelCard() {
   );
 }
 
-export function StepsTab({ compacto = false, statusInfo = {}, estadoOllama = null }) {
+export function StepsTab({ statusInfo = {}, estadoOllama = null }) {
   const { t } = useI18n();
   const [environment, setEnvironment] = useState(null);
   const [checking, setChecking] = useState(false);
@@ -196,44 +196,22 @@ export function StepsTab({ compacto = false, statusInfo = {}, estadoOllama = nul
     </div>
   );
 
-  if (compacto) {
-    // À esquerda, o modelo de IA com o Hardware & Pastas ao lado (o mesmo painel do Pipeline normal)
-    // e, embaixo, o convite para o Como Usar; numa coluna estreita à direita, checklist, dicas e
-    // dependências, um sobre o outro.
-    return (
-      <>
-        <TituloCompacto titulo={t('passos.titulo')} subtitulo={t('passos.subtitulo')} />
-        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
-          <div className="flex min-w-0 flex-col gap-4">
-            <div className="grid grid-cols-1 items-start gap-4 2xl:grid-cols-[minmax(0,1fr)_360px]">
-              <ModelCard />
-              <PainelHardware statusInfo={statusInfo} estadoOllama={estadoOllama} />
-            </div>
-            {proximo}
-          </div>
-          <div className="flex flex-col gap-4">{checklist}{dicas}{dependencias}</div>
-        </div>
-      </>
-    );
-  }
+  // À esquerda, o modelo de IA com o Hardware & Pastas ao lado
+  // e, embaixo, o convite para o Como Usar; numa coluna estreita à direita, checklist, dicas e
+  // dependências, um sobre o outro.
   return (
-    <div className="w-full lg:w-[94%] mx-auto bg-[#0a0712] border border-[#1b1528] p-6 rounded-2xl shadow-xl flex flex-col gap-6">
-      <div className="border-b border-[#1b1528] pb-4 text-center">
-        <h2 className="text-xl font-bold text-white">{t('passos.titulo')}</h2>
-        <p className="text-sm text-slate-400 mt-1">
-          {t('passos.subtitulo')}
-        </p>
+    <>
+      <TituloCompacto titulo={t('passos.titulo')} subtitulo={t('passos.subtitulo')} />
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="flex min-w-0 flex-col gap-4">
+          <div className="grid grid-cols-1 items-start gap-4 2xl:grid-cols-[minmax(0,1fr)_360px]">
+            <ModelCard />
+            <PainelHardware statusInfo={statusInfo} estadoOllama={estadoOllama} />
+          </div>
+          {proximo}
+        </div>
+        <div className="flex flex-col gap-4">{checklist}{dicas}{dependencias}</div>
       </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 w-full max-w-6xl mx-auto items-start">
-        {dependencias}
-        <ModelCard />
-      </div>
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        {checklist}
-        {dicas}
-      </div>
-      {proximo}
-    </div>
+    </>
   );
 }

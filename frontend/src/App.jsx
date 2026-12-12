@@ -292,7 +292,6 @@ function App() {
     <TelaDeErro key={abaAtiva} onde={abaAtiva}>
       {abaAtiva === 'pipeline' && (
         <PipelineTab
-          abrirRevisao={() => setAbaAtiva('revisao')} semHardware
           modoInput={modoInput} setModoInput={setModoInput}
           entrada={entrada} setEntrada={setEntrada}
           maxCortes={maxCortes} setMaxCortes={setMaxCortes}
@@ -303,20 +302,20 @@ function App() {
           ordenarPorNota={ordenarPorNota} setOrdenarPorNota={setOrdenarPorNota}
           idioma={idioma} setIdioma={setIdioma} foco={foco} setFoco={setFoco}
           carregando={carregando} iniciarGeracao={iniciarGeracao}
-          statusInfo={statusInfo} estadoOllama={estadoOllama}
+          statusInfo={statusInfo}
           selecionados={selecionados} toggleCheckbox={toggleCheckbox} marcarVarios={marcarVarios}
           selecionarTodos={selecionarTodos} limparSelecao={limparSelecao}
           exportarSelecionados={exportarSelecionados}
           deletarSelecionados={deletarSelecionados}
         />
       )}
-      {abaAtiva === 'passos' && <StepsTab compacto statusInfo={statusInfo} estadoOllama={estadoOllama} />}
-      {abaAtiva === 'social' && <SocialTab compacto />}
-      {abaAtiva === 'marca' && <BrandTab compacto />}
-      {abaAtiva === 'revisao' && <ReviewTab detalhesClips={detalhesClips} ordenarPorNota={ordenarPorNota} compacto />}
-      {abaAtiva === 'copyright' && <CopyrightTab compacto />}
-      {abaAtiva === 'comoUsar' && <GuideTab key={secaoGuia?.vez} secao={secaoGuia} compacto />}
-      {abaAtiva === 'novidades' && <NovidadesTab compacto />}
+      {abaAtiva === 'passos' && <StepsTab statusInfo={statusInfo} estadoOllama={estadoOllama} />}
+      {abaAtiva === 'social' && <SocialTab />}
+      {abaAtiva === 'marca' && <BrandTab />}
+      {abaAtiva === 'revisao' && <ReviewTab detalhesClips={detalhesClips} ordenarPorNota={ordenarPorNota} />}
+      {abaAtiva === 'copyright' && <CopyrightTab />}
+      {abaAtiva === 'comoUsar' && <GuideTab key={secaoGuia?.vez} secao={secaoGuia} />}
+      {abaAtiva === 'novidades' && <NovidadesTab />}
     </TelaDeErro>
   );
   const dialogos = <GalleryDialog dialog={dialog} busy={excluindo} onClose={() => setDialog(null)} onConfirm={confirmarExclusao} />;

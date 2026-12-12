@@ -23,7 +23,7 @@ function ExemploLegenda({ id, t }) {
   return <>{antes} <span className="inline-block text-[1.22em] leading-none">{palavra}</span> {depois}</>;
 }
 
-export function BrandTab({ compacto = false }) {
+export function BrandTab() {
   const { ask } = useDialog();
   const { t } = useI18n();
   const [config, setConfig] = useState(null);
@@ -163,20 +163,11 @@ export function BrandTab({ compacto = false }) {
   const conflitoTitulo = zonaAtual && mostrarTitulo
     ? conflitoDaLegenda(zonaAtual, config.altura_titulo ?? 22, { tamanho: tamanhoTitulo, margem: margemLateralPct(100) }) : null;
   const posicaoExemplo = posicaoLegendaCss(config);
-  // No Compacto, sem o card externo: os cards de dentro ficam direto na página, com o título padrão.
-  return <section className={compacto ? '' : 'w-full lg:w-[94%] mx-auto bg-[#0a0712] border border-[#1b1528] p-6 rounded-2xl'}>
-    {compacto ? <TituloCompacto titulo={t('marca.titulo')} subtitulo={t('marca.descricao')} secao="marca" /> : <>
-    <h2 className="text-lg font-bold text-center">{t('marca.titulo')}</h2>
-    <p className="text-sm text-slate-400 mt-3 mb-2 text-center">{t('marca.descricao')}</p>
-    <div className="flex justify-center mb-3">
-      <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('clippro:como-usar', { detail: 'marca' }))}
-        className="rounded-full border border-cyan-400/50 px-2.5 py-0.5 text-[11px] font-bold text-cyan-300 hover:bg-cyan-950/40">
-        ? {t('estudio.comoFuncionaPodcast')}
-      </button>
-    </div>
-    </>}
+  // Sem card externo: os cards de dentro ficam direto na página, com o título padrão.
+  return <section>
+    <TituloCompacto titulo={t('marca.titulo')} subtitulo={t('marca.descricao')} secao="marca" />
     <p role="status" className="text-sm text-cyan-300">{message}</p>
-    {config && <div className={`grid gap-4 items-start ${compacto ? 'mt-2' : 'mt-6'} lg:grid-cols-2 xl:grid-cols-[minmax(230px,15.6%)_minmax(0,820px)_minmax(180px,15.2%)] 3xl:grid-cols-[minmax(230px,15.6%)_minmax(0,820px)_minmax(220px,1fr)_minmax(180px,15.2%)]`}>
+    {config && <div className={`grid gap-4 items-start mt-2 lg:grid-cols-2 xl:grid-cols-[minmax(230px,15.6%)_minmax(0,820px)_minmax(180px,15.2%)] 3xl:grid-cols-[minmax(230px,15.6%)_minmax(0,820px)_minmax(220px,1fr)_minmax(180px,15.2%)]`}>
       {/* xl:mt-3.5: a borda do card de legenda fica no meio do título dele; os três topos alinham. */}
       <fieldset disabled={busy} className="min-w-0 xl:mt-3.5 flex flex-col gap-5 rounded-xl border border-purple-800/60 bg-purple-950/20 p-4">
         <label>{t('marca.imagem')}

@@ -34,7 +34,7 @@ export function PainelConfiguracoes({
   maxCortes, setMaxCortes, ignorarInicio, setIgnorarInicio,
   modoCuradoria, setModoCuradoria, termosJogo, setTermosJogo,
   idioma, setIdioma, foco, setFoco, limiteAmostras, setLimiteAmostras,
-  carregando, iniciar, statusInfo, compacto = false, manual,
+  carregando, iniciar, statusInfo, manual,
 }) {
   // "Eu marco os trechos": a IA não escolhe; o limite de cortes, o foco e a abertura não se aplicam.
   const marcaManual = modoCuradoria === 'manual' && Boolean(manual);
@@ -100,56 +100,48 @@ export function PainelConfiguracoes({
 
   const botaoComoFunciona = (
     <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('clippro:como-usar', { detail: 'curadoria' }))}
-      className={`shrink-0 whitespace-nowrap rounded-full border border-cyan-400/50 ${compacto ? 'px-2' : 'px-2.5'} py-0.5 text-[11px] font-bold text-cyan-300 hover:bg-cyan-950/40`}>
+      className={`shrink-0 whitespace-nowrap rounded-full border border-cyan-400/50 px-2 py-0.5 text-[11px] font-bold text-cyan-300 hover:bg-cyan-950/40`}>
       ? {t('estudio.comoFuncionaPodcast')}
     </button>
   );
-  // No Compacto, só o nome do modo (o seletor fica estreito, no topo do card); a explicação está no "? Como Funciona".
+  // Só o nome do modo (o seletor fica estreito, no topo do card); a explicação está no "? Como Funciona".
   const seletorModo = (
     <select id="modo-curadoria" value={modoCuradoria} onChange={e => setModoCuradoria(e.target.value)} disabled={carregando}
-      aria-label={compacto ? t('pipeline.selecaoCortes') : undefined}
-      className={compacto
-        // No Compacto o seletor fica pequeno no topo: fundo escuro do app e borda metálica (degradê prata,
+      aria-label={t('pipeline.selecaoCortes')}
+      // O seletor fica pequeno no topo: fundo escuro do app e borda metálica (degradê prata,
         // como a borda em degradê do Apoiar), para não se perder no fundo. A lista aberta usa o mesmo fundo
         // escuro (sem isso, o Windows a pinta com a cor do seletor).
-        ? 'w-auto cursor-pointer rounded-lg border border-transparent py-1 pl-1.5 pr-0.5 text-[11px] font-semibold text-slate-100 [background:linear-gradient(#0e0a1a,#0e0a1a)_padding-box,linear-gradient(135deg,#e2e8f0,#64748b_40%,#cbd5e1_60%,#475569)_border-box] hover:brightness-125 focus-visible:outline-2 focus-visible:outline-cyan-400 disabled:opacity-50 [&>option]:bg-[#0e0a1a] [&>option]:text-slate-200'
-        : 'bg-[#0e0a1a] border border-[#1f1633] rounded p-2'}>
-      <option value="hibrido">{t(`pipeline.${compacto ? 'modosCurtos' : 'modos'}.hibrido`)}</option>
-      <option value="contexto">{t(`pipeline.${compacto ? 'modosCurtos' : 'modos'}.contexto`)}</option>
-      <option value="picos">{t(`pipeline.${compacto ? 'modosCurtos' : 'modos'}.picos`)}</option>
-      <option value="manual">{t(`pipeline.${compacto ? 'modosCurtos' : 'modos'}.manual`)}</option>
+      className={'w-auto cursor-pointer rounded-lg border border-transparent py-1 pl-1.5 pr-0.5 text-[11px] font-semibold text-slate-100 [background:linear-gradient(#0e0a1a,#0e0a1a)_padding-box,linear-gradient(135deg,#e2e8f0,#64748b_40%,#cbd5e1_60%,#475569)_border-box] hover:brightness-125 focus-visible:outline-2 focus-visible:outline-cyan-400 disabled:opacity-50 [&>option]:bg-[#0e0a1a] [&>option]:text-slate-200'}>
+      <option value="hibrido">{t('pipeline.modosCurtos.hibrido')}</option>
+      <option value="contexto">{t('pipeline.modosCurtos.contexto')}</option>
+      <option value="picos">{t('pipeline.modosCurtos.picos')}</option>
+      <option value="manual">{t('pipeline.modosCurtos.manual')}</option>
     </select>
   );
 
-  // No Compacto, o card estica até a altura da linha: fica sempre da altura do Modo Estúdio.
+  // O card estica até a altura da linha: fica sempre da altura do Modo Estúdio.
   return (
-    <div className={`min-w-0 bg-[#0a0712] border border-[#1b1528] ${compacto ? 'p-4 self-stretch' : 'p-5'} rounded-2xl shadow-xl flex flex-col justify-between relative overflow-hidden`}>
+    <div className={`min-w-0 bg-[#0a0712] border border-[#1b1528] p-4 self-stretch rounded-2xl shadow-xl flex flex-col justify-between relative overflow-hidden`}>
       <div>
-        {/* Quebra de linha nas duas interfaces: em janelas estreitas o seletor Arquivo | Link desce para
+        {/* Quebra de linha: em janelas estreitas o seletor Arquivo | Link desce para
             baixo do título em vez de ser cortado pela borda do card (overflow-hidden). */}
-        <div className={`flex flex-wrap justify-between items-center border-b border-[#1b1528] pb-3 mb-4 gap-y-2 ${compacto ? 'gap-x-1.5' : 'gap-x-2'}`}>
-          {/* No Compacto, o título dá lugar à Seleção dos cortes e ao "? Como Funciona". */}
-          {compacto ? (
-            <div className="flex items-center gap-1.5">
-              <h2 className="sr-only">{t('pipeline.configuracoes')}</h2>
-              {seletorModo}
-              {botaoComoFunciona}
-            </div>
-          ) : (
-            <h2 className="text-base font-bold uppercase tracking-wider text-slate-200 flex items-center gap-2">
-              <span className="text-[#9333ea]">⚙️</span> {t('pipeline.configuracoes')}
-            </h2>
-          )}
-          <div className={`flex shrink-0 whitespace-nowrap bg-[#05070b] rounded-lg border border-[#1b1528] ${compacto ? 'gap-0.5 p-0.5' : 'gap-1 p-1'}`}>
+        <div className={`flex flex-wrap justify-between items-center border-b border-[#1b1528] pb-3 mb-4 gap-y-2 gap-x-1.5`}>
+          {/* O título dá lugar à Seleção dos cortes e ao "? Como Funciona" (fica só para leitores de tela). */}
+          <div className="flex items-center gap-1.5">
+            <h2 className="sr-only">{t('pipeline.configuracoes')}</h2>
+            {seletorModo}
+            {botaoComoFunciona}
+          </div>
+          <div className={`flex shrink-0 whitespace-nowrap bg-[#05070b] rounded-lg border border-[#1b1528] gap-0.5 p-0.5`}>
             <button 
               disabled={selecionandoArquivo} onClick={() => trocarModo('arquivo')}
-              className={`${compacto ? 'px-1.5' : 'px-2'} py-1 rounded-md text-[12px] font-medium transition-all ${modoInput === 'arquivo' ? 'bg-[#9333ea] text-white font-bold' : 'text-slate-400 hover:text-white'}`}
+              className={`px-1.5 py-1 rounded-md text-[12px] font-medium transition-all ${modoInput === 'arquivo' ? 'bg-[#9333ea] text-white font-bold' : 'text-slate-400 hover:text-white'}`}
             >
               <span className="flex items-center justify-center gap-1.5"><FolderIcon metallic className="h-4 w-4 shrink-0" />{t('pipeline.arquivo')}</span>
             </button>
             <button 
               disabled={selecionandoArquivo} onClick={() => trocarModo('url')}
-              className={`${compacto ? 'px-1.5' : 'px-2'} py-1 rounded-md text-[12px] font-medium transition-all ${modoInput === 'url' ? 'bg-[#9333ea] text-white font-bold' : 'text-slate-400 hover:text-white'}`}
+              className={`px-1.5 py-1 rounded-md text-[12px] font-medium transition-all ${modoInput === 'url' ? 'bg-[#9333ea] text-white font-bold' : 'text-slate-400 hover:text-white'}`}
             >
               <span className="flex items-center justify-center gap-1.5"><GlobeIcon metallic className="h-4 w-4 shrink-0" />{t('pipeline.link')}</span>
             </button>
@@ -157,16 +149,7 @@ export function PainelConfiguracoes({
         </div>
 
         <div className="grid min-w-0">
-          <div aria-hidden={modoInput !== 'arquivo'} inert={modoInput !== 'arquivo'} data-active={modoInput === 'arquivo'} className={`pipeline-source-panel flex min-w-0 flex-col gap-2 relative ${compacto ? 'mb-2' : 'mb-4'}`}>
-            {/* Selo "informado": em cima no layout normal; no Compacto, ao lado do botão. */}
-            {!compacto && <div className="flex h-5 justify-end items-center">
-              {entrada && (
-                <div className="flex items-center gap-1 bg-[#b3ff33]/10 border border-[#b3ff33]/30 px-2 py-0.5 rounded-full" title={t('pipeline.caminhoInformado')}>
-                  <span className="w-3.5 h-3.5 rounded-full bg-[#b3ff33] flex items-center justify-center text-black text-[9px] font-bold">✓</span>
-                  <span className="text-[9px] font-mono text-[#b3ff33]">{t('pipeline.informado')}</span>
-                </div>
-              )}
-            </div>}
+          <div aria-hidden={modoInput !== 'arquivo'} inert={modoInput !== 'arquivo'} data-active={modoInput === 'arquivo'} className={`pipeline-source-panel flex min-w-0 flex-col gap-2 relative mb-2`}>
             <div className="flex items-center gap-3">
             <button type="button" onClick={selecionarArquivo} disabled={selecionandoArquivo}
               title={entrada || t('pipeline.selecionarNoComputador')}
@@ -174,20 +157,21 @@ export function PainelConfiguracoes({
               <span className="flex items-center gap-2 font-semibold text-cyan-200"><FolderIcon metallic className="h-4 w-4 shrink-0" />{selecionandoArquivo ? t('pipeline.aguardandoSelecao') : entrada ? t('pipeline.trocarVideo') : t('pipeline.selecionarVideo')}</span>
             </button>
             <ClickCursorIcon metallic className="h-6 w-6 shrink-0" />
-            {compacto && <div className="ml-auto">
+            {/* Selo "informado", ao lado do botão. */}
+            <div className="ml-auto">
                 {entrada && (
                 <div className="flex items-center gap-1 bg-[#b3ff33]/10 border border-[#b3ff33]/30 px-2 py-0.5 rounded-full" title={t('pipeline.caminhoInformado')}>
                   <span className="w-3.5 h-3.5 rounded-full bg-[#b3ff33] flex items-center justify-center text-black text-[9px] font-bold">✓</span>
                   <span className="text-[9px] font-mono text-[#b3ff33]">{t('pipeline.informado')}</span>
                 </div>
               )}
-            </div>}
+            </div>
             </div>
             {entrada && <span title={entrada} className="block truncate text-xs text-slate-300">{entrada}</span>}
             <span className="text-sm text-slate-400">{t('pipeline.dicaArquivo')}</span>
           </div>
-          <div aria-hidden={modoInput !== 'url'} inert={modoInput !== 'url'} data-active={modoInput === 'url'} className={`pipeline-source-panel flex min-w-0 flex-col gap-2 relative ${compacto ? 'mb-2' : 'mb-4'}`}>
-            <div role="group" aria-label={t('pipeline.plataforma')} className={`${compacto ? '' : 'mb-1 '}flex gap-1 rounded-xl border border-purple-800/60 bg-[#05070b] p-1`}>
+          <div aria-hidden={modoInput !== 'url'} inert={modoInput !== 'url'} data-active={modoInput === 'url'} className={`pipeline-source-panel flex min-w-0 flex-col gap-2 relative mb-2`}>
+            <div role="group" aria-label={t('pipeline.plataforma')} className={`flex gap-1 rounded-xl border border-purple-800/60 bg-[#05070b] p-1`}>
               {PLATAFORMAS.map(item => <button key={item.id} type="button" aria-pressed={plataforma === item.id}
                 onClick={() => trocarPlataforma(item.id)}
                 className={`flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg border ${BORDAS_PLATAFORMA[item.id]} px-2 py-1.5 text-xs font-bold transition focus-visible:outline-2 focus-visible:outline-cyan-400 ${plataforma === item.id ? 'bg-gradient-to-r from-purple-800/60 to-cyan-800/60 text-white' : 'text-slate-400 hover:text-white'}`}>
@@ -195,8 +179,8 @@ export function PainelConfiguracoes({
                 {item.nome}
               </button>)}
             </div>
-            {/* No Compacto, o aviso e o selo ficam dentro do campo, à direita: o campo cola nas plataformas. */}
-            <div className={compacto ? 'pointer-events-none absolute right-3 bottom-3 z-10 flex h-5 items-center gap-2' : 'flex h-5 justify-end items-center gap-2'}>
+            {/* O aviso e o selo ficam dentro do campo, à direita: o campo cola nas plataformas. */}
+            <div className="pointer-events-none absolute right-3 bottom-3 z-10 flex h-5 items-center gap-2">
               <label htmlFor="url-pipeline" className="sr-only">{t('pipeline.urlPlataforma', { plataforma: origem.nome })}</label>
               {carregandoPreview && <span className="text-[10px] font-mono text-amber-400 animate-pulse">({t('pipeline.carregandoPreview')})</span>}
               {entrada && !carregandoPreview && (
@@ -218,25 +202,23 @@ export function PainelConfiguracoes({
                 setEntrada(valor);
               }}
               placeholder={origem.exemplo}
-              className={`w-full bg-[#0e0a1a] border border-[#1f1633] rounded-xl p-3 text-xs text-white focus:outline-none focus:border-[#9333ea] ${compacto ? 'pr-28' : ''}`}
+              className={`w-full bg-[#0e0a1a] border border-[#1f1633] rounded-xl p-3 text-xs text-white focus:outline-none focus:border-[#9333ea] pr-28`}
             />
-            {/* No Compacto a dica sai: o exemplo de link já está dentro do campo. */}
-            {!compacto && <p className="text-xs text-slate-500 mt-1.5">{t('pipeline.dicaUrlPlataforma', { plataforma: origem.nome })}</p>}
+            {/* Sem dica embaixo: o exemplo de link já está dentro do campo. */}
           </div>
         </div>
 
         {/* Modo manual: no lugar do limite de cortes, os trechos marcados (cada um vira um corte). */}
         {marcaManual && <MeusTrechos entrada={entrada} modoInput={modoInput} trechos={manual.trechos} setTrechos={manual.setTrechos}
           carregando={carregando} aberto={manual.aberto} setAberto={manual.setAberto} />}
-        {/* No Compacto, o título sai (fica só para leitores de tela) e o "Até N cortes" vai ao lado da barra. */}
+        {/* O título fica só para leitores de tela e o "Até N cortes" vai ao lado da barra. */}
         {!marcaManual && <div className="flex flex-col gap-2 mb-4">
-          <div className={compacto ? 'sr-only' : 'flex flex-wrap justify-between items-center gap-2 text-xs'}>
+          <div className="sr-only">
             <label htmlFor="limite-cortes" className="text-slate-400 font-medium text-sm">{t('pipeline.limiteCortes')}</label>
-            {!compacto && <span className="font-mono text-[#b3ff33] font-bold whitespace-nowrap">{t('pipeline.ateCortes', { total: maxCortes })}</span>}
           </div>
-          <div className={compacto ? 'flex items-center gap-3' : ''}>
+          <div className="flex items-center gap-3">
             {/* Mesmo controle dos outros sliders (BrandRange), com a barra inteira em azul-claro. */}
-            <div className={`brand-range brand-range--azul ${compacto ? 'min-w-0 flex-1' : ''}`} style={{ '--range-progress': `${(Number(maxCortes) - 1) / 49 * 100}%` }}>
+            <div className={`brand-range brand-range--azul min-w-0 flex-1`} style={{ '--range-progress': `${(Number(maxCortes) - 1) / 49 * 100}%` }}>
               <div className="brand-range__track">
                 <div className="brand-range__fill" />
                 <input type="range" id="limite-cortes" min="1" max="50" value={maxCortes}
@@ -245,17 +227,12 @@ export function PainelConfiguracoes({
               </div>
               <div className="brand-range__ticks" aria-hidden="true">{[1, 13, 25, 38, 50].map(n => <span key={n}>{n}</span>)}</div>
             </div>
-            {compacto && <span className="shrink-0 font-mono text-xs text-[#b3ff33] font-bold whitespace-nowrap">{t('pipeline.ateCortes', { total: maxCortes })}</span>}
+            <span className="shrink-0 font-mono text-xs text-[#b3ff33] font-bold whitespace-nowrap">{t('pipeline.ateCortes', { total: maxCortes })}</span>
           </div>
         </div>}
       </div>
 
-      {!compacto && <div className="flex items-center justify-between gap-2 mb-1">
-        <label htmlFor="modo-curadoria" className="text-sm text-slate-400">{t('pipeline.selecaoCortes')}</label>
-        {botaoComoFunciona}
-      </div>}
-      <label className={`text-sm text-slate-400 flex flex-col gap-1 ${compacto && modoCuradoria !== 'contexto' && !marcaManual ? '' : 'mb-3'}`}>
-        {!compacto && seletorModo}
+      <label className={`text-sm text-slate-400 flex flex-col gap-1 ${modoCuradoria !== 'contexto' && !marcaManual ? '' : 'mb-3'}`}>
         {modoCuradoria === 'contexto' && <span className="text-sm">{t('pipeline.dicaContexto')}</span>}
         {marcaManual && <span className="text-sm">{t('pipeline.dicaManual')}</span>}
       </label>

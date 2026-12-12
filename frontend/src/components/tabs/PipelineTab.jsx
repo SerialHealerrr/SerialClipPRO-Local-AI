@@ -4,11 +4,9 @@ import { StudioCropper } from '../studio/StudioCropper';
 import { useLargura, useTelaLarga } from '../studio/useEstudioHorizontal';
 import { PainelConfiguracoes } from '../pipeline/PainelConfiguracoes';
 import { PainelMonitoramento } from '../pipeline/PainelMonitoramento';
-import { PainelHardware } from '../pipeline/PainelHardware';
 import { GaleriaCortes } from '../pipeline/GaleriaCortes';
 
 export function PipelineTab({
-  abrirRevisao,
   modoInput, setModoInput,
   entrada, setEntrada,
   maxCortes, setMaxCortes, ignorarInicio, setIgnorarInicio,
@@ -16,18 +14,17 @@ export function PipelineTab({
   idioma, setIdioma, foco, setFoco,
   limiteAmostras, setLimiteAmostras, manual,
   carregando, iniciarGeracao,
-  statusInfo, estadoOllama,
+  statusInfo,
   selecionados, toggleCheckbox, marcarVarios, exportarSelecionados,
   selecionarTodos, limparSelecao,
   deletarSelecionados,
-  semHardware = false,
 }) {
   // O Modo Estúdio salva o enquadramento pendente (e confere as referências) antes de gerar.
   const prepararEstudioRef = useRef(null);
-  // Compacto em tela larga (xl): Estúdio na horizontal, com até metade da largura da grade.
+  // Tela larga (xl): Estúdio na horizontal, com até metade da largura da grade.
   const gradeRef = useRef(null);
   const telaLarga = useTelaLarga();
-  const estudioHorizontal = semHardware && telaLarga;
+  const estudioHorizontal = telaLarga;
   const larguraGrade = useLargura(gradeRef, estudioHorizontal);
   const iniciar = async () => {
     if (prepararEstudioRef.current && !await prepararEstudioRef.current()) return;
@@ -65,11 +62,10 @@ export function PipelineTab({
 
   return (
     <div className="flex flex-col gap-6">
-      {/* No modo Compacto, Hardware & Pastas é página própria na barra lateral: aqui ficam 3 colunas. */}
+      {/* Três colunas: Configurações, Monitoramento e Estúdio (o Hardware & Pastas fica em Primeiros Passos). */}
       <div ref={gradeRef} className={`grid grid-cols-1 md:grid-cols-2 gap-3 items-start ${estudioHorizontal
         ? 'xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]'
-        : semHardware ? 'xl:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)_minmax(0,1.6fr)]'
-          : 'xl:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)_minmax(0,1fr)_minmax(0,1.2fr)]'}`}>
+        : 'xl:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)_minmax(0,1.6fr)]'}`}>
         
         {/* 1. CONFIGURAÇÕES */}
         <PainelConfiguracoes
@@ -79,18 +75,15 @@ export function PipelineTab({
           modoCuradoria={modoCuradoria} setModoCuradoria={setModoCuradoria} termosJogo={termosJogo} setTermosJogo={setTermosJogo}
           idioma={idioma} setIdioma={setIdioma} foco={foco} setFoco={setFoco}
           limiteAmostras={limiteAmostras} setLimiteAmostras={setLimiteAmostras} manual={manual}
-          carregando={carregando} iniciar={iniciar} statusInfo={statusInfo} compacto={semHardware}
+          carregando={carregando} iniciar={iniciar} statusInfo={statusInfo}
         />
 
 
         {/* 2. MONITORAMENTO EM TEMPO REAL */}
-        <PainelMonitoramento statusInfo={statusInfo} carregando={carregando} compacto={semHardware} />
-
-        {/* 3. HARDWARE & PASTAS */}
-        {!semHardware && <PainelHardware statusInfo={statusInfo} estadoOllama={estadoOllama} abrirRevisao={abrirRevisao} />}
+        <PainelMonitoramento statusInfo={statusInfo} carregando={carregando} />
 
         <div className={`min-w-0 flex flex-col gap-3 ${estudioHorizontal ? 'self-stretch' : ''}`}>
-        {/* 4. MODO ESTÚDIO COMPONENTIZADO (no Compacto, na horizontal: altura da linha, até metade da largura) */}
+        {/* 3. MODO ESTÚDIO COMPONENTIZADO (em tela larga, na horizontal: altura da linha, até metade da largura) */}
         <div className={`flex flex-col ${estudioHorizontal ? 'h-full' : ''}`}>
           <StudioCropper 
             source={entrada}

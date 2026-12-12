@@ -67,7 +67,7 @@ function EtapasCorte({ etapa, onEtapa, enquadramentoAlterado }) {
   </div>;
 }
 
-export function ReviewTab({ detalhesClips = {}, ordenarPorNota = false, compacto = false }) {
+export function ReviewTab({ detalhesClips = {}, ordenarPorNota = false }) {
   const [clips, setClips] = useState([]);
   const [corte, setCorte] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -83,10 +83,10 @@ export function ReviewTab({ detalhesClips = {}, ordenarPorNota = false, compacto
   const [etapa, setEtapa] = useState('texto');
   const [erroOriginal, setErroOriginal] = useState(false);
   const [aparencia, setAparencia] = useState(null);
-  // Compacto em tela larga: o editor ocupa a tela, sem rolar, e o enquadramento usa o Estúdio na
+  // Tela larga: o editor ocupa a tela, sem rolar, e o enquadramento usa o Estúdio na
   // horizontal, o mesmo do Pipeline.
   const telaLarga = useTelaLarga();
-  const horizontal = compacto && telaLarga;
+  const horizontal = telaLarga;
   const quadroRef = useRef(null);
   const larguraQuadro = useLargura(quadroRef, horizontal && Boolean(corte));
   const [larguraEditor, setLarguraEditor] = useState(0);
@@ -182,19 +182,12 @@ export function ReviewTab({ detalhesClips = {}, ordenarPorNota = false, compacto
   }
   const atual = corte?.legendas.find(g => time >= g.start && time < g.end);
   return <>
-  {compacto && <TituloCompacto titulo={t('revisao.titulo')} subtitulo={t('revisao.descricao')} secao="revisao" />}
+  <TituloCompacto titulo={t('revisao.titulo')} subtitulo={t('revisao.descricao')} secao="revisao" />
   <section className="rounded-2xl border border-purple-700/60 bg-gradient-to-br from-purple-950/30 via-[#0a0712] to-cyan-950/20 p-6">
-    {!compacto && <>
-    <h2 className="text-center text-2xl font-bold text-purple-100">{t('revisao.titulo')}</h2>
-    <p className="mt-2 text-center text-sm leading-relaxed text-slate-300">{t('revisao.descricao')}</p>
-    </>}
-    {/* Uma linha só: atualizar à esquerda, Como Funciona no centro e o filtro à direita. */}
-    <div className={`mb-4 grid grid-cols-[1fr_auto_1fr] items-center gap-3 ${compacto ? '' : 'mt-3'}`}>
+    {/* Uma linha só: atualizar à esquerda e o filtro à direita (o Como Funciona fica no título). */}
+    <div className={`mb-4 grid grid-cols-[1fr_auto_1fr] items-center gap-3`}>
       <button onClick={carregar} className="justify-self-start rounded-lg border border-purple-400/60 bg-gradient-to-r from-purple-600 to-cyan-700 px-3 py-1.5 text-sm font-bold hover:brightness-110 focus-visible:outline-2 focus-visible:outline-cyan-400">{t('revisao.atualizarLista')}</button>
-      {compacto ? <span /> : <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('clippro:como-usar', { detail: 'revisao' }))}
-        className="rounded-full border border-cyan-400/50 px-2.5 py-0.5 text-[11px] font-bold text-cyan-300 hover:bg-cyan-950/40">
-        ? {t('estudio.comoFuncionaPodcast')}
-      </button>}
+      <span />
       <label className="flex items-center gap-2 justify-self-end text-sm">{t('revisao.exibir')} <select value={origem} onChange={e => setOrigem(e.target.value)} className="bg-[#0e0a1a] border border-purple-900 rounded p-1.5">
         <option value="salvos">{t('revisao.filtroSalvos')}</option>
         <option value="exportados">{t('revisao.filtroExportados')}</option>

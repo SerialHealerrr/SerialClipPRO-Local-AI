@@ -123,7 +123,7 @@ describe('Primeiros Passos: modelo de IA', () => {
     expect(screen.getByText(t('passos.ollamaSemConta'))).toBeTruthy();
     await waitFor(() => expect(marcada()).toBeTruthy());
     cleanup();
-    renderizar(<StepsTab compacto />);
+    renderizar(<StepsTab />);
     expect(screen.getByText(t('passos.ollamaSemConta'))).toBeTruthy();
     await waitFor(() => expect(marcada()).toBeTruthy());
   });
@@ -133,10 +133,11 @@ describe('Primeiros Passos: modelo de IA', () => {
     renderizar(<StepsTab />);
     expect(await screen.findByText(t('passos.ollamaOffline'))).toBeTruthy();
     expect(screen.queryByRole('radio')).toBeNull();
+    // O painel Hardware & Pastas, ao lado, também consulta /ia ao abrir: conta só o que o botão acrescenta.
     const consultas = () => pedidos.filter(p => p.caminho === '/ia').length;
-    expect(consultas()).toBe(1);
-    fireEvent.click(screen.getByRole('button', { name: t('passos.atualizarModelos') }));
     await waitFor(() => expect(consultas()).toBe(2));
+    fireEvent.click(screen.getByRole('button', { name: t('passos.atualizarModelos') }));
+    await waitFor(() => expect(consultas()).toBe(3));
   });
 
   it('modelo configurado ausente: avisa e mantém o nome dele na lista', async () => {

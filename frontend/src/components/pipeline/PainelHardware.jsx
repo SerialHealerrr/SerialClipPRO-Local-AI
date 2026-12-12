@@ -46,7 +46,7 @@ export function CopiarDiagnostico({ soBotao = false }) {
 }
 
 // Painel 3: encoder e modelo de IA em uso, a pasta de exportação e o atalho para a Revisão de Legendas.
-export function PainelHardware({ statusInfo, estadoOllama, abrirRevisao }) {
+export function PainelHardware({ statusInfo, estadoOllama }) {
   const { t } = useI18n();
   const indisponivel = estadoOllama === 'fechado' || estadoOllama === 'modeloAusente';
   const modeloAusente = estadoOllama === 'modeloAusente';
@@ -95,12 +95,6 @@ export function PainelHardware({ statusInfo, estadoOllama, abrirRevisao }) {
       </div>
       <CopiarDiagnostico />
     </div>
-    {/* Atalho para a Revisão; no Compacto ela já está na barra lateral, e o atalho não vem. */}
-    {abrirRevisao && <div className="bg-gradient-to-br from-purple-950/70 via-[#0a0712] to-cyan-950/40 border border-purple-500/60 p-4 rounded-2xl flex flex-col gap-2">
-      <h2 className="text-center font-bold">{t('pipeline.revisaoTitulo')}</h2>
-      <p className="text-center text-sm text-slate-400">{t('pipeline.revisaoTexto')}</p>
-      <button onClick={abrirRevisao} className="self-end mt-1 bg-gradient-to-r from-purple-600 to-cyan-600 px-4 py-2 rounded-xl text-sm font-bold hover:brightness-110">{t('pipeline.abrirRevisao')}</button>
-    </div>}
     </div>
   );
 }

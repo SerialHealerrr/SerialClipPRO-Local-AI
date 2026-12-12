@@ -20,7 +20,7 @@ function versoesVisiveis(versoes, atual, todas) {
   return { visiveis: [...visiveis, versoes[indice]], entre: indice - RECENTES };
 }
 
-export function NovidadesTab({ compacto = false }) {
+export function NovidadesTab() {
   const { t, idioma } = useI18n();
   const [dados, setDados] = useState(null);
   // O erro fica guardado com o idioma em que aconteceu: ao trocar de idioma, some sozinho
@@ -109,16 +109,12 @@ export function NovidadesTab({ compacto = false }) {
   const avisos = novas > 0 || dados?.fonte === 'local';
   return (
     <>
-    {compacto && <TituloCompacto titulo={t('novidades.titulo')} subtitulo={subtitulo} />}
+    <TituloCompacto titulo={t('novidades.titulo')} subtitulo={subtitulo} />
     <div className="mx-auto flex w-full max-w-6xl items-start gap-5">
       <div className={`${CARTAO} flex min-w-0 flex-1 flex-col p-6`}>
-        {(!compacto || avisos) && <div className="border-b border-[#1b1528] pb-4">
-          {!compacto && <>
-          <h2 className="text-xl font-bold text-white">{t('novidades.titulo')}</h2>
-          <p className="mt-1 text-sm text-slate-400">{subtitulo}</p>
-          </>}
+        {avisos && <div className="border-b border-[#1b1528] pb-4">
           {novas > 0 && (
-            <p className={`${compacto ? '' : 'mt-3 '} rounded-xl border border-lime-300/40 bg-lime-950/30 px-3 py-2 text-sm text-lime-100`}>
+            <p className={`rounded-xl border border-lime-300/40 bg-lime-950/30 px-3 py-2 text-sm text-lime-100`}>
               {t(novas === 1 ? 'novidades.umaNova' : 'novidades.variasNovas', { quantas: novas, versao: dados.ultima })}
             </p>
           )}

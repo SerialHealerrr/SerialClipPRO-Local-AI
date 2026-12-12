@@ -3,17 +3,17 @@ import { useI18n } from '../../i18n/useI18n';
 import { CopiarDiagnostico } from './PainelHardware';
 
 // Painel 2: o que a execução está fazendo agora, o resumo da curadoria e os tempos.
-export function PainelMonitoramento({ statusInfo, carregando, compacto = false }) {
+export function PainelMonitoramento({ statusInfo, carregando }) {
   const { t } = useI18n();
   return (
     <div className="bg-[#0a0712] border border-[#1b1528] p-5 rounded-2xl shadow-xl flex flex-col justify-between">
       <div>
-        {/* No Compacto, o diagnóstico fica à vista aqui, à direita do título, para quem travou pedir ajuda. */}
+        {/* O diagnóstico fica à vista aqui, à direita do título, para quem travou pedir ajuda. */}
         <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
           <h2 className="text-sm font-bold uppercase tracking-wider text-slate-200 flex items-center gap-2">
             <span></span> {t('pipeline.monitoramento')}
           </h2>
-          {compacto && <CopiarDiagnostico soBotao />}
+          <CopiarDiagnostico soBotao />
         </div>
         {/* Altura fixa de três linhas, texto centralizado: trocar de etapa (ou um erro longo) não empurra o painel.
             Um texto maior é cortado com reticências; ele aparece inteiro em Detalhes da execução e ao passar o mouse. */}
