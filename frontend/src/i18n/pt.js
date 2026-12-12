@@ -536,18 +536,18 @@ export default {
     fechar: 'Fechar',
     proxima: 'Próximo: {titulo}',
     imagemEmBreve: 'Imagem de exemplo em breve.',
-    compacto: {
-      menu: 'Modo Compacto',
-      imagem: 'O app no Modo Compacto: à esquerda, a barra lateral com Trabalho e Ajuda; no topo, a chave Compacto ligada; no meio, a página Pipeline & Cortes com Configurações, Monitoramento e o Modo Estúdio lado a lado, e a Galeria embaixo.',
-      resumo: 'Uma forma opcional de usar o app em que cada página cabe numa tela, sem rolar. As abas viram uma barra lateral, e o Pipeline e a Revisão de Cortes ficam lado a lado, com o Modo Estúdio na horizontal. As funções são as mesmas da interface de sempre, que continua a um clique.',
+    interface: {
+      menu: 'A interface',
+      imagem: 'O app na página Pipeline & Cortes: à esquerda, a barra lateral com Trabalho e Ajuda; no topo, a versão, o estado da IA, o idioma e as notificações; no meio, as Configurações, o Monitoramento e o Modo Estúdio lado a lado, e a Galeria embaixo.',
+      resumo: 'Cada página cabe numa tela, sem rolar. À esquerda fica a barra lateral com todas as páginas; no topo, o estado do app. No Pipeline e na Revisão de Cortes, tudo fica lado a lado, com o Modo Estúdio na horizontal.',
       etapas: {
-        ligar: {
-          titulo: '① Ligue a chave',
-          texto: 'No canto superior direito, ao lado do sino, ligue a chave Compacto. O app troca de interface na hora, sem reiniciar e sem perder o que estava aberto. Para voltar, é só desligar.',
-        },
         barra: {
-          titulo: '② Use a barra lateral',
-          texto: 'Em Trabalho ficam Pipeline & Cortes, Revisão de Cortes, Marca do Canal, Social • Publicar e Copyrights & Canais; em Ajuda, Primeiros Passos, Como Usar e Novidades. Embaixo, Apoiar o projeto e Limpar cache. O botão Recolher deixa só os ícones, que continuam navegando direto.',
+          titulo: '① A barra lateral',
+          texto: 'Em Trabalho ficam Pipeline & Cortes, Revisão de Cortes, Marca do Canal, Social • Publicar e Copyrights & Canais; em Ajuda, Primeiros Passos, Como Usar e Novidades. Embaixo, Relatar um problema, Apoiar o projeto e Limpar cache. O botão Recolher deixa só os ícones, que continuam navegando direto.',
+        },
+        topo: {
+          titulo: '② O topo',
+          texto: 'À esquerda, a versão e o botão de atualizações, que acende quando sai uma versão nova. À direita, o estado da IA (clicar nele leva a Primeiros Passos), o idioma da interface e as notificações.',
         },
         tela: {
           titulo: '③ Tudo numa tela',
@@ -555,21 +555,17 @@ export default {
         },
       },
       duvidas: {
-        voltar: {
-          pergunta: 'Como volto para a interface de sempre?',
-          resposta: 'Desligue a chave Compacto, no canto superior direito. Ela fica no mesmo lugar nas duas interfaces, e você pode trocar quantas vezes quiser.',
-        },
-        funcoes: {
-          pergunta: 'Perco alguma função no Compacto?',
-          resposta: 'Não. As duas interfaces fazem exatamente as mesmas coisas, com os mesmos cortes, configurações e arquivos. Só muda a arrumação da tela.',
+        antiga: {
+          pergunta: 'Onde ficaram as abas de antes?',
+          resposta: 'Viraram a barra lateral: são as mesmas páginas, com as mesmas funções, cortes e configurações. A interface antiga, com o cabeçalho grande e as abas, saiu do app; a de agora era o Modo Compacto.',
         },
         lembra: {
-          pergunta: 'O app lembra a minha escolha?',
-          resposta: 'Sim. Ao abrir de novo, ele volta na interface que você usou por último, e a barra lateral volta aberta ou recolhida, como você deixou.',
+          pergunta: 'O app lembra como deixei a barra lateral?',
+          resposta: 'Sim. Ao abrir de novo, ela volta aberta ou recolhida, como você deixou.',
         },
         hardware: {
           pergunta: 'Onde ficou o painel Hardware & Pastas?',
-          resposta: 'No Compacto, ele fica em Primeiros Passos, ao lado do Modelo de IA da Curadoria. Clicar no indicador da IA, no topo, leva direto para lá.',
+          resposta: 'Em Primeiros Passos, ao lado do Modelo de IA da Curadoria. Clicar no indicador da IA, no topo, leva direto para lá. É ali que aparece o encoder usado no render (NVENC, AMD, Intel ou CPU).',
         },
         diagnostico: {
           pergunta: 'Onde está o botão Copiar diagnóstico?',
@@ -577,15 +573,11 @@ export default {
         },
         novidades: {
           pergunta: 'O que é a página Novidades?',
-          resposta: 'O histórico de versões dentro do app, nas duas interfaces. Ela lê as notas do GitHub e marca as versões mais novas que a sua; sem internet, mostra a cópia que vem no app. No Compacto, o ícone dela fica em verde na barra lateral.',
+          resposta: 'O histórico de versões dentro do app. Ela lê as notas do GitHub e marca as versões mais novas que a sua; sem internet, mostra a cópia que vem no app. O ícone dela fica em verde na barra lateral.',
         },
         telaPequena: {
           pergunta: 'E numa tela pequena?',
-          resposta: 'O Compacto se ajusta ao tamanho da janela. Abaixo de cerca de 1280 pixels de largura, o Modo Estúdio sai da horizontal e algumas colunas passam a ficar uma embaixo da outra; recolher a barra lateral também libera espaço.',
-        },
-        padrao: {
-          pergunta: 'O Compacto vai virar o padrão?',
-          resposta: 'É a direção do app: com a opinião de quem usa, ele deve virar a interface padrão nas próximas versões. Se algo fizer falta, conte nas Discussions do GitHub.',
+          resposta: 'A interface se ajusta ao tamanho da janela. Abaixo de cerca de 1280 pixels de largura, o Modo Estúdio sai da horizontal e algumas colunas passam a ficar uma embaixo da outra; recolher a barra lateral também libera espaço.',
         },
       },
     },

@@ -5,11 +5,7 @@ import { apiFetch } from './api';
 import { useI18n, useTAtual } from './i18n/useI18n';
 
 import { GalleryDialog } from './components/layout/GalleryDialog';
-import { Header } from './components/layout/Header';
-import { SeletorIdioma } from './components/layout/SeletorIdioma';
-import { Notificacao } from './components/layout/Notificacao';
 import { Footer } from './components/layout/Footer';
-import { Tabs } from './components/layout/Tabs';
 import { tamanho } from './tamanho';
 import { usePreferencia, so } from './preferencias';
 import { IDIOMAS_LIVE, LIMITE_AMOSTRAS, LIMITE_CORTES, MODOS_CURADORIA, ORIGENS, TAMANHO_TEXTO, trechosDoPedido } from './opcoesPipeline';
@@ -26,7 +22,6 @@ import { NovidadesTab } from './components/tabs/NovidadesTab';
 import { TelaDeErro } from './components/layout/TelaDeErro';
 import { BarraSuperior } from './components/layout/BarraSuperior';
 import { BarraLateral } from './components/layout/BarraLateral';
-import { ChaveCompacto } from './components/layout/ChaveCompacto';
 
 // O preview do vídeo aberto no estúdio não entra na limpeza.
 const consultaCache = entrada => entrada.trim() ? `?entrada=${encodeURIComponent(entrada.trim())}` : '';
@@ -98,8 +93,6 @@ function App() {
   const [carregando, setCarregando] = useState(false);
   const [modoInput, setModoInput] = usePreferencia('clippro_pipeline_origem', 'arquivo', so.opcao(ORIGENS));
   const [abaAtiva, setAbaAtiva] = useState('pipeline');
-  // Modo Compacto: barra superior fina e barra lateral no lugar do cabeçalho e das abas. O conteúdo é o mesmo.
-  const [compacto, setCompacto] = usePreferencia('clippro_compacto', false, so.booleano);
   // Espaço que Limpar cache liberaria; medido a cada troca de aba, só para mostrar no botão.
   const [descartavel, setDescartavel] = useState(0);
   const [remedir, setRemedir] = useState(0);
@@ -299,7 +292,7 @@ function App() {
     <TelaDeErro key={abaAtiva} onde={abaAtiva}>
       {abaAtiva === 'pipeline' && (
         <PipelineTab
-          abrirRevisao={() => setAbaAtiva('revisao')} semHardware={compacto}
+          abrirRevisao={() => setAbaAtiva('revisao')} semHardware
           modoInput={modoInput} setModoInput={setModoInput}
           entrada={entrada} setEntrada={setEntrada}
           maxCortes={maxCortes} setMaxCortes={setMaxCortes}
@@ -317,55 +310,34 @@ function App() {
           deletarSelecionados={deletarSelecionados}
         />
       )}
-      {abaAtiva === 'passos' && <StepsTab compacto={compacto} statusInfo={statusInfo} estadoOllama={estadoOllama} />}
-      {abaAtiva === 'social' && <SocialTab compacto={compacto} />}
-      {abaAtiva === 'marca' && <BrandTab compacto={compacto} />}
-      {abaAtiva === 'revisao' && <ReviewTab detalhesClips={detalhesClips} ordenarPorNota={ordenarPorNota} compacto={compacto} />}
-      {abaAtiva === 'copyright' && <CopyrightTab compacto={compacto} />}
-      {abaAtiva === 'comoUsar' && <GuideTab key={secaoGuia?.vez} secao={secaoGuia} compacto={compacto} />}
-      {abaAtiva === 'novidades' && <NovidadesTab compacto={compacto} />}
+      {abaAtiva === 'passos' && <StepsTab compacto statusInfo={statusInfo} estadoOllama={estadoOllama} />}
+      {abaAtiva === 'social' && <SocialTab compacto />}
+      {abaAtiva === 'marca' && <BrandTab compacto />}
+      {abaAtiva === 'revisao' && <ReviewTab detalhesClips={detalhesClips} ordenarPorNota={ordenarPorNota} compacto />}
+      {abaAtiva === 'copyright' && <CopyrightTab compacto />}
+      {abaAtiva === 'comoUsar' && <GuideTab key={secaoGuia?.vez} secao={secaoGuia} compacto />}
+      {abaAtiva === 'novidades' && <NovidadesTab compacto />}
     </TelaDeErro>
   );
   const dialogos = <GalleryDialog dialog={dialog} busy={excluindo} onClose={() => setDialog(null)} onConfirm={confirmarExclusao} />;
 
-  if (compacto) {
-    return (
-      <div className="flex h-screen flex-col overflow-hidden bg-[#05070b] font-sans text-slate-100 selection:bg-[#9333ea] selection:text-white">
-        <BarraSuperior estadoOllama={estadoOllama} compacto={compacto} setCompacto={setCompacto} abrirHardware={() => setAbaAtiva('passos')} />
-        <div className="flex min-h-0 flex-1">
-          <BarraLateral abaAtiva={abaAtiva} setAbaAtiva={setAbaAtiva} limparCache={limparCache} descartavel={descartavel} />
-          <main className="flex min-w-0 flex-1 flex-col overflow-y-auto px-6 py-5">
-            {/* Toda página abre com o mesmo título (TituloCompacto). O Pipeline não tem um
-                próprio; as outras abas o desenham elas mesmas, com o Como Funciona de cada uma. */}
-            {PAGINAS_SEM_TITULO.includes(abaAtiva) && (
-              <TituloCompacto titulo={t(`compacto.paginas.${abaAtiva}.titulo`)} subtitulo={t(`compacto.paginas.${abaAtiva}.subtitulo`)} />
-            )}
-            <div className="flex flex-col gap-6">{conteudo}</div>
-            <div className="mt-auto pt-6"><Footer /></div>
-          </main>
-        </div>
-        {dialogos}
-      </div>
-    );
-  }
-
+  // Uma interface só (a que se chamava Compacto): barra superior fina, barra lateral e uma página por vez.
   return (
-    <div className="min-h-screen bg-[#05070b] text-slate-100 p-3 sm:p-5 font-sans selection:bg-[#9333ea] selection:text-white flex flex-col justify-between">
-      <div>
-        <Header estadoOllama={estadoOllama} />
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <SeletorIdioma />
-          {/* Chave na ponta direita, depois do sino: o mesmo lugar do Compacto. O aviso de Notificação
-              abre para a esquerda do sino, sem cobri-la. */}
-          <div className="flex items-center gap-3"><Notificacao /><ChaveCompacto compacto={compacto} setCompacto={setCompacto} /></div>
-        </div>
-        <div className="w-full mx-auto flex flex-col gap-6">
-          <Tabs abaAtiva={abaAtiva} setAbaAtiva={setAbaAtiva} limparCache={limparCache} descartavel={descartavel} />
-          <main className="flex flex-col gap-6">{conteudo}</main>
-        </div>
+    <div className="flex h-screen flex-col overflow-hidden bg-[#05070b] font-sans text-slate-100 selection:bg-[#9333ea] selection:text-white">
+      <BarraSuperior estadoOllama={estadoOllama} abrirHardware={() => setAbaAtiva('passos')} />
+      <div className="flex min-h-0 flex-1">
+        <BarraLateral abaAtiva={abaAtiva} setAbaAtiva={setAbaAtiva} limparCache={limparCache} descartavel={descartavel} />
+        <main className="flex min-w-0 flex-1 flex-col overflow-y-auto px-6 py-5">
+          {/* Toda página abre com o mesmo título (TituloCompacto). O Pipeline não tem um
+              próprio; as outras abas o desenham elas mesmas, com o Como Funciona de cada uma. */}
+          {PAGINAS_SEM_TITULO.includes(abaAtiva) && (
+            <TituloCompacto titulo={t(`compacto.paginas.${abaAtiva}.titulo`)} subtitulo={t(`compacto.paginas.${abaAtiva}.subtitulo`)} />
+          )}
+          <div className="flex flex-col gap-6">{conteudo}</div>
+          <div className="mt-auto pt-6"><Footer /></div>
+        </main>
       </div>
       {dialogos}
-      <Footer />
     </div>
   );
 }

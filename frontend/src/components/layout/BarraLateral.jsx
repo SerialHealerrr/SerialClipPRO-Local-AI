@@ -5,7 +5,7 @@ import { tamanho } from '../../tamanho';
 import { usePreferencia, so } from '../../preferencias';
 import { useDoacoes, useRelatar } from './useCabecalho';
 
-// Barra lateral do modo Compacto. Lugares fixos: trabalho em cima, ajuda no meio, manutenção embaixo.
+// Barra lateral. Lugares fixos: trabalho em cima, ajuda no meio, manutenção embaixo.
 // Recolhida, mostra só os ícones e eles navegam direto; o botão do topo abre e recolhe (sem hover).
 const TRABALHO = ['pipeline', 'revisao', 'marca', 'social', 'copyright'];
 const AJUDA = ['passos', 'comoUsar', 'novidades'];
@@ -58,7 +58,7 @@ export function BarraLateral({ abaAtiva, setAbaAtiva, limparCache, descartavel =
       {AJUDA.map(id => item(id, t(`abas.${id}`)))}
 
       <div className="mt-auto flex flex-col gap-0.5 border-t border-[#1b1528] pt-2">
-        {/* Relatar um problema: abre o formulário de bug do GitHub (no clássico, fica no cabeçalho). */}
+        {/* Relatar um problema: abre o formulário de bug do GitHub. */}
         {item('relatar', t('relatar.botao'), 'relatar', null, { onClick: relatar, 'aria-current': undefined })}
         {/* Apoiar: borda no degradê da marca, como os botões de doação do cabeçalho normal. */}
         <button type="button" aria-expanded={doacoesAbertas} title={aberta ? undefined : t('compacto.apoiar')}

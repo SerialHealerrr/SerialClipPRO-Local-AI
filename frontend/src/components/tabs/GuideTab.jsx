@@ -5,15 +5,15 @@ import { useI18n } from '../../i18n/useI18n';
 // Novas seções entram em SECOES (no grupo certo) e ganham as chaves guia.<id>.* nos dicionários.
 const SECOES = [
   {
-    // A interface vem antes de tudo: é o primeiro contato de quem liga a chave Compacto.
-    id: 'compacto',
+    // A interface vem antes de tudo: barra lateral, topo e como as páginas cabem numa tela.
+    id: 'interface',
     grupo: 'comecar',
     etapas: [
-      { chave: 'ligar', cor: 'text-cyan-300 border-cyan-400/40 bg-cyan-400/10' },
-      { chave: 'barra', cor: 'text-lime-300 border-lime-400/40 bg-lime-400/10' },
+      { chave: 'barra', cor: 'text-cyan-300 border-cyan-400/40 bg-cyan-400/10' },
+      { chave: 'topo', cor: 'text-lime-300 border-lime-400/40 bg-lime-400/10' },
       { chave: 'tela', cor: 'text-fuchsia-300 border-fuchsia-400/40 bg-fuchsia-400/10' },
     ],
-    duvidas: ['voltar', 'funcoes', 'lembra', 'hardware', 'diagnostico', 'novidades', 'telaPequena', 'padrao'],
+    duvidas: ['antiga', 'lembra', 'hardware', 'diagnostico', 'novidades', 'telaPequena'],
   },
   {
     id: 'curadoria',

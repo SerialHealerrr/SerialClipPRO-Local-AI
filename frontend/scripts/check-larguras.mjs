@@ -24,7 +24,6 @@ const LARGURAS = process.env.CLIPPRO_LARGURAS
   ? process.env.CLIPPRO_LARGURAS.split(',').map(Number)
   : [minimo - BORDAS_DA_JANELA, 1100, 1280, 1366];
 const IDIOMAS = { 'pt-BR': pt, en };
-const LAYOUTS = ['classico', 'compacto'];
 const ABAS = ['pipeline', 'revisao', 'marca', 'social', 'copyright', 'passos', 'comoUsar', 'novidades'];
 
 // Roda dentro da página: lista o que está visível mas cortado na horizontal por um pai que esconde o
@@ -64,30 +63,26 @@ const falhas = [];
 let conferidas = 0;
 try {
   for (const [idioma, textos] of Object.entries(IDIOMAS)) {
-    for (const layout of LAYOUTS) {
-      for (const largura of LARGURAS) {
+    for (const largura of LARGURAS) {
         const contexto = await navegador.newContext({ viewport: { width: largura, height: 768 } });
-        await contexto.addInitScript(compacto => {
-          localStorage.setItem('clippro_compacto', compacto);
+        await contexto.addInitScript(() => {
           localStorage.setItem('clippro_apoio_github', '1'); // sem o convite de apoio por cima da tela
-        }, String(layout === 'compacto'));
+        });
         const pagina = await contexto.newPage();
-        pagina.on('pageerror', erro => falhas.push(`${idioma} ${layout} ${largura}px: erro na página: ${erro.message}`));
+        pagina.on('pageerror', erro => falhas.push(`${idioma} ${largura}px: erro na página: ${erro.message}`));
         await pagina.goto(URL_APP, { waitUntil: 'networkidle' });
         // O idioma da interface fica no backend: troca pelo seletor PT/EN, como o usuário faria.
         const seletor = pagina.locator(`button[lang="${idioma}"]`).first();
         await seletor.click();
         await pagina.waitForFunction(id => document.querySelector(`button[lang="${id}"]`)?.getAttribute('aria-pressed') === 'true', idioma);
         for (const aba of ABAS) {
-          const rotulo = layout === 'compacto' ? (textos.compacto.itens[aba] || textos.abas[aba]) : textos.abas[aba];
-          const area = layout === 'compacto' ? pagina.locator('nav').first() : pagina;
-          await area.getByRole('button', { name: rotulo, exact: true }).first().click();
+          const rotulo = textos.compacto.itens[aba] || textos.abas[aba];
+          await pagina.locator('nav').first().getByRole('button', { name: rotulo, exact: true }).first().click();
           await pagina.waitForTimeout(400); // transições de abrir e fechar painéis
-          for (const problema of await pagina.evaluate(cortados)) falhas.push(`${idioma} ${layout} ${largura}px ${aba}: ${problema}`);
+          for (const problema of await pagina.evaluate(cortados)) falhas.push(`${idioma} ${largura}px ${aba}: ${problema}`);
           conferidas += 1;
         }
         await contexto.close();
-      }
     }
   }
 } finally {
@@ -98,4 +93,4 @@ if (falhas.length) {
   console.error(falhas.join('\n'));
   process.exit(1);
 }
-console.log(`larguras ok: ${conferidas} telas (${LARGURAS.join(', ')} px; PT e EN; clássico e Compacto), nada cortado.`);
+console.log(`larguras ok: ${conferidas} telas (${LARGURAS.join(', ')} px; PT e EN), nada cortado.`);

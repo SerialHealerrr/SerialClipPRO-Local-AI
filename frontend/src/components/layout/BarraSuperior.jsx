@@ -2,14 +2,13 @@ import React, { useState } from 'react';
 import { version } from '../../../../version.json';
 import { useI18n } from '../../i18n/useI18n';
 import { AtualizacaoDialog } from './AtualizacaoDialog';
-import { ChaveCompacto } from './ChaveCompacto';
 import { Notificacao } from './Notificacao';
 import { SeletorIdioma } from './SeletorIdioma';
 import { useNovaVersao } from './useCabecalho';
 
-// Barra superior do modo Compacto: identidade, versão e atualização à esquerda; estado da IA,
-// idioma, notificações e a chave do Compacto à direita. O estado do app fica num lugar só.
-export function BarraSuperior({ estadoOllama = null, compacto, setCompacto, abrirHardware }) {
+// Barra superior: identidade, versão e atualização à esquerda; estado da IA, idioma e notificações
+// à direita. O estado do app fica num lugar só.
+export function BarraSuperior({ estadoOllama = null, abrirHardware }) {
   const { t } = useI18n();
   const [atualizacaoAberta, setAtualizacaoAberta] = useState(false);
   const novaVersao = useNovaVersao();
@@ -46,7 +45,6 @@ export function BarraSuperior({ estadoOllama = null, compacto, setCompacto, abri
       </button>
       <SeletorIdioma />
       <Notificacao />
-      <ChaveCompacto compacto={compacto} setCompacto={setCompacto} />
       <AtualizacaoDialog aberto={atualizacaoAberta} onFechar={() => setAtualizacaoAberta(false)} />
     </header>
   );

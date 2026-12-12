@@ -17,8 +17,8 @@ describe('GuideTab', () => {
     expect(screen.getByText('Imagem de exemplo em breve.')).toBeTruthy();
     expect(screen.queryByRole('img')).toBeNull();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Modo Compacto' }));
-    expect(screen.getByRole('img').getAttribute('src')).toBe('/guia/compacto.pt-BR.png');
+    fireEvent.click(screen.getByRole('button', { name: 'A interface' }));
+    expect(screen.getByRole('img').getAttribute('src')).toBe('/guia/interface.pt-BR.png');
     expect(screen.queryByText('Imagem de exemplo em breve.')).toBeNull();
   });
 });

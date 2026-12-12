@@ -536,56 +536,48 @@ export default {
     fechar: 'Close',
     proxima: 'Next: {titulo}',
     imagemEmBreve: 'Example image coming soon.',
-    compacto: {
-      menu: 'Compact Mode',
-      imagem: 'The app in Compact Mode: on the left, the sidebar with Work and Help; at the top, the Compact switch turned on; in the middle, the Pipeline & Clips page with Settings, Monitoring and Studio Mode side by side, and the Gallery below.',
-      resumo: 'An optional way to use the app where each page fits on one screen, without scrolling. The tabs become a sidebar, and the Pipeline and Clip Review sit side by side, with Studio Mode laid out horizontally. It has the same features as the usual interface, which stays one click away.',
+    interface: {
+      menu: 'The interface',
+      imagem: 'The app on the Pipeline & Clips page: on the left, the sidebar with Work and Help; at the top, the version, the AI status, the language and notifications; in the middle, Settings, Monitoring and Studio Mode side by side, with the Gallery below.',
+      resumo: 'Each page fits on one screen, with no scrolling. The sidebar on the left has every page; the top bar shows the app status. In the Pipeline and in Clip Review, everything sits side by side, with Studio Mode laid out horizontally.',
       etapas: {
-        ligar: {
-          titulo: '① Turn on the switch',
-          texto: 'In the top right corner, next to the bell, turn on the Compact switch. The app changes interface right away, without restarting or losing what was open. To go back, just turn it off.',
-        },
         barra: {
-          titulo: '② Use the sidebar',
-          texto: 'Work holds Pipeline & Clips, Clip Review, Channel Branding, Social • Publish and Copyrights & Channels; Help holds First Steps, How to Use and What\'s New. At the bottom, Support the project and Clear cache. The Collapse button leaves only the icons, which still navigate directly.',
+          titulo: '① The sidebar',
+          texto: 'Work has Pipeline & Clips, Clip Review, Channel Branding, Social • Publish and Copyrights & Channels; Help has First Steps, How to Use and What\'s New. At the bottom: Report a problem, Support the project and Clear cache. The Collapse button leaves only the icons, which still navigate directly.',
+        },
+        topo: {
+          titulo: '② The top bar',
+          texto: 'On the left, the version and the updates button, which lights up when a new version is out. On the right, the AI status (clicking it opens First Steps), the interface language and notifications.',
         },
         tela: {
           titulo: '③ Everything on one screen',
-          texto: 'Every page opens with its title and a one-line explanation. In the Pipeline, settings, monitoring and Studio Mode sit side by side, with the Gallery right below. In Clip Review, the editor fits the window without scrolling.',
+          texto: 'Every page opens with its title and a one-line explanation. In the Pipeline, settings, monitoring and Studio Mode sit side by side, with the Gallery right below. In Clip Review, the editor fits the window with no scrolling.',
         },
       },
       duvidas: {
-        voltar: {
-          pergunta: 'How do I go back to the usual interface?',
-          resposta: 'Turn off the Compact switch in the top right corner. It is in the same place in both interfaces, and you can switch as often as you like.',
-        },
-        funcoes: {
-          pergunta: 'Do I lose any feature in Compact?',
-          resposta: 'No. Both interfaces do exactly the same things, with the same clips, settings and files. Only the screen layout changes.',
+        antiga: {
+          pergunta: 'Where did the old tabs go?',
+          resposta: 'They became the sidebar: the same pages, with the same features, clips and settings. The old interface, with the large header and tabs, was removed from the app; the current one used to be called Compact Mode.',
         },
         lembra: {
-          pergunta: 'Does the app remember my choice?',
-          resposta: 'Yes. When you open it again, it comes back in the interface you used last, and the sidebar comes back open or collapsed, the way you left it.',
+          pergunta: 'Does the app remember how I left the sidebar?',
+          resposta: 'Yes. When you open it again, the sidebar comes back open or collapsed, the way you left it.',
         },
         hardware: {
           pergunta: 'Where is the Hardware & Folders panel?',
-          resposta: 'In Compact, it is in First Steps, next to the Curation AI Model. Clicking the AI indicator at the top takes you straight there.',
+          resposta: 'In First Steps, next to the Curation AI Model. Clicking the AI indicator at the top takes you straight there. That is where the encoder used for rendering (NVENC, AMD, Intel or CPU) shows up.',
         },
         diagnostico: {
           pergunta: 'Where is the Copy diagnostics button?',
-          resposta: 'On the Pipeline\'s Monitoring card, to the right of the title, and also in the Hardware & Folders panel, in First Steps. It copies the technical summary to paste into an Issue when you need help.',
+          resposta: 'On the Pipeline Monitoring card, to the right of its title, and also in the Hardware & Folders panel, in First Steps. It copies the technical summary to paste in an Issue when you need help.',
         },
         novidades: {
           pergunta: 'What is the What\'s New page?',
-          resposta: 'The version history inside the app, in both interfaces. It reads the notes from GitHub and marks the versions newer than yours; offline, it shows the copy bundled with the app. In Compact, its icon is green in the sidebar.',
+          resposta: 'The version history inside the app. It reads the GitHub notes and marks the versions newer than yours; offline, it shows the copy bundled with the app. Its icon is green in the sidebar.',
         },
         telaPequena: {
           pergunta: 'What about a small screen?',
-          resposta: 'Compact adapts to the window size. Below about 1280 pixels wide, Studio Mode is no longer horizontal and some columns stack one below the other; collapsing the sidebar also frees up space.',
-        },
-        padrao: {
-          pergunta: 'Will Compact become the default?',
-          resposta: 'That is where the app is heading: with feedback from those who use it, it is expected to become the default interface in upcoming versions. If something is missing, tell us in GitHub Discussions.',
+          resposta: 'The interface adapts to the window size. Below about 1280 pixels wide, Studio Mode leaves the horizontal layout and some columns stack; collapsing the sidebar also frees up space.',
         },
       },
     },
