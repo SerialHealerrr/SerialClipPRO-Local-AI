@@ -9,7 +9,7 @@ const campo = 'w-24 rounded-lg border bg-[#090612] px-2 py-1.5 font-mono text-sm
  *  na janela, cada trecho com início e fim digitados (vale para arquivo e link). Com um vídeo do
  *  computador, a janela também mostra o player com a linha do tempo (PlayerTrechos) para marcar
  *  assistindo. Os tempos ficam como texto enquanto a pessoa digita; o Iniciar converte os que estão certos. */
-export function MeusTrechos({ entrada, modoInput, trechos, setTrechos, carregando, aberto, setAberto }) {
+export function MeusTrechos({ entrada, modoInput, trechos, setTrechos, carregando, aberto, setAberto, embutido = false, visivel = false }) {
   const { t } = useI18n();
   const janela = useRef(null);
   const player = useRef(null);
@@ -18,6 +18,7 @@ export function MeusTrechos({ entrada, modoInput, trechos, setTrechos, carregand
   const comPlayer = modoInput === 'arquivo' && Boolean(entrada?.trim());
   useEffect(() => {
     const dialogo = janela.current;
+    if (!dialogo) return;
     if (aberto && !dialogo.open) dialogo.showModal();
     if (!aberto && dialogo.open) dialogo.close();
   }, [aberto]);
@@ -42,23 +43,13 @@ export function MeusTrechos({ entrada, modoInput, trechos, setTrechos, carregand
     setTrechos(lista => lista.filter((_, n) => n !== i));
     setAtivo(atual => atual === null || atual === i ? null : atual > i ? atual - 1 : atual);
   };
-  return <>
-    <div className="mb-4 flex flex-col gap-2 rounded-lg border border-cyan-500/30 bg-cyan-950/10 p-3">
-      <p className="text-sm text-slate-300">{t('pipeline.manual.resumo', { total: certos })}
-        {comProblema > 0 && <span className="text-amber-300"> · {t('pipeline.manual.resumoProblema', { total: comProblema })}</span>}</p>
-      <button type="button" onClick={() => setAberto(true)} disabled={carregando}
-        className="w-fit rounded-lg border border-cyan-400/60 bg-cyan-950 px-3 py-2 text-xs font-bold text-cyan-200 hover:bg-cyan-900 focus-visible:outline-2 focus-visible:outline-cyan-400 disabled:opacity-50">
-        {t(trechos.length ? 'pipeline.manual.editar' : 'pipeline.manual.marcar')}
-      </button>
-      <span className="text-xs text-slate-400">{t('pipeline.manual.dicaCard')}</span>
-    </div>
-    <dialog ref={janela} onCancel={e => { e.preventDefault(); setAberto(false); }} aria-labelledby="titulo-meus-trechos"
-      className="m-auto w-[96vw] max-w-4xl max-h-[92vh] overflow-y-auto rounded-2xl border border-purple-500 bg-[#0e0a1a] p-4 text-white shadow-2xl shadow-purple-950/60 backdrop:bg-black/80 sm:p-6">
+  const mostrarPlayer = (embutido ? visivel : aberto) && comPlayer;
+  const conteudo = <>
       <h3 id="titulo-meus-trechos" className="text-lg font-bold">{t('pipeline.manual.titulo')}</h3>
       <p className="mt-1 text-sm leading-relaxed text-slate-300">
         {t('pipeline.manual.explicacao', { minimo: DURACAO_TRECHO.minimo, maximo: DURACAO_TRECHO.maximo / 60 })}
         {comPlayer && <> {t('pipeline.manual.player.explicacao')}</>}</p>
-      {aberto && comPlayer && <PlayerTrechos key={entrada} ref={player} entrada={entrada} trechos={trechos} ativo={ativo} setAtivo={setAtivo}
+      {mostrarPlayer && <PlayerTrechos key={entrada} ref={player} entrada={entrada} trechos={trechos} ativo={ativo} setAtivo={setAtivo}
         marcar={(i, chave, segundos) => alterar(i, chave, formatarTempo(segundos))}
         novoTrecho={trechos.length < LIMITE_TRECHOS ? incluir : null} />}
       {!trechos.length && <p className="mt-4 rounded-lg border border-dashed border-purple-700/70 p-4 text-center text-sm text-slate-400">{t('pipeline.manual.vazio')}</p>}
@@ -101,8 +92,28 @@ export function MeusTrechos({ entrada, modoInput, trechos, setTrechos, carregand
       {trechos.length < LIMITE_TRECHOS && <button type="button" onClick={adicionar}
         className="mt-3 w-full rounded-lg border border-dashed border-cyan-400/70 bg-cyan-950/40 px-4 py-3 text-sm font-semibold text-cyan-200 hover:bg-cyan-900/50 focus-visible:outline-2 focus-visible:outline-cyan-400">
         + {t('pipeline.manual.adicionar')}</button>}
+  </>;
+  const contagem = <p className="text-xs text-slate-400">{t('pipeline.manual.contagem', { total: trechos.length, maximo: LIMITE_TRECHOS })}</p>;
+  // Nas etapas do Pipeline (passo ③), os trechos ficam na própria página, sem janela.
+  if (embutido) return <section aria-labelledby="titulo-meus-trechos" className="min-w-0 rounded-2xl border border-[#1b1528] bg-[#0a0712] p-4 shadow-xl">
+    {conteudo}
+    <div className="mt-3">{contagem}</div>
+  </section>;
+  return <>
+    <div className="mb-4 flex flex-col gap-2 rounded-lg border border-cyan-500/30 bg-cyan-950/10 p-3">
+      <p className="text-sm text-slate-300">{t('pipeline.manual.resumo', { total: certos })}
+        {comProblema > 0 && <span className="text-amber-300"> · {t('pipeline.manual.resumoProblema', { total: comProblema })}</span>}</p>
+      <button type="button" onClick={() => setAberto(true)} disabled={carregando}
+        className="w-fit rounded-lg border border-cyan-400/60 bg-cyan-950 px-3 py-2 text-xs font-bold text-cyan-200 hover:bg-cyan-900 focus-visible:outline-2 focus-visible:outline-cyan-400 disabled:opacity-50">
+        {t(trechos.length ? 'pipeline.manual.editar' : 'pipeline.manual.marcar')}
+      </button>
+      <span className="text-xs text-slate-400">{t('pipeline.manual.dicaCard')}</span>
+    </div>
+    <dialog ref={janela} onCancel={e => { e.preventDefault(); setAberto(false); }} aria-labelledby="titulo-meus-trechos"
+      className="m-auto w-[96vw] max-w-4xl max-h-[92vh] overflow-y-auto rounded-2xl border border-purple-500 bg-[#0e0a1a] p-4 text-white shadow-2xl shadow-purple-950/60 backdrop:bg-black/80 sm:p-6">
+      {conteudo}
       <div className="mt-4 flex items-center justify-between gap-3">
-        <p className="text-xs text-slate-400">{t('pipeline.manual.contagem', { total: trechos.length, maximo: LIMITE_TRECHOS })}</p>
+        {contagem}
         <button type="button" onClick={() => setAberto(false)}
           className="rounded-lg border border-purple-400/60 bg-purple-600 px-4 py-2 text-sm font-bold hover:bg-purple-500 focus-visible:outline-2 focus-visible:outline-cyan-400">
           {t('pipeline.manual.pronto')}</button>

@@ -6,7 +6,7 @@ import { useI18n } from '../../i18n/useI18n';
 import { IDIOMAS as IDIOMAS_INTERFACE, traduzir } from '../../i18n/traduzir';
 import { usePreferencia, so } from '../../preferencias';
 // Idiomas que o Whisper reconhece na live (os nomes ficam em pipeline.idiomasLive.*) e plataformas de link.
-import { IDIOMAS_LIVE, PLATAFORMAS_LINK, plataformaDoLink } from '../../opcoesPipeline';
+import { IDIOMAS_LIVE, MODOS_CURADORIA, PLATAFORMAS_LINK, plataformaDoLink } from '../../opcoesPipeline';
 import { MeusTrechos } from './MeusTrechos';
 
 // Pontos de partida editáveis (pipeline.presets.*). A IA recebe o texto como prioridade, não como molde.
@@ -35,6 +35,8 @@ export function PainelConfiguracoes({
   modoCuradoria, setModoCuradoria, termosJogo, setTermosJogo,
   idioma, setIdioma, foco, setFoco, limiteAmostras, setLimiteAmostras,
   carregando, iniciar, statusInfo, manual,
+  // 'tudo' = o painel completo; 'origem', 'analise' e 'acoes' = um passo do Pipeline em etapas.
+  parte = 'tudo',
 }) {
   // "Eu marco os trechos": a IA não escolhe; o limite de cortes, o foco e a abertura não se aplicam.
   const marcaManual = modoCuradoria === 'manual' && Boolean(manual);
@@ -119,19 +121,8 @@ export function PainelConfiguracoes({
     </select>
   );
 
-  // O card estica até a altura da linha: fica sempre da altura do Modo Estúdio.
-  return (
-    <div className={`min-w-0 bg-[#0a0712] border border-[#1b1528] p-4 self-stretch rounded-2xl shadow-xl flex flex-col justify-between relative overflow-hidden`}>
-      <div>
-        {/* Quebra de linha: em janelas estreitas o seletor Arquivo | Link desce para
-            baixo do título em vez de ser cortado pela borda do card (overflow-hidden). */}
-        <div className={`flex flex-wrap justify-between items-center border-b border-[#1b1528] pb-3 mb-4 gap-y-2 gap-x-1.5`}>
-          {/* O título dá lugar à Seleção dos cortes e ao "? Como Funciona" (fica só para leitores de tela). */}
-          <div className="flex items-center gap-1.5">
-            <h2 className="sr-only">{t('pipeline.configuracoes')}</h2>
-            {seletorModo}
-            {botaoComoFunciona}
-          </div>
+  // Peças do painel: o painel completo usa todas; o Pipeline em etapas usa uma parte por passo.
+  const chaveFonte = <>
           <div className={`flex shrink-0 whitespace-nowrap bg-[#05070b] rounded-lg border border-[#1b1528] gap-0.5 p-0.5`}>
             <button 
               disabled={selecionandoArquivo} onClick={() => trocarModo('arquivo')}
@@ -146,8 +137,8 @@ export function PainelConfiguracoes({
               <span className="flex items-center justify-center gap-1.5"><GlobeIcon metallic className="h-4 w-4 shrink-0" />{t('pipeline.link')}</span>
             </button>
           </div>
-        </div>
-
+  </>;
+  const fontes = <>
         <div className="grid min-w-0">
           <div aria-hidden={modoInput !== 'arquivo'} inert={modoInput !== 'arquivo'} data-active={modoInput === 'arquivo'} className={`pipeline-source-panel flex min-w-0 flex-col gap-2 relative mb-2`}>
             <div className="flex items-center gap-3">
@@ -207,9 +198,11 @@ export function PainelConfiguracoes({
             {/* Sem dica embaixo: o exemplo de link já está dentro do campo. */}
           </div>
         </div>
-
-        {/* Modo manual: no lugar do limite de cortes, os trechos marcados (cada um vira um corte). */}
-        {marcaManual && <MeusTrechos entrada={entrada} modoInput={modoInput} trechos={manual.trechos} setTrechos={manual.setTrechos}
+  </>;
+  // Modo manual: no lugar do limite de cortes, os trechos marcados (cada um vira um corte). Nas etapas,
+  // os trechos ficam numa coluna própria do passo ③ (PipelineEmEtapas), não aqui.
+  const quantidade = <>
+        {marcaManual && parte === 'tudo' && <MeusTrechos entrada={entrada} modoInput={modoInput} trechos={manual.trechos} setTrechos={manual.setTrechos}
           carregando={carregando} aberto={manual.aberto} setAberto={manual.setAberto} />}
         {/* O título fica só para leitores de tela e o "Até N cortes" vai ao lado da barra. */}
         {!marcaManual && <div className="flex flex-col gap-2 mb-4">
@@ -230,12 +223,14 @@ export function PainelConfiguracoes({
             <span className="shrink-0 font-mono text-xs text-[#b3ff33] font-bold whitespace-nowrap">{t('pipeline.ateCortes', { total: maxCortes })}</span>
           </div>
         </div>}
-      </div>
-
+  </>;
+  const dicasModo = <>
       <label className={`text-sm text-slate-400 flex flex-col gap-1 ${modoCuradoria !== 'contexto' && !marcaManual ? '' : 'mb-3'}`}>
         {modoCuradoria === 'contexto' && <span className="text-sm">{t('pipeline.dicaContexto')}</span>}
         {marcaManual && <span className="text-sm">{t('pipeline.dicaManual')}</span>}
       </label>
+  </>;
+  const analiseAvancada = <>
       {modoCuradoria === 'hibrido' && <details className="text-sm text-slate-400 mb-3 border border-[#1f1633] rounded-lg p-3">
         <summary className="cursor-pointer font-medium text-slate-300">{t('pipeline.analiseAvancada')}</summary>
         <label className="mt-3 flex flex-col gap-2">
@@ -246,6 +241,8 @@ export function PainelConfiguracoes({
           <span>{t('pipeline.dicaMinutos', { minutos: Number(limiteAmostras) * 1.5 })}</span>
         </label>
       </details>}
+  </>;
+  const avancadas = <>
       {/* Idioma e foco ficam salvos entre execuções: o título mostra o idioma e o que está fora do padrão. */}
       <details className="text-sm text-slate-400 mb-3 border border-[#1f1633] rounded-lg p-3">
         <summary className="cursor-pointer font-medium text-slate-300">
@@ -289,7 +286,8 @@ export function PainelConfiguracoes({
       </label>}
         </div>
       </details>
-
+  </>;
+  const botoes = <>
       {/* BOTÕES DE CONTROLE: INICIAR E PARAR */}
       <div className="flex flex-col gap-2.5 mt-2">
         <button 
@@ -312,6 +310,70 @@ export function PainelConfiguracoes({
           🛑 {t('pipeline.parar')}
         </button>
       </div>
+  </>;
+
+  const cartao = 'min-w-0 bg-[#0a0712] border border-[#1b1528] p-4 rounded-2xl shadow-xl relative overflow-hidden';
+  if (parte === 'origem') return <div className={`${cartao} flex flex-col gap-3`}>
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <h2 className="text-sm font-bold uppercase tracking-wider text-slate-200">{t('pipeline.etapas.origem.titulo')}</h2>
+      {chaveFonte}
+    </div>
+    <p className="text-sm text-slate-400">{t('pipeline.etapas.origem.dica')}</p>
+    {fontes}
+  </div>;
+  if (parte === 'analise') return <div className={`${cartao} flex flex-col`}>
+    <h2 className="mb-1 text-sm font-bold uppercase tracking-wider text-slate-200">{t('pipeline.selecaoCortes')}</h2>
+    <div className="mb-4 flex items-center gap-2">
+      <p className="text-sm text-slate-400">{t('pipeline.etapas.analise.dica')}</p>
+      {botaoComoFunciona}
+    </div>
+    <CartoesModo modoCuradoria={modoCuradoria} setModoCuradoria={setModoCuradoria} carregando={carregando} />
+    <div className="mt-4">{quantidade}</div>
+    {dicasModo}
+    {analiseAvancada}
+    {avancadas}
+  </div>;
+  if (parte === 'acoes') return <div className="flex flex-col gap-2.5">{botoes}</div>;
+
+  // O card estica até a altura da linha: fica sempre da altura do Modo Estúdio.
+  return (
+    <div className={`${cartao} self-stretch flex flex-col justify-between`}>
+      <div>
+        {/* Quebra de linha: em janelas estreitas o seletor Arquivo | Link desce para
+            baixo do título em vez de ser cortado pela borda do card (overflow-hidden). */}
+        <div className={`flex flex-wrap justify-between items-center border-b border-[#1b1528] pb-3 mb-4 gap-y-2 gap-x-1.5`}>
+          {/* O título dá lugar à Seleção dos cortes e ao "? Como Funciona" (fica só para leitores de tela). */}
+          <div className="flex items-center gap-1.5">
+            <h2 className="sr-only">{t('pipeline.configuracoes')}</h2>
+            {seletorModo}
+            {botaoComoFunciona}
+          </div>
+          {chaveFonte}
+        </div>
+        {fontes}
+        {quantidade}
+      </div>
+      {dicasModo}
+      {analiseAvancada}
+      {avancadas}
+      {botoes}
     </div>
   );
+}
+
+/** Seleção dos cortes nas etapas: os quatro modos à vista, cada um com uma linha do que faz. */
+function CartoesModo({ modoCuradoria, setModoCuradoria, carregando }) {
+  const { t } = useI18n();
+  return <div role="radiogroup" aria-label={t('pipeline.selecaoCortes')} className="grid gap-2 sm:grid-cols-2">
+    {MODOS_CURADORIA.map(modo => {
+      const ativo = modoCuradoria === modo;
+      return <button key={modo} type="button" role="radio" aria-checked={ativo} disabled={carregando} onClick={() => setModoCuradoria(modo)}
+        className={`flex flex-col gap-1 rounded-xl border p-3 text-left transition focus-visible:outline-2 focus-visible:outline-cyan-400 disabled:opacity-50 ${ativo
+          ? 'border-cyan-400/70 bg-gradient-to-br from-purple-900/50 to-cyan-900/30'
+          : 'border-[#1f1633] bg-[#0e0a1a] hover:border-purple-500/60'}`}>
+        <span className={`text-sm font-bold ${ativo ? 'text-white' : 'text-slate-200'}`}>{t(`pipeline.modosCurtos.${modo}`)}</span>
+        <span className="text-xs leading-snug text-slate-400">{t(`pipeline.etapas.modos.${modo}`)}</span>
+      </button>;
+    })}
+  </div>;
 }

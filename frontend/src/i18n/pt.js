@@ -137,6 +137,43 @@ export default {
     carregandoMiniatura: 'Carregando miniatura…',
   },
   pipeline: {
+    etapas: {
+      titulo: 'Etapas do Pipeline',
+      painelCompleto: 'Painel completo',
+      dicaPainelCompleto: 'Ver todas as opções numa tela só, como antes',
+      verEtapas: 'Ver em etapas',
+      dicaVerEtapas: 'Ir passo a passo: origem, formato, análise e momentos',
+      voltar: 'Voltar',
+      proximo: 'Próximo: {numero} {nome}',
+      alterar: 'Alterar',
+      origem: {
+        aba: 'Origem',
+        titulo: 'De onde vem o vídeo',
+        dica: 'Escolha um vídeo do computador ou cole o link de uma VOD da Twitch, Kick ou YouTube.',
+        falta: 'Escolha um vídeo ou cole um link para continuar.',
+      },
+      formato: {
+        aba: 'Formato',
+        dica: 'Como o vídeo vira vertical. Com webcam ou podcast, ligue o Modo Estúdio e marque o quadro; sem ele, escolha entre preencher a tela ou mostrar o vídeo inteiro. Na dúvida, siga em frente: dá para voltar aqui depois.',
+      },
+      analise: {
+        aba: 'Análise',
+        dica: 'Como os momentos são escolhidos.',
+      },
+      momentos: {
+        aba: 'Momentos',
+        resumo: 'Resumo',
+        video: 'Vídeo',
+        cortes: 'Cortes',
+        trechos: 'Trechos marcados',
+      },
+      modos: {
+        hibrido: 'Mapeia o áudio do vídeo inteiro e a IA escuta os trechos mais promissores. Serve para quase tudo, inclusive VODs longas.',
+        contexto: 'Transcreve o vídeo inteiro para a IA escolher. A primeira vez demora mais; as próximas reaproveitam a transcrição.',
+        picos: 'Vai direto nos momentos mais altos do áudio, como gritos e risadas.',
+        manual: 'Você marca cada trecho, sem IA. Para vídeos sem fala ou quando você já sabe o que quer.',
+      },
+    },
     configuracoes: 'Configurações',
     arquivo: 'Arquivo',
     link: 'Link',
@@ -547,6 +584,10 @@ export default {
         },
       },
       duvidas: {
+        etapas: {
+          pergunta: 'O que são as etapas no Pipeline?',
+          resposta: 'Um caminho guiado em quatro passos: ① Origem (o vídeo), ② Formato (como ele vira vertical), ③ Análise (como os momentos são escolhidos) e ④ Momentos (resumo, Iniciar geração e os cortes saindo). É opcional: o app abre no painel completo, com tudo numa tela só, e o botão Ver em etapas, no topo do Pipeline, abre o caminho guiado. Painel completo volta à tela de sempre, e o app lembra a sua escolha.',
+        },
         antiga: {
           pergunta: 'Onde ficaram as abas de antes?',
           resposta: 'Viraram a barra lateral: são as mesmas páginas, com as mesmas funções, cortes e configurações. A interface antiga, com o cabeçalho grande e as abas, saiu do app; a de agora era o Modo Compacto.',

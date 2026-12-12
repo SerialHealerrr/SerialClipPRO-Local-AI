@@ -67,6 +67,7 @@ try {
         const contexto = await navegador.newContext({ viewport: { width: largura, height: 768 } });
         await contexto.addInitScript(() => {
           localStorage.setItem('clippro_apoio_github', '1'); // sem o convite de apoio por cima da tela
+          // As abas conferem o painel completo (o padrão); o passo ① das etapas é conferido no fim (pipelineEtapas).
         });
         const pagina = await contexto.newPage();
         pagina.on('pageerror', erro => falhas.push(`${idioma} ${largura}px: erro na página: ${erro.message}`));
@@ -82,6 +83,11 @@ try {
           for (const problema of await pagina.evaluate(cortados)) falhas.push(`${idioma} ${largura}px ${aba}: ${problema}`);
           conferidas += 1;
         }
+        await pagina.locator('nav').first().getByRole('button', { name: textos.compacto.itens.pipeline, exact: true }).first().click();
+        await pagina.getByRole('button', { name: textos.pipeline.etapas.verEtapas, exact: true }).click();
+        await pagina.waitForTimeout(400);
+        for (const problema of await pagina.evaluate(cortados)) falhas.push(`${idioma} ${largura}px pipelineEtapas: ${problema}`);
+        conferidas += 1;
         await contexto.close();
     }
   }

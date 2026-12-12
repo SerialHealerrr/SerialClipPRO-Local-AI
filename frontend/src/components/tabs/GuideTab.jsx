@@ -13,7 +13,7 @@ const SECOES = [
       { chave: 'topo', cor: 'text-lime-300 border-lime-400/40 bg-lime-400/10' },
       { chave: 'tela', cor: 'text-fuchsia-300 border-fuchsia-400/40 bg-fuchsia-400/10' },
     ],
-    duvidas: ['antiga', 'lembra', 'hardware', 'diagnostico', 'novidades', 'telaPequena'],
+    duvidas: ['etapas', 'antiga', 'lembra', 'hardware', 'diagnostico', 'novidades', 'telaPequena'],
   },
   {
     id: 'curadoria',

@@ -137,6 +137,43 @@ export default {
     carregandoMiniatura: 'Loading thumbnail…',
   },
   pipeline: {
+    etapas: {
+      titulo: 'Pipeline steps',
+      painelCompleto: 'Full panel',
+      dicaPainelCompleto: 'See every option on one screen, as before',
+      verEtapas: 'View in steps',
+      dicaVerEtapas: 'Go step by step: source, format, analysis and moments',
+      voltar: 'Back',
+      proximo: 'Next: {numero} {nome}',
+      alterar: 'Change',
+      origem: {
+        aba: 'Source',
+        titulo: 'Where the video comes from',
+        dica: 'Choose a video from your computer or paste the link to a Twitch, Kick or YouTube VOD.',
+        falta: 'Choose a video or paste a link to continue.',
+      },
+      formato: {
+        aba: 'Format',
+        dica: 'How the video becomes vertical. With a webcam or podcast, turn on Studio Mode and mark the frame; without it, choose between filling the screen or showing the whole video. If unsure, move on: you can come back here later.',
+      },
+      analise: {
+        aba: 'Analysis',
+        dica: 'How the moments are chosen.',
+      },
+      momentos: {
+        aba: 'Moments',
+        resumo: 'Summary',
+        video: 'Video',
+        cortes: 'Clips',
+        trechos: 'Marked segments',
+      },
+      modos: {
+        hibrido: 'Maps the audio of the whole video and the AI listens to the most promising parts. Works for almost everything, long VODs included.',
+        contexto: 'Transcribes the whole video for the AI to choose from. The first time takes longer; later runs reuse the transcript.',
+        picos: 'Goes straight to the loudest moments in the audio, such as shouts and laughter.',
+        manual: 'You mark each segment, no AI. For videos without speech or when you already know what you want.',
+      },
+    },
     configuracoes: 'Settings',
     arquivo: 'File',
     link: 'Link',
@@ -547,6 +584,10 @@ export default {
         },
       },
       duvidas: {
+        etapas: {
+          pergunta: 'What are the steps in the Pipeline?',
+          resposta: 'A guided path in four steps: ① Source (the video), ② Format (how it becomes vertical), ③ Analysis (how the moments are chosen) and ④ Moments (summary, Start generation and the clips coming out). It is optional: the app opens on the full panel, with everything on one screen, and the View in steps button at the top of the Pipeline opens the guided path. Full panel goes back to the usual screen, and the app remembers your choice.',
+        },
         antiga: {
           pergunta: 'Where did the old tabs go?',
           resposta: 'They became the sidebar: the same pages, with the same features, clips and settings. The old interface, with the large header and tabs, was removed from the app; the current one used to be called Compact Mode.',
