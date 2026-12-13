@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ajustarEfeitos, duracaoFinal, novoEfeito, previaNoTempo, problemaDosEfeitos } from '../src/efeitosCorte';
+import { ajustarEfeitos, degrausDaRampa, duracaoFinal, novoEfeito, previaNoTempo, problemaDosEfeitos, variante } from '../src/efeitosCorte';
 
 // Regras dos efeitos da aba ③ (as mesmas de core/efeitos.py) e o que a prévia faz em cada ponto.
 
@@ -36,9 +36,40 @@ describe('efeitos do corte', () => {
     const lista = [{ tipo: 'velocidade', inicio: 12, fim: 16, fator: 3 }, { tipo: 'remover', inicio: 17, fim: 18 },
       { tipo: 'zoom', inicio: 13, fim: 15, intensidade: 'medio' }, { tipo: 'zoom', inicio: 14, fim: 15, intensidade: 'leve' },
       { tipo: 'tremor', inicio: 14.5, fim: 15, intensidade: 'leve' }];
-    expect(previaNoTempo(lista, 11)).toEqual({ ritmo: 1, pularPara: null, zoom: 1, tremor: null, brilho: 0, desfoque: 0 });
+    expect(previaNoTempo(lista, 11)).toEqual({ ritmo: 1, pularPara: null, zoom: 1, origem: '50% 50%', tremor: null, brilho: 0, desfoque: 0, glitch: false });
     expect(previaNoTempo(lista, 14.6)).toMatchObject({ ritmo: 3, pularPara: null, zoom: expect.closeTo(1.45), tremor: 'leve' });
     expect(previaNoTempo(lista, 17.2).pularPara).toBe(18);
+  });
+
+  it('replay, congelar e rampa: duração, regras e prévia', () => {
+    const lista = [{ tipo: 'replay', inicio: 12, fim: 14, fator: 0.5 }, { tipo: 'congelar', inicio: 15, fim: 15, segundos: 1 },
+      { tipo: 'velocidade', inicio: 16, fim: 19, fator: 2, rampa: true }];
+    // Mesmas contas de core/efeitos: replay de 2 s em câmera lenta soma 4 s, a pausa soma 1 s e a rampa acelera menos que a seca.
+    const degraus = degrausDaRampa(16, 19, 2);
+    expect(degraus).toHaveLength(9);
+    expect(degraus[4]).toEqual([17, 18, 2]);
+    const rampa = degraus.reduce((soma, [de, ate, f]) => soma + (ate - de) / f, 0);
+    expect(duracaoFinal(lista, 10, 20)).toBeCloseTo(10 + 4 + 1 - 3 + rampa);
+    expect(problemaDosEfeitos(lista, 10, 20)).toBeNull();
+    // Um congelar dentro de um bloco de tempo atrapalha; na ponta do bloco, não.
+    expect(problemaDosEfeitos([{ tipo: 'velocidade', inicio: 12, fim: 16, fator: 2 }, { tipo: 'congelar', inicio: 14, fim: 14, segundos: 1 }], 10, 20))
+      .toEqual({ chave: 'sobrepostos', indice: 1 });
+    expect(problemaDosEfeitos([{ tipo: 'velocidade', inicio: 12, fim: 16, fator: 2 }, { tipo: 'congelar', inicio: 16, fim: 16, segundos: 1 }], 10, 20)).toBeNull();
+    expect(problemaDosEfeitos([{ tipo: 'congelar', inicio: 20, fim: 20, segundos: 1 }], 10, 20)).toEqual({ chave: 'fora', indice: 0 });
+    // O congelar é um instante: encurtar o corte o mantém se ainda couber.
+    expect(ajustarEfeitos([{ tipo: 'congelar', inicio: 12, fim: 12, segundos: 3 }], 11, 13)).toHaveLength(1);
+    expect(ajustarEfeitos([{ tipo: 'congelar', inicio: 12, fim: 12, segundos: 3 }], 12.5, 13)).toHaveLength(0);
+    expect(novoEfeito('congelar', 13, 10, 20)).toEqual({ tipo: 'congelar', inicio: 13, fim: 13, segundos: 1 });
+    expect(novoEfeito('replay', 13, 10, 20)).toEqual({ tipo: 'replay', inicio: 13, fim: 15, fator: 1 });
+    expect(novoEfeito('replayLento', 13, 10, 20)).toEqual({ tipo: 'replay', inicio: 13, fim: 15, fator: 0.5 });
+    expect(novoEfeito('rampa', 13, 10, 20)).toEqual({ tipo: 'velocidade', inicio: 13, fim: 16, fator: 2, rampa: true });
+    expect(['velocidade', 'rampa', 'replay', 'replayLento'].map(tipo => variante(novoEfeito(tipo, 13, 10, 20))))
+      .toEqual(['velocidade', 'rampa', 'replay', 'replayLento']);
+    // Prévia: a rampa sobe aos poucos, o meio vai no fator cheio; o zoom num canto e o glitch.
+    expect(previaNoTempo(lista, 16.1).ritmo).toBeCloseTo(1.15);
+    expect(previaNoTempo(lista, 17.5).ritmo).toBe(2);
+    expect(previaNoTempo([{ tipo: 'zoom', inicio: 12, fim: 13, intensidade: 'forte', x: 0, y: 100 }], 12.5).origem).toBe('0% 100%');
+    expect(previaNoTempo([{ tipo: 'glitch', inicio: 12, fim: 12.5 }], 12.2).glitch).toBe(true);
   });
 
   it('prévia das transições: flash clareia, escurecer depende de onde está e desfoque sobe até o meio', () => {

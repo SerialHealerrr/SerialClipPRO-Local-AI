@@ -221,7 +221,7 @@ describe('Revisão de Cortes: edição', () => {
     fireEvent.click(within(janela).getByRole('tab', { name: /Efeitos/ }));
     const painel = within(within(janela).getByRole('tabpanel'));
     expect(painel.getByText(/Nenhum efeito ainda/)).toBeTruthy();
-    fireEvent.click(painel.getByRole('button', { name: /Velocidade/ }));
+    fireEvent.click(painel.getByRole('button', { name: /^Velocidade/ }));
     // Entrou no começo do corte (15 s do original), com 3 s e 2x; o bloco já vem selecionado.
     expect(painel.getByRole('button', { name: 'Velocidade 2x, de 0,0 s a 3,0 s' }).getAttribute('aria-pressed')).toBe('true');
     fireEvent.click(painel.getByRole('radio', { name: '4x' }));
@@ -237,6 +237,45 @@ describe('Revisão de Cortes: edição', () => {
       { tipo: 'velocidade', inicio: 15, fim: 18, fator: 4 },
       { tipo: 'zoom', inicio: 15, fim: 16, intensidade: 'forte' },
       { tipo: 'flash', inicio: 15, fim: 15.4 },
+    ]);
+  });
+
+  it('Efeitos: Rampa de velocidade, Replay lento, congelar e zoom num canto vão com as opções no Aplicar', async () => {
+    const { aplicados } = backend();
+    const janela = await abrirCorte1();
+    fireEvent.click(within(janela).getByRole('tab', { name: /Efeitos/ }));
+    const painel = within(within(janela).getByRole('tabpanel'));
+    const irPara = segundos => {
+      painel.getByTestId('linha-efeitos').getBoundingClientRect = () => ({ left: 0, width: 900, top: 0, height: 100 });
+      painel.getByTestId('trilho-efeitos').getBoundingClientRect = () => ({ left: 0, width: 900, top: 0, height: 100 });
+      fireEvent.pointerDown(painel.getByTestId('linha-efeitos'), { clientX: segundos / 30 * 900, buttons: 1 });
+    };
+    // Itens próprios na biblioteca: a Rampa é a Velocidade em rampa; o Replay lento, o Replay em 0,5x.
+    fireEvent.click(painel.getByRole('button', { name: /^Rampa de velocidade/ }));
+    expect(painel.getByRole('button', { name: 'Rampa de velocidade 2x, de 0,0 s a 3,0 s' })).toBeTruthy();
+    expect(painel.getByText(/muda aos poucos no começo do bloco/)).toBeTruthy();
+    irPara(5);
+    fireEvent.click(painel.getByRole('button', { name: /^Replay lento/ }));
+    expect(painel.getByRole('button', { name: 'Replay lento, de 5,0 s a 7,0 s' })).toBeTruthy();
+    irPara(10);
+    fireEvent.click(painel.getByRole('button', { name: /^Congelar/ }));
+    // Um instante só: sem Começa/Termina, com Mover para aqui e o tempo parado.
+    expect(painel.queryByRole('button', { name: /Começa aqui/ })).toBeNull();
+    fireEvent.click(painel.getByRole('radio', { name: '2 s' }));
+    expect(painel.getByRole('button', { name: 'Congelar 2 s, em 10,0 s' })).toBeTruthy();
+    irPara(20);
+    fireEvent.click(painel.getByRole('button', { name: /^Zoom de impacto/ }));
+    fireEvent.click(painel.getByRole('radio', { name: 'Em cima, à direita' }));
+    irPara(25);
+    fireEvent.click(painel.getByRole('button', { name: /^Glitch/ }));
+    fireEvent.click(within(janela).getByRole('button', { name: 'Aplicar Correções' }));
+    await waitFor(() => expect(aplicados).toHaveLength(1));
+    expect(aplicados[0].efeitos).toEqual([
+      { tipo: 'velocidade', inicio: 15, fim: 18, fator: 2, rampa: true },
+      { tipo: 'replay', inicio: 20, fim: 22, fator: 0.5 },
+      { tipo: 'congelar', inicio: 25, fim: 25, segundos: 2 },
+      { tipo: 'zoom', inicio: 35, fim: 36, intensidade: 'medio', x: 100, y: 0 },
+      { tipo: 'glitch', inicio: 40, fim: 40.5 },
     ]);
   });
 

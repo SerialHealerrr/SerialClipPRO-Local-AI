@@ -259,7 +259,7 @@ TEXTOS = {
     'efeitos.invalido': ('Um efeito veio num formato que o app não conhece. Remova-o e adicione de novo.', 'An effect came in a format the app does not know. Remove it and add it again.'),
     'efeitos.curto': ('Cada efeito precisa de pelo menos {minimo} s.', 'Each effect needs at least {minimo} s.'),
     'efeitos.fora_do_corte': ('Um efeito está fora do intervalo do corte.', 'An effect is outside the clip range.'),
-    'efeitos.sobrepostos': ('Velocidade e Remover pedaço não podem se sobrepor: ajuste os trechos.', 'Speed and Remove part cannot overlap: adjust the ranges.'),
+    'efeitos.sobrepostos': ('Os efeitos da faixa Áudio e tempo (Velocidade, Remover pedaço, Replay, Congelar) não podem se sobrepor: ajuste os trechos.', 'Effects on the Audio and time track (Speed, Remove part, Replay, Freeze) cannot overlap: adjust the ranges.'),
     'efeitos.sem_sobra': ('Com esses efeitos, quase nada do corte sobra. Remova menos.', 'With these effects, almost nothing of the clip is left. Remove less.'),
     'efeitos.muitos': ('No máximo {maximo} efeitos por corte.', 'At most {maximo} effects per clip.'),
     'galeria.nao_encontrado': ('Corte não encontrado.', 'Clip not found.'),

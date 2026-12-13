@@ -23,11 +23,20 @@ class Grupo(BaseModel):
 
 
 class Efeito(BaseModel):
-    tipo: Literal['velocidade', 'remover', 'zoom', 'tremor', 'flash', 'escurecer', 'desfoque']
+    tipo: Literal['velocidade', 'remover', 'replay', 'congelar', 'zoom', 'tremor', 'flash', 'escurecer', 'desfoque',
+                  'glitch']
     inicio: float = Field(ge=0, allow_inf_nan=False)
-    fim: float = Field(gt=0, allow_inf_nan=False)
+    #: No congelar (um instante só), igual ao início.
+    fim: float = Field(ge=0, allow_inf_nan=False)
     fator: float | None = Field(default=None, allow_inf_nan=False)
     intensidade: Literal['leve', 'medio', 'forte'] | None = None
+    #: Velocidade em rampa (acelera e volta aos poucos).
+    rampa: bool | None = None
+    #: Congelar: quanto tempo a imagem fica parada.
+    segundos: float | None = Field(default=None, allow_inf_nan=False)
+    #: Zoom: ponto da tela para onde aproxima, em % do corte vertical.
+    x: float | None = Field(default=None, ge=0, le=100, allow_inf_nan=False)
+    y: float | None = Field(default=None, ge=0, le=100, allow_inf_nan=False)
 
 
 class Edicao(BaseModel):

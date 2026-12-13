@@ -326,8 +326,17 @@ select:-webkit-autofill {
   80% { translate: calc(var(--tremor) * .7) var(--tremor); }
 }
 .previa-tremor { animation: previa-tremor 90ms linear infinite; }
+/* Glitch da prévia: as cores mudam de tom e a imagem salta para os lados, como no corte final. */
+@keyframes previa-glitch {
+  0%, 100% { filter: hue-rotate(0deg) saturate(1.6); translate: 0 0; }
+  25% { filter: hue-rotate(90deg) saturate(2.4) contrast(1.3); translate: -6px 0; }
+  50% { filter: hue-rotate(-70deg) saturate(2) contrast(1.4); translate: 5px 1px; }
+  75% { filter: hue-rotate(160deg) saturate(2.6); translate: -3px -1px; }
+}
+.previa-glitch { animation: previa-glitch 120ms steps(1) infinite; }
 @media (prefers-reduced-motion: reduce) {
   .previa-tremor { animation: none; }
+  .previa-glitch { animation: none; filter: hue-rotate(90deg) saturate(2); }
 }
 
 /* Aba ③ Efeitos do Editar Corte: o vídeo da prévia fica com a altura que sobra da tela depois das faixas e

@@ -115,6 +115,20 @@ const ICONES_NAVEGACAO = {
   zoom: <path fillRule="evenodd" d="M10.5 2a8.5 8.5 0 0 1 6.8 13.6l4.6 4.6-1.7 1.7-4.6-4.6A8.5 8.5 0 1 1 10.5 2Zm0 2.4a6.1 6.1 0 1 0 0 12.2 6.1 6.1 0 0 0 0-12.2ZM9.5 7h2v2.5H14v2h-2.5V14h-2v-2.5H7v-2h2.5V7Z" />,
   tremor: <><path fillRule="evenodd" d="M9 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm0 2.2v13.6h6V5.2H9Z" />
     <path d="M4 6.5 2.3 9 4 11.5 2.3 14 4 16.5M20 6.5 21.7 9 20 11.5l1.7 2.5-1.7 2.5" fill="none" stroke="var(--icon-fill)" strokeWidth="1.6" /></>,
+  // Replay: seta que volta, com o "play" no meio.
+  replay: <><path d="M12 3.2a8.8 8.8 0 1 1-8.6 10.6h2.3A6.6 6.6 0 1 0 7.4 7.3L10 9.9H2.6V2.5l3.2 3.2A8.7 8.7 0 0 1 12 3.2Z" />
+    <path d="M10.2 9.3v6.4l5-3.2-5-3.2Z" /></>,
+  // Replay lento: a seta que volta, com uma ampulheta no meio.
+  replayLento: <><path d="M12 3.2a8.8 8.8 0 1 1-8.6 10.6h2.3A6.6 6.6 0 1 0 7.4 7.3L10 9.9H2.6V2.5l3.2 3.2A8.7 8.7 0 0 1 12 3.2Z" />
+    <path d="M9.4 8.4h5.2v1.4l-1.8 2.2 1.8 2.2v1.4H9.4v-1.4l1.8-2.2-1.8-2.2V8.4Z" /></>,
+  // Rampa de velocidade: a curva que sobe aos poucos, com a seta no fim.
+  rampa: <><path d="M2 19.5h20v2H2v-2Z" />
+    <path d="M3 16.5c5.5 0 6.5-9 14.5-9.6" fill="none" stroke="var(--icon-fill)" strokeWidth="2.2" strokeLinecap="round" />
+    <path d="M15.6 3.2 21.5 6.6l-5.4 4.1-.5-7.5Z" /></>,
+  // Congelar: floco de neve.
+  congelar: <path d="M11 1.5h2v4.1l2.3-2.3 1.4 1.4L13 8.4v2.9l2.5-1.5 1.3-5 1.9.5-.8 3.1 3.6-2.1 1 1.7-3.6 2.1 3.1.8-.5 1.9-5-1.3L14 12l2.5 1.5 5-1.3.5 1.9-3.1.8 3.6 2.1-1 1.7-3.6-2.1.8 3.1-1.9.5-1.3-5L13 12.7v2.9l3.7 3.7-1.4 1.4-2.3-2.3v4.1h-2v-4.1l-2.3 2.3-1.4-1.4 3.7-3.7v-2.9l-2.5 1.5-1.3 5-1.9-.5.8-3.1-3.6 2.1-1-1.7 3.6-2.1-3.1-.8.5-1.9 5 1.3L10 12l-2.5-1.5-5 1.3L2 9.9l3.1-.8-3.6-2.1 1-1.7 3.6 2.1-.8-3.1 1.9-.5 1.3 5L11 11.3V8.4L7.3 4.7l1.4-1.4L11 5.6V1.5Z" />,
+  // Glitch: a tela partida em faixas deslocadas.
+  glitch: <path d="M2 4h12v3H2V4Zm6 4.5h14v3H8v-3ZM3 13h11v3H3v-3Zm7 4.5h11v3H10v-3ZM16 4h3v3h-3V4ZM2 8.5h4v3H2v-3Z" />,
   som: <><path d="M3 8.8h4L12.5 4v16L7 15.2H3V8.8Z" />
     <path d="M15.6 8.6a4.8 4.8 0 0 1 0 6.8M18.6 5.6a9 9 0 0 1 0 12.8" fill="none" stroke="var(--icon-fill)" strokeWidth="1.9" /></>,
   imagem: <path fillRule="evenodd" d="M4 3h16a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm0 2v10.4l4.5-4.5 4 4 3-3 4.5 4.5V5H4Zm11 1.4a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z" />,

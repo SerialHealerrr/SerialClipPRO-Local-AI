@@ -2,15 +2,20 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { apiFetch } from '../../api';
 import { useI18n } from '../../i18n/useI18n';
 import { NavIcon } from '../icons/Icons';
-import { CAMERA, FATORES, INTENSIDADES, TEMPO, TRANSICAO, TREMOR, novoEfeito, previaNoTempo, problemaNoIntervalo } from '../../efeitosCorte';
+import { BIBLIOTECA_TEMPO, CAMERA, FATORES, INTENSIDADES, PONTOS_ZOOM, SEGUNDOS_CONGELAR, TEMPO, TRANSICAO, TREMOR, ehPonto, novoEfeito,
+  previaNoTempo, problemaNoIntervalo, variante } from '../../efeitosCorte';
 
 const botao = 'rounded-lg border px-2.5 py-1.5 text-xs font-bold focus-visible:outline-2 focus-visible:outline-cyan-400 disabled:opacity-40';
 const COR = {
   velocidade: 'border-cyan-300/80 bg-cyan-500/45', remover: 'border-rose-300/80 bg-rose-500/45',
+  replay: 'border-fuchsia-300/80 bg-fuchsia-500/45', congelar: 'border-sky-100/90 bg-sky-300/50',
   zoom: 'border-lime-300/80 bg-lime-500/40', tremor: 'border-amber-300/80 bg-amber-500/45',
   flash: 'border-white/90 bg-slate-100/35', escurecer: 'border-slate-400 bg-slate-950/85', desfoque: 'border-violet-300/80 bg-violet-500/40',
+  glitch: 'border-pink-300/80 bg-pink-600/45',
 };
-const BIBLIOTECA = [['tempo', TEMPO], ['impacto', CAMERA], ['transicao', TRANSICAO]];
+/** Identifica um replay ou um congelar já tocado nesta passada da prévia. */
+const chaveDoEfeito = e => `${e.tipo}:${e.inicio}`;
+const BIBLIOTECA = [['tempo', BIBLIOTECA_TEMPO], ['impacto', CAMERA], ['transicao', TRANSICAO]];
 const EM_BREVE = ['som', 'imagem'];
 /** Barras da onda desenhadas no máximo: mais que isso não aparece na largura da linha do tempo. */
 const BARRAS = 360;
@@ -45,9 +50,10 @@ function OndaDoAudio({ onda, inicio, fim }) {
 
 /**
  * Aba ③ Efeitos do Editar Corte: player do corte com a prévia instantânea, a linha do tempo dos efeitos
- * (faixa Tempo: velocidade e remover; faixa Imagem: zoom e tremor) e a biblioteca. A prévia é simulada no
- * navegador sobre o original (ritmo do player, pulo dos pedaços removidos, zoom e tremor por CSS); o vídeo
- * final, com a legenda e o enquadramento, sai no Aplicar. Os tempos ficam no relógio do original da base.
+ * (faixa Tempo: velocidade, remover, replay e congelar; faixa Imagem: zoom e tremor; faixa Transição) e a
+ * biblioteca. A prévia é simulada no navegador sobre o original (ritmo do player, pulo dos pedaços removidos,
+ * volta do replay, pausa do congelar, zoom, tremor e glitch por CSS); o vídeo final, com a legenda e o
+ * enquadramento, sai no Aplicar. Os tempos ficam no relógio do original da base.
  */
 export function ReviewEfeitos({ corte, mediaUrl, efeitos, onChange, visivel }) {
   const { t } = useI18n();
@@ -59,6 +65,12 @@ export function ReviewEfeitos({ corte, mediaUrl, efeitos, onChange, visivel }) {
   const [onda, setOnda] = useState(null);
   // Efeito da biblioteca sob o mouse (ou com foco): a caixa de dica mostra a descrição dele.
   const [emDestaque, setEmDestaque] = useState(null);
+  // Replay e congelar na prévia: o que já tocou nesta passada, o replay em curso e até quando a imagem fica parada.
+  const [modo, setModo] = useState(null);
+  const feitos = useRef(new Set());
+  const replayAtual = useRef(null);
+  const congeladoAte = useRef(0);
+  const ultimo = useRef(corte.inicio_corte);
   const inicio = corte.inicio_corte;
   const fim = corte.fim_corte;
   const duracao = fim - inicio;
@@ -79,17 +91,55 @@ export function ReviewEfeitos({ corte, mediaUrl, efeitos, onChange, visivel }) {
   // Aba escondida: o vídeo para (o editor mantém as abas montadas).
   useEffect(() => { if (!visivel) video.current?.pause(); }, [visivel]);
 
-  // Enquanto toca, a cada quadro: ritmo do trecho, pulo do pedaço removido e parada no fim do corte.
+  // Começa uma passada nova da prévia: replays e congelados voltam a valer a partir de ``tempo``.
+  const recomecar = tempo => {
+    feitos.current = new Set();
+    replayAtual.current = null;
+    congeladoAte.current = 0;
+    ultimo.current = tempo;
+    setModo(null);
+  };
+
+  // Enquanto toca, a cada quadro: ritmo do trecho, pulo do pedaço removido, volta do replay, pausa do
+  // congelar e parada no fim do corte.
   useEffect(() => {
     let quadro;
     const passo = () => {
       const el = video.current;
+      if (el && congeladoAte.current && performance.now() >= congeladoAte.current) {
+        congeladoAte.current = 0;
+        setModo(null);
+        el.play().catch(() => {});
+      }
       if (el && !el.paused) {
         let tempo = el.currentTime;
+        const anterior = ultimo.current;
+        if (replayAtual.current && tempo >= replayAtual.current.fim) { replayAtual.current = null; setModo(null); }
+        const cruzou = ponto => anterior <= ponto && tempo >= ponto;
+        const novo = e => !feitos.current.has(chaveDoEfeito(e));
+        const repete = !replayAtual.current && efeitos.find(e => e.tipo === 'replay' && anterior < e.fim && tempo >= e.fim && novo(e));
+        const parada = !replayAtual.current && !repete && efeitos.find(e => e.tipo === 'congelar' && cruzou(e.inicio) && novo(e));
+        if (repete) {
+          // Fim do lance: volta ao começo dele e repete no ritmo escolhido.
+          feitos.current.add(chaveDoEfeito(repete));
+          replayAtual.current = repete;
+          el.currentTime = repete.inicio;
+          tempo = repete.inicio;
+          setModo('replay');
+        } else if (parada) {
+          feitos.current.add(chaveDoEfeito(parada));
+          el.pause();
+          el.currentTime = parada.inicio;
+          tempo = parada.inicio;
+          congeladoAte.current = performance.now() + parada.segundos * 1000;
+          setModo('congelado');
+        }
         const efeito = previaNoTempo(efeitos, tempo);
         if (efeito.pularPara !== null && efeito.pularPara > tempo) { el.currentTime = efeito.pularPara; tempo = efeito.pularPara; }
-        if (el.playbackRate !== efeito.ritmo) el.playbackRate = efeito.ritmo;
+        const ritmo = replayAtual.current ? replayAtual.current.fator : efeito.ritmo;
+        if (el.playbackRate !== ritmo) el.playbackRate = ritmo;
         if (tempo >= fim) { el.pause(); el.currentTime = fim; tempo = fim; }
+        ultimo.current = tempo;
         setAgora(tempo);
       }
       quadro = requestAnimationFrame(passo);
@@ -101,13 +151,19 @@ export function ReviewEfeitos({ corte, mediaUrl, efeitos, onChange, visivel }) {
   const irPara = segundos => {
     const destino = Math.max(inicio, Math.min(segundos, fim));
     if (video.current) video.current.currentTime = destino;
+    recomecar(destino);
     setAgora(destino);
   };
   const tocar = () => {
     const el = video.current;
     if (!el) return;
-    if (el.currentTime >= fim - 0.05 || el.currentTime < inicio) el.currentTime = inicio;
+    if (el.currentTime >= fim - 0.05 || el.currentTime < inicio) { el.currentTime = inicio; recomecar(inicio); }
+    if (congeladoAte.current) { congeladoAte.current = 0; setModo(null); }
     el.play().catch(() => {});
+  };
+  const pausar = () => {
+    if (congeladoAte.current) { congeladoAte.current = 0; setModo(null); }
+    video.current?.pause();
   };
   const pularPelaBarra = evento => {
     const caixa = trilho.current?.getBoundingClientRect();
@@ -123,29 +179,50 @@ export function ReviewEfeitos({ corte, mediaUrl, efeitos, onChange, visivel }) {
     setAtivo(efeitos.length);
   };
   const excluir = i => { onChange(efeitos.filter((_, n) => n !== i)); setAtivo(null); };
+  const moverPara = valor => {
+    const ponto = Math.round(Math.max(inicio, Math.min(valor, fim)) * 1000) / 1000;
+    alterar(ativo, { inicio: ponto, fim: ponto });
+  };
   const marcar = (lado, valor) => {
     if (!selecionado) return;
     const limite = Math.round(Math.max(inicio, Math.min(valor, fim)) * 1000) / 1000;
     alterar(ativo, { [lado]: limite });
   };
   const relativo = segundos => `${Math.max(0, segundos - inicio).toFixed(1).replace('.', t('revisao.efeitos.decimal'))} s`;
+  const numero = valor => String(valor).replace('.', t('revisao.efeitos.decimal'));
   const nome = tipo => t(`revisao.efeitos.tipos.${tipo}.nome`);
+  const detalheDe = efeito => {
+    if (efeito.tipo === 'velocidade') return `${numero(efeito.fator)}x`;
+    if (efeito.tipo === 'congelar') return `${numero(efeito.segundos)} s`;
+    return '';
+  };
+  /** Grupo de opções (botões de rádio) do efeito selecionado: [[valor, texto]]. */
+  const opcoes = (rotulo, itens, atual, escolher, dica) => <div role="radiogroup" aria-label={rotulo} title={dica} className="flex flex-wrap items-center gap-1.5">
+    <span className="mr-1 font-semibold text-slate-200">{rotulo}</span>
+    {itens.map(([valor, texto]) => <button key={valor} type="button" role="radio" aria-checked={atual === valor} onClick={() => escolher(valor)}
+      className={`${botao} ${atual === valor ? 'border-cyan-300 bg-cyan-500/40 text-white' : 'border-purple-700 text-slate-300 hover:border-cyan-400'}`}>{texto}</button>)}
+  </div>;
 
   const bloco = (efeito, i) => {
-    const de = Math.max(efeito.inicio, inicio);
+    const pontual = ehPonto(efeito);
+    const de = pontual ? efeito.inicio : Math.max(efeito.inicio, inicio);
     const ate = Math.min(efeito.fim, fim);
-    if (ate <= de) return null;
+    if (pontual ? de < inicio || de >= fim : ate <= de) return null;
     const comProblema = problema?.indice === i;
     // Selecionado: a cor do tipo continua, com contorno branco; com problema, âmbar.
     const cor = comProblema ? 'border-amber-200 bg-amber-500/70 text-amber-50' : `${COR[efeito.tipo]} text-white`;
     const destaque = i === ativo ? 'z-10 ring-2 ring-white shadow-[0_0_10px_rgba(255,255,255,.45)]' : '';
-    const detalhe = efeito.tipo === 'velocidade' ? ` ${efeito.fator}x` : '';
-    return <button key={i} type="button" aria-pressed={i === ativo}
-      aria-label={t('revisao.efeitos.bloco', { nome: nome(efeito.tipo) + detalhe, inicio: relativo(efeito.inicio), fim: relativo(efeito.fim) })}
+    const detalhe = detalheDe(efeito);
+    // O congelar é um instante: um marcador centrado no ponto, com a duração da pausa.
+    const posicao = pontual ? { left: `calc(${(de - inicio) / duracao * 100}% - 1.4rem)`, width: '2.8rem' }
+      : { left: `${(de - inicio) / duracao * 100}%`, width: `max(1.5rem, ${(ate - de) / duracao * 100}%)` };
+    const rotulo = pontual ? t('revisao.efeitos.blocoPonto', { nome: `${nome(variante(efeito))} ${detalhe}`, inicio: relativo(efeito.inicio) })
+      : t('revisao.efeitos.bloco', { nome: `${nome(variante(efeito))} ${detalhe}`.trim(), inicio: relativo(efeito.inicio), fim: relativo(efeito.fim) });
+    return <button key={i} type="button" aria-pressed={i === ativo} aria-label={rotulo}
       onPointerDown={e => e.stopPropagation()} onClick={() => { setAtivo(i); irPara(efeito.inicio); }}
-      style={{ left: `${(de - inicio) / duracao * 100}%`, width: `max(1.5rem, ${(ate - de) / duracao * 100}%)` }}
+      style={posicao}
       className={`absolute inset-y-1 flex items-center justify-center gap-1 overflow-hidden whitespace-nowrap rounded border px-1 text-[10px] font-bold ${cor} ${destaque}`}>
-      <NavIcon nome={efeito.tipo} metallic={false} className="h-3 w-3 shrink-0" />{detalhe && <span>{detalhe.trim()}</span>}
+      <NavIcon nome={variante(efeito)} metallic={false} className="h-3 w-3 shrink-0" />{detalhe && <span>{detalhe}</span>}
     </button>;
   };
   const faixa = (tipos, rotulo, comOnda = false) => <div className="grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-2">
@@ -162,18 +239,21 @@ export function ReviewEfeitos({ corte, mediaUrl, efeitos, onChange, visivel }) {
         <video ref={video} src={mediaUrl} preload="metadata" aria-label={t('revisao.efeitos.video')}
           onLoadedMetadata={e => { e.currentTarget.currentTime = inicio; }}
           onSeeked={e => setAgora(e.currentTarget.currentTime)} onClick={() => (video.current?.paused ? tocar() : video.current.pause())}
-          style={{ transform: `scale(${previa.zoom})`, transition: 'transform 120ms ease-out', '--tremor': previa.tremor ? `${TREMOR[previa.tremor] / 4}px` : '0px',
+          style={{ transform: `scale(${previa.zoom})`, transformOrigin: previa.origem, transition: 'transform 120ms ease-out',
+            '--tremor': previa.tremor ? `${TREMOR[previa.tremor] / 4}px` : '0px',
             filter: previa.desfoque ? `blur(${previa.desfoque * 0.6}px)` : undefined }}
-          className={`efeitos-previa mx-auto w-full cursor-pointer ${previa.tremor ? 'previa-tremor' : ''}`} />
+          className={`efeitos-previa mx-auto w-full cursor-pointer ${previa.tremor ? 'previa-tremor' : ''} ${previa.glitch ? 'previa-glitch' : ''}`} />
         {previa.brilho !== 0 && <div aria-hidden="true" data-testid="previa-brilho" className="pointer-events-none absolute inset-0"
           style={{ background: previa.brilho > 0 ? '#fff' : '#000', opacity: Math.abs(previa.brilho) }} />}
         <span className="pointer-events-none absolute left-2 top-2 rounded bg-black/70 px-2 py-0.5 text-[10px] font-semibold text-slate-200">{t('revisao.efeitos.previa')}</span>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" onClick={tocar} className={`${botao} flex items-center gap-1.5 border-lime-400/60 bg-lime-950/60 text-lime-100 hover:bg-lime-900/60`}><NavIcon nome="tocar" className="h-3.5 w-3.5" />{t('revisao.efeitos.tocar')}</button>
-        <button type="button" onClick={() => video.current?.pause()} className={`${botao} flex items-center gap-1.5 border-purple-400/60 bg-purple-950 text-purple-100 hover:bg-purple-900`}><NavIcon nome="pausar" className="h-3.5 w-3.5" />{t('revisao.efeitos.pausar')}</button>
+        <button type="button" onClick={pausar} className={`${botao} flex items-center gap-1.5 border-purple-400/60 bg-purple-950 text-purple-100 hover:bg-purple-900`}><NavIcon nome="pausar" className="h-3.5 w-3.5" />{t('revisao.efeitos.pausar')}</button>
         <span className="font-mono text-sm text-lime-300">{relativo(agora)} / {relativo(fim)}</span>
-        {previa.ritmo !== 1 && <span className="rounded-full border border-cyan-400/60 px-2 text-[11px] font-bold text-cyan-200">{previa.ritmo}x</span>}
+        {!modo && previa.ritmo !== 1 && <span className="rounded-full border border-cyan-400/60 px-2 text-[11px] font-bold text-cyan-200">{numero(previa.ritmo)}x</span>}
+        {modo === 'replay' && <span data-testid="previa-modo" className="rounded-full border border-fuchsia-400/70 px-2 text-[11px] font-bold text-fuchsia-200">{t('revisao.efeitos.emReplay')}</span>}
+        {modo === 'congelado' && <span data-testid="previa-modo" className="rounded-full border border-sky-300/70 px-2 text-[11px] font-bold text-sky-100">{t('revisao.efeitos.emPausa')}</span>}
       </div>
 
       {/* Linha do tempo do corte: clique (ou arraste) fora dos blocos para pular; o bloco abre para ajustar. */}
@@ -200,27 +280,45 @@ export function ReviewEfeitos({ corte, mediaUrl, efeitos, onChange, visivel }) {
 
       {selecionado ? <div className="flex flex-col gap-2 rounded-lg border border-cyan-500/50 bg-cyan-950/20 p-3 text-xs">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="flex items-center gap-2 text-sm font-bold text-cyan-100"><NavIcon nome={selecionado.tipo} className="h-5 w-5 shrink-0" />{nome(selecionado.tipo)}
-            <span className="ml-2 font-mono font-normal text-slate-300">{relativo(selecionado.inicio)} → {relativo(selecionado.fim)}</span></p>
+          <p className="flex items-center gap-2 text-sm font-bold text-cyan-100"><NavIcon nome={variante(selecionado)} className="h-5 w-5 shrink-0" />{nome(variante(selecionado))}
+            <span className="ml-2 font-mono font-normal text-slate-300">{ehPonto(selecionado) ? relativo(selecionado.inicio) : `${relativo(selecionado.inicio)} → ${relativo(selecionado.fim)}`}</span></p>
           <button type="button" onClick={() => excluir(ativo)} className={`${botao} border-rose-400/60 bg-rose-950/50 text-rose-100 hover:bg-rose-900/60`}>{t('revisao.efeitos.excluir')}</button>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <button type="button" onClick={() => marcar('inicio', agora)} className={`${botao} border-cyan-400/60 bg-cyan-950 text-cyan-100 hover:bg-cyan-900`}>[ {t('revisao.efeitos.inicioAqui')}</button>
-          <button type="button" onClick={() => marcar('fim', agora)} className={`${botao} border-cyan-400/60 bg-cyan-950 text-cyan-100 hover:bg-cyan-900`}>{t('revisao.efeitos.fimAqui')} ]</button>
+          {ehPonto(selecionado)
+            ? <button type="button" onClick={() => moverPara(agora)} className={`${botao} border-cyan-400/60 bg-cyan-950 text-cyan-100 hover:bg-cyan-900`}>{t('revisao.efeitos.moverAqui')}</button>
+            : <>
+              <button type="button" onClick={() => marcar('inicio', agora)} className={`${botao} border-cyan-400/60 bg-cyan-950 text-cyan-100 hover:bg-cyan-900`}>[ {t('revisao.efeitos.inicioAqui')}</button>
+              <button type="button" onClick={() => marcar('fim', agora)} className={`${botao} border-cyan-400/60 bg-cyan-950 text-cyan-100 hover:bg-cyan-900`}>{t('revisao.efeitos.fimAqui')} ]</button>
+            </>}
           <button type="button" onClick={() => { irPara(Math.max(inicio, selecionado.inicio - 1)); tocar(); }}
             className={`${botao} flex items-center gap-1.5 border-lime-400/60 bg-lime-950/60 text-lime-100 hover:bg-lime-900/60`}><NavIcon nome="tocar" className="h-3.5 w-3.5" />{t('revisao.efeitos.verEfeito')}</button>
         </div>
-        {selecionado.tipo === 'velocidade' && <div role="radiogroup" aria-label={t('revisao.efeitos.fator')} className="flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 font-semibold text-slate-200">{t('revisao.efeitos.fator')}</span>
-          {FATORES.map(fator => <button key={fator} type="button" role="radio" aria-checked={selecionado.fator === fator}
-            onClick={() => alterar(ativo, { fator })}
-            className={`${botao} ${selecionado.fator === fator ? 'border-cyan-300 bg-cyan-500/40 text-white' : 'border-purple-700 text-slate-300 hover:border-cyan-400'}`}>{fator}x</button>)}
-        </div>}
-        {INTENSIDADES[selecionado.tipo] && <div role="radiogroup" aria-label={t('revisao.efeitos.intensidade')} className="flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 font-semibold text-slate-200">{t('revisao.efeitos.intensidade')}</span>
-          {INTENSIDADES[selecionado.tipo].map(nivel => <button key={nivel} type="button" role="radio" aria-checked={selecionado.intensidade === nivel}
-            onClick={() => alterar(ativo, { intensidade: nivel })}
-            className={`${botao} ${selecionado.intensidade === nivel ? 'border-cyan-300 bg-cyan-500/40 text-white' : 'border-purple-700 text-slate-300 hover:border-cyan-400'}`}>{t(`revisao.efeitos.intensidades.${nivel}`)}</button>)}
+        {selecionado.tipo === 'velocidade' && <>
+          {opcoes(t('revisao.efeitos.fator'), FATORES.map(fator => [fator, `${numero(fator)}x`]), selecionado.fator, fator => alterar(ativo, { fator }))}
+          {selecionado.rampa && <p className="text-[11px] text-slate-400">{t('revisao.efeitos.dicaRampa')}</p>}
+        </>}
+        {selecionado.tipo === 'replay' && <p className="text-[11px] text-slate-400">{t('revisao.efeitos.dicaReplay')}</p>}
+        {selecionado.tipo === 'congelar' && <>
+          {opcoes(t('revisao.efeitos.pausa'), SEGUNDOS_CONGELAR.map(segundos => [segundos, `${numero(segundos)} s`]), selecionado.segundos,
+            segundos => alterar(ativo, { segundos }))}
+          <p className="text-[11px] text-slate-400">{t('revisao.efeitos.dicaCongelar')}</p>
+        </>}
+        {INTENSIDADES[selecionado.tipo] && <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          {opcoes(t('revisao.efeitos.intensidade'), INTENSIDADES[selecionado.tipo].map(nivel => [nivel, t(`revisao.efeitos.intensidades.${nivel}`)]),
+            selecionado.intensidade, nivel => alterar(ativo, { intensidade: nivel }))}
+          {selecionado.tipo === 'zoom' && <div role="radiogroup" aria-label={t('revisao.efeitos.ponto')} title={t('revisao.efeitos.dicaPonto')} className="flex items-center gap-2">
+            <span className="font-semibold text-slate-200">{t('revisao.efeitos.ponto')}</span>
+            {/* Grade 3x3 da tela vertical: o zoom aproxima para o ponto escolhido. */}
+            <span className="grid grid-cols-3 gap-0.5 rounded-md border border-purple-700 bg-[#120d22] p-0.5">
+              {PONTOS_ZOOM.flatMap(y => PONTOS_ZOOM.map(x => {
+                const marcado = (selecionado.x ?? 50) === x && (selecionado.y ?? 50) === y;
+                return <button key={`${x}-${y}`} type="button" role="radio" aria-checked={marcado} aria-label={t(`revisao.efeitos.pontos.${x}-${y}`)}
+                  title={t(`revisao.efeitos.pontos.${x}-${y}`)} onClick={() => alterar(ativo, { x, y })}
+                  className={`h-3.5 w-4 rounded-sm border focus-visible:outline-2 focus-visible:outline-cyan-400 ${marcado ? 'border-cyan-200 bg-cyan-400' : 'border-purple-600 bg-purple-950 hover:border-cyan-400'}`} />;
+              }))}
+            </span>
+          </div>}
         </div>}
       </div> : <p className="text-xs text-slate-400">{t(efeitos.length ? 'revisao.efeitos.escolhaBloco' : 'revisao.efeitos.nenhum')}</p>}
     </div>

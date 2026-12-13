@@ -24,9 +24,76 @@ class EfeitosTests(TestCase):
     def test_pedacos_com_velocidade_e_remocao(self):
         lista = [efeito('velocidade', 12, 16, fator=2.0), efeito('remover', 18, 19), efeito('zoom', 11, 13, intensidade='leve')]
         partes = efeitos.pedacos(lista, 10, 20)
-        self.assertEqual(partes, [(10, 12, 1.0), (12, 16, 2.0), (16, 18, 1.0), (19, 20, 1.0)])
+        self.assertEqual([p[:3] for p in partes], [(10, 12, 1.0), (12, 16, 2.0), (16, 18, 1.0), (19, 20, 1.0)])
         self.assertAlmostEqual(efeitos.duracao_final(partes), 2 + 2 + 2 + 1)
-        self.assertEqual(efeitos.pedacos([efeito('zoom', 11, 13, intensidade='leve')], 10, 20), [(10, 20, 1.0)])
+        self.assertEqual([p[:3] for p in efeitos.pedacos([efeito('zoom', 11, 13, intensidade='leve')], 10, 20)], [(10, 20, 1.0)])
+
+    def test_replay_congelar_e_rampa_viram_pedacos(self):
+        lista = [efeito('replay', 12, 14, fator=0.5), efeito('congelar', 15, 15, segundos=1.0),
+                 efeito('velocidade', 16, 19, fator=2.0, rampa=True)]
+        partes = efeitos.pedacos(lista, 10, 20)
+        self.assertEqual(partes[:5], [(10, 12, 1.0, 'normal', 0.0), (12, 14, 1.0, 'normal', 0.0), (12, 14, 0.5, 'replay', 0.0),
+                                      (14, 15, 1.0, 'normal', 0.0), (15, 15, 1.0, 'congelado', 1.0)])
+        # A rampa num bloco de 3 s: pontas de 1 s (quatro degraus de 0,25 s), o meio em 2x.
+        rampa = [p for p in partes if 16 <= p.a < 19]
+        self.assertEqual(len(rampa), 9)
+        self.assertEqual([p.fator for p in rampa[:4]], sorted(p.fator for p in rampa[:4]))
+        self.assertEqual(rampa[4][:3], (17.0, 18.0, 2.0))
+        self.assertEqual([p.fator for p in rampa[5:]], [p.fator for p in reversed(rampa[:4])])
+        self.assertEqual(partes[-1][:3], (19, 20, 1.0))
+        # 2 + 2 + replay 4 (2 s em câmera lenta) + 1 + congelado 1 + 1 (15–16 s) + rampa (0,5 s de meio + pontas) + 1.
+        pontas = sum((p.b - p.a) / p.fator for p in rampa[:4]) * 2
+        self.assertAlmostEqual(efeitos.duracao_final(partes), 2 + 2 + 4 + 1 + 1 + 1 + pontas + 0.5 + 1, places=3)
+        # O original anda só pelos pedaços normais: o replay e o congelado só empurram o que vem depois.
+        self.assertEqual(efeitos.mapear(13, partes), 3)
+        self.assertEqual(efeitos.mapear(14.5, partes), 4 + 4 + 0.5)
+        self.assertEqual(efeitos.inseridos(partes), [(4, 8), (9, 10)])
+
+    def test_legenda_some_no_replay_e_volta_depois(self):
+        partes = efeitos.pedacos([efeito('replay', 12, 14, fator=1.0)], 10, 20)
+        grupos = [{'palavras': [dict(start=13, end=13.5, word='antes'), dict(start=14.2, end=14.6, word='depois')]}]
+        # A frase atravessa a repetição (4–6 s do corte final): vira duas, e nenhuma palavra cai no replay.
+        self.assertEqual(efeitos.remapear_palavras(grupos, partes), [
+            [{'start': 3.0, 'end': 3.5, 'word': 'antes'}], [{'start': 6.2, 'end': 6.6, 'word': 'depois'}]])
+
+    def test_validar_os_efeitos_novos(self):
+        casos = [
+            ([efeito('congelar', 15, 15, segundos=7.0)], 'efeitos.invalido'),
+            ([efeito('congelar', 20, 20, segundos=1.0)], 'efeitos.fora_do_corte'),
+            ([efeito('replay', 12, 14, fator=2.0)], 'efeitos.invalido'),
+            ([efeito('zoom', 12, 13, intensidade='leve', x=140)], 'efeitos.invalido'),
+            ([efeito('velocidade', 12, 16, fator=2.0, rampa='sim')], 'efeitos.invalido'),
+            ([efeito('velocidade', 12, 16, fator=2.0), efeito('congelar', 14, 14, segundos=1.0)], 'efeitos.sobrepostos'),
+            ([efeito('replay', 12, 16), efeito('remover', 15, 17)], 'efeitos.sobrepostos'),
+        ]
+        for lista, chave in casos:
+            with self.subTest(lista=lista), self.assertRaises(ValueError) as erro:
+                efeitos.validar(lista, 10, 20)
+            self.assertEqual(str(erro.exception), tr(chave))
+        ok = efeitos.validar([efeito('congelar', 12, 12, segundos=2), efeito('velocidade', 12, 16, fator=2.0, rampa=True),
+                              efeito('replay', 16, 18), efeito('zoom', 13, 14, intensidade='leve', x=0, y=50),
+                              efeito('glitch', 17, 17.5)], 10, 20)
+        self.assertEqual(ok[0], {'tipo': 'congelar', 'inicio': 12, 'fim': 12, 'segundos': 2.0})
+        self.assertEqual(ok[1]['rampa'], True)
+        self.assertEqual(next(e for e in ok if e['tipo'] == 'replay')['fator'], 1.0)
+        self.assertEqual(next(e for e in ok if e['tipo'] == 'zoom'), efeito('zoom', 13, 14, intensidade='leve', x=0.0))
+        # O congelar é um instante: encurtar o corte o mantém se ele ainda cair dentro, sem aparar a pausa.
+        self.assertEqual(efeitos.ajustar([efeito('congelar', 12, 12, segundos=3.0)], 11, 13),
+                         [efeito('congelar', 12, 12, segundos=3.0)])
+        self.assertEqual(efeitos.ajustar([efeito('congelar', 12, 12, segundos=3.0)], 12.5, 13), [])
+
+    def test_recorte_com_congelado_e_zoom_num_ponto(self):
+        partes = efeitos.pedacos([efeito('congelar', 12, 12, segundos=1.0)], 10, 14)
+        recorte = efeitos.filtro_recorte(partes, '30')
+        self.assertIn('[0:v]trim=start=12.000,setpts=PTS-STARTPTS,trim=end_frame=1,tpad=stop_mode=clone:stop_duration=1,'
+                      'trim=duration=1,setpts=PTS-STARTPTS[v1]', recorte)
+        self.assertIn('anullsrc=r=48000:cl=stereo,atrim=duration=1,aresample=48000', recorte)
+        camera = efeitos.filtro_camera([efeito('zoom', 10, 11, intensidade='forte', x=0.0, y=100.0)], [(10, 14, 1.0)])
+        self.assertIn("x='(in_w-1080)*(0.5+-0.5*between(t,0.000,1.000))'", camera)
+        self.assertIn("y='(in_h-1920)*(0.5+0.5*between(t,0.000,1.000))'", camera)
+        glitch = efeitos.filtro_transicoes([efeito('glitch', 11, 11.5)], [(10, 14, 1.0)])
+        self.assertIn("chromashift=cbh=18:crh=-18:cbv=4:enable='between(t,1.000,1.500)*lt(mod(t-1.000,0.12),0.06)'", glitch)
+        self.assertIn("noise=alls=28:allf=t:enable='between(t,1.000,1.500)'", glitch)
 
     def test_mapear_tempo_do_original_no_corte_final(self):
         partes = [(10, 12, 1.0), (12, 16, 2.0), (16, 18, 1.0), (19, 20, 1.0)]
@@ -190,6 +257,53 @@ class EfeitosRenderRealTests(TestCase):
                                         '-of', 'default=noprint_wrappers=1:nokey=1', str(finais/'corte.mp4')],
                                        capture_output=True, text=True, check=True, timeout=20).stdout
                 self.assertAlmostEqual(float(probe), 10, delta=.2)
+
+    def test_replay_congelar_rampa_glitch_e_zoom_num_ponto_no_render(self):
+        with tempfile.TemporaryDirectory() as pasta:
+            raiz = Path(pasta)
+            fonte = raiz/'fonte.mp4'
+            # Relógio na imagem (testsrc2) e um tom contínuo: dá para conferir a pausa e o silêncio.
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc2=s=640x360:r=30:d=30',
+                            '-f', 'lavfi', '-i', 'sine=frequency=440:duration=30', '-c:v', 'libx264', '-preset', 'ultrafast',
+                            '-c:a', 'aac', '-shortest', str(fonte)], check=True, capture_output=True, timeout=60)
+            palavras = [dict(start=12.2, end=12.8, word='Antes.'), dict(start=14.2, end=14.8, word='Depois.')]
+            origem = dict(inicio=10., fim=20., a=0., b=30., ampliado=str(fonte), duracao=30.,
+                          transcricao={'palavras': palavras}, termos='', idioma='pt')
+            corte = dict(trecho_path=str(fonte), duracao=10., palavras=[], reserva_origem=origem)
+            finais = raiz/'finais'
+            finais.mkdir()
+            with patch.object(review, 'ROOT', raiz/'bases'), patch.object(review, 'PASTA_DESTINO', str(finais)), \
+                    patch.object(review, 'config_legenda', return_value=dict(estilo_legenda='classico', posicao_legenda='embaixo')):
+                identificador = review.guardar(corte, 'corte.mp4', {}, None, 640, 360, 'sessao', execucao=Execucao())
+                dados = review.carregar(identificador)
+                legendas = [{k: g[k] for k in ('start', 'end', 'text')} for g in dados['legendas']]
+                lista = [efeito('replay', 12, 14, fator=0.5), efeito('congelar', 15, 15, segundos=1.0),
+                         efeito('velocidade', 16, 19, fator=2.0, rampa=True), efeito('glitch', 11, 11.5),
+                         efeito('zoom', 10.5, 11.5, intensidade='forte', x=0, y=100)]
+                review.aplicar(identificador, legendas, 0, efeitos=lista)
+                esperado = efeitos.duracao_final(efeitos.pedacos(efeitos.validar(lista, 10, 20), 10, 20))
+                saida = finais/'corte.mp4'
+                probe = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration',
+                                        '-of', 'default=noprint_wrappers=1:nokey=1', str(saida)],
+                                       capture_output=True, text=True, check=True, timeout=20).stdout
+                self.assertAlmostEqual(float(probe), esperado, delta=.25)
+                # Congelado: no corte final, de 9 a 10 s (2 + 2 + replay 4 + 1). Dois quadros iguais lá dentro.
+                quadros = [subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(t), '-i', str(saida), '-frames:v', '1',
+                                           '-vf', 'scale=32:56,format=gray', '-f', 'rawvideo', '-'],
+                                          capture_output=True, check=True, timeout=20).stdout for t in (9.2, 9.8, 10.6)]
+                diferenca = lambda x, y: sum(abs(p - q) for p, q in zip(x, y, strict=True)) / len(x)  # noqa: E731
+                # Só o ruído da compressão entre os dois da pausa; depois dela o vídeo volta a andar.
+                self.assertLess(diferenca(quadros[0], quadros[1]), 1)
+                self.assertGreater(diferenca(quadros[1], quadros[2]), 5)
+                # E sem som durante a pausa, com som antes dela.
+                def volume(de):
+                    medida = subprocess.run(['ffmpeg', '-v', 'info', '-ss', str(de), '-t', '0.5', '-i', str(saida), '-af',
+                                             'volumedetect', '-f', 'null', '-'], capture_output=True, text=True, timeout=20).stderr
+                    return float(medida.split('max_volume:')[1].split('dB')[0])
+                self.assertLess(volume(9.2), -60)
+                self.assertGreater(volume(8.2), -30)
+                self.assertEqual([e['tipo'] for e in review.carregar(identificador)['efeitos']],
+                                 ['zoom', 'glitch', 'replay', 'congelar', 'velocidade'])
 
 
 class EfeitosApiTests(TestCase):

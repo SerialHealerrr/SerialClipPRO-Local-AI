@@ -121,7 +121,7 @@ def fala_mantida(legendas, inicio, fim, efeitos=()):
             continue
         palavras = palavras_da_frase(grupo, [grupo])
         ouvidas = [p['word'] for p in palavras
-                   if any(a <= (p['start'] + p['end']) / 2 <= b for a, b, _ in partes)]
+                   if any(parte.a <= (p['start'] + p['end']) / 2 <= parte.b for parte in partes if parte.papel == 'normal')]
         if ouvidas:
             frases.append(' '.join(ouvidas).strip())
     return ' '.join(frases)
