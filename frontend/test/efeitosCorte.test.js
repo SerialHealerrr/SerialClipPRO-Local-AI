@@ -1,0 +1,43 @@
+import { describe, expect, it } from 'vitest';
+import { ajustarEfeitos, duracaoFinal, novoEfeito, previaNoTempo, problemaDosEfeitos } from '../src/efeitosCorte';
+
+// Regras dos efeitos da aba ③ (as mesmas de core/efeitos.py) e o que a prévia faz em cada ponto.
+
+describe('efeitos do corte', () => {
+  it('efeito novo cabe no corte, a partir do ponto do vídeo', () => {
+    expect(novoEfeito('velocidade', 12, 10, 20)).toEqual({ tipo: 'velocidade', inicio: 12, fim: 15, fator: 2 });
+    expect(novoEfeito('zoom', 19.5, 10, 20)).toEqual({ tipo: 'zoom', inicio: 19.5, fim: 20, intensidade: 'medio' });
+    expect(novoEfeito('remover', 5, 10, 20).inicio).toBe(10);
+    expect(novoEfeito('tremor', 20, 10, 20)).toEqual({ tipo: 'tremor', inicio: 19.7, fim: 20, intensidade: 'forte' });
+  });
+
+  it('duração final desconta o removido e o acelerado', () => {
+    const lista = [{ tipo: 'velocidade', inicio: 12, fim: 16, fator: 2 }, { tipo: 'remover', inicio: 18, fim: 19 },
+      { tipo: 'zoom', inicio: 11, fim: 13, intensidade: 'leve' }, { tipo: 'velocidade', inicio: 19, fim: 20, fator: 0.5 }];
+    expect(duracaoFinal(lista, 10, 20)).toBeCloseTo(10 - 2 - 1 + 1);
+  });
+
+  it('acha o primeiro problema e o efeito dele', () => {
+    expect(problemaDosEfeitos([], 10, 20)).toBeNull();
+    expect(problemaDosEfeitos([{ tipo: 'zoom', inicio: 12, fim: 12.1, intensidade: 'leve' }], 10, 20)).toEqual({ chave: 'curto', indice: 0 });
+    expect(problemaDosEfeitos([{ tipo: 'remover', inicio: 8, fim: 12 }], 10, 20)).toEqual({ chave: 'fora', indice: 0 });
+    expect(problemaDosEfeitos([{ tipo: 'remover', inicio: 14, fim: 16 }, { tipo: 'zoom', inicio: 11, fim: 12, intensidade: 'leve' },
+      { tipo: 'velocidade', inicio: 12, fim: 15, fator: 2 }], 10, 20)).toEqual({ chave: 'sobrepostos', indice: 0 });
+    expect(problemaDosEfeitos([{ tipo: 'remover', inicio: 10, fim: 19.5 }], 10, 20)).toEqual({ chave: 'semSobra', indice: null });
+  });
+
+  it('encurtar o corte apara os efeitos e tira os que ficaram de fora', () => {
+    expect(ajustarEfeitos([{ tipo: 'zoom', inicio: 8, fim: 12, intensidade: 'leve' }, { tipo: 'remover', inicio: 5, fim: 9.9 },
+      { tipo: 'remover', inicio: 19, fim: 25 }], 10, 20)).toEqual([
+      { tipo: 'zoom', inicio: 10, fim: 12, intensidade: 'leve' }, { tipo: 'remover', inicio: 19, fim: 20 }]);
+  });
+
+  it('prévia: ritmo, pulo do pedaço removido, zoom somado e tremor', () => {
+    const lista = [{ tipo: 'velocidade', inicio: 12, fim: 16, fator: 3 }, { tipo: 'remover', inicio: 17, fim: 18 },
+      { tipo: 'zoom', inicio: 13, fim: 15, intensidade: 'medio' }, { tipo: 'zoom', inicio: 14, fim: 15, intensidade: 'leve' },
+      { tipo: 'tremor', inicio: 14.5, fim: 15, intensidade: 'leve' }];
+    expect(previaNoTempo(lista, 11)).toEqual({ ritmo: 1, pularPara: null, zoom: 1, tremor: null });
+    expect(previaNoTempo(lista, 14.6)).toEqual({ ritmo: 3, pularPara: null, zoom: expect.closeTo(1.45), tremor: 'leve' });
+    expect(previaNoTempo(lista, 17.2).pularPara).toBe(18);
+  });
+});

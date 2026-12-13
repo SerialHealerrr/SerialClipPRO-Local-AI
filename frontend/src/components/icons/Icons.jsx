@@ -109,6 +109,18 @@ const ICONES_NAVEGACAO = {
   apoiar: <path d="M12 21s-8.5-5.2-8.5-11.2A4.8 4.8 0 0 1 12 6.6a4.8 4.8 0 0 1 8.5 3.2C20.5 15.8 12 21 12 21Z" />,
   disco: <path fillRule="evenodd" d="M5 4h14l3 9v5a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-5l3-9Zm-1 11v3h16v-3H4Zm13 .5h2v2h-2v-2Z" />,
   barra: <path d="M3 4h2v16H3V4Zm6 7h8.2l-3.6-3.6L15 6l6 6-6 6-1.4-1.4 3.6-3.6H9v-2Z" />,
+  // Efeitos da aba ③ do Editar Corte e os controles do player dela.
+  velocidade: <path d="M2.5 5.5v13l8.8-6.5-8.8-6.5Zm9.2 0v13l8.8-6.5-8.8-6.5ZM20.6 5h1.9v14h-1.9V5Z" />,
+  remover: <path fillRule="evenodd" d="M6.5 2.5a3.6 3.6 0 1 1 0 7.2 3.6 3.6 0 0 1 0-7.2Zm0 2a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2Zm0 9.8a3.6 3.6 0 1 1 0 7.2 3.6 3.6 0 0 1 0-7.2Zm0 2a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2ZM9.6 8.3l12.2 10-1.4 1.6L8.6 10l1-1.7Zm-1 5.7L20.4 4.1l1.4 1.6-12.2 10-1-1.7Z" />,
+  zoom: <path fillRule="evenodd" d="M10.5 2a8.5 8.5 0 0 1 6.8 13.6l4.6 4.6-1.7 1.7-4.6-4.6A8.5 8.5 0 1 1 10.5 2Zm0 2.4a6.1 6.1 0 1 0 0 12.2 6.1 6.1 0 0 0 0-12.2ZM9.5 7h2v2.5H14v2h-2.5V14h-2v-2.5H7v-2h2.5V7Z" />,
+  tremor: <><path fillRule="evenodd" d="M9 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm0 2.2v13.6h6V5.2H9Z" />
+    <path d="M4 6.5 2.3 9 4 11.5 2.3 14 4 16.5M20 6.5 21.7 9 20 11.5l1.7 2.5-1.7 2.5" fill="none" stroke="var(--icon-fill)" strokeWidth="1.6" /></>,
+  som: <><path d="M3 8.8h4L12.5 4v16L7 15.2H3V8.8Z" />
+    <path d="M15.6 8.6a4.8 4.8 0 0 1 0 6.8M18.6 5.6a9 9 0 0 1 0 12.8" fill="none" stroke="var(--icon-fill)" strokeWidth="1.9" /></>,
+  imagem: <path fillRule="evenodd" d="M4 3h16a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm0 2v10.4l4.5-4.5 4 4 3-3 4.5 4.5V5H4Zm11 1.4a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z" />,
+  transicao: <path fillRule="evenodd" d="M2.5 3.5h11v11h-11v-11Zm8 6h11v11h-11v-11Z" />,
+  tocar: <path d="M7 4.2v15.6L19.8 12 7 4.2Z" />,
+  pausar: <path d="M6 4h4.2v16H6V4Zm7.8 0H18v16h-4.2V4Z" />,
 };
 
 export function NavIcon({ nome, className = 'h-[18px] w-[18px] shrink-0', metallic = true }) {

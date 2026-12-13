@@ -12,6 +12,8 @@ import { resumoLegenda } from '../../legendas';
 import { TituloCompacto } from '../layout/TituloCompacto';
 import { ReviewCutRange } from './ReviewCutRange';
 import { useLargura, useTelaLarga } from '../studio/useEstudioHorizontal';
+import { ReviewEfeitos } from './ReviewEfeitos';
+import { ajustarEfeitos, duracaoFinal as duracaoComEfeitos, problemaDosEfeitos } from '../../efeitosCorte';
 
 function TempoLegenda({ label, value, onChange }) {
   const [draft, setDraft] = useState(null);
@@ -29,17 +31,17 @@ function TempoLegenda({ label, value, onChange }) {
 }
 
 /** O que o usuário edita num corte, para saber se há algo a perder ao fechar. */
-const edicao = corte => JSON.stringify([corte.legendas, corte.inicio_corte, corte.fim_corte, corte.titulo, corte.altura_legenda]);
+const edicao = corte => JSON.stringify([corte.legendas, corte.inicio_corte, corte.fim_corte, corte.titulo, corte.altura_legenda, corte.efeitos]);
 // Mesmo limite e mesmos caracteres recusados do backend (LIMITE_TITULO em core/subtitles.py).
 const LIMITE_TITULO = 70;
 const limparTitulo = texto => texto.replace(/[\r\n<>{}\\]+/g, ' ').replace(/ {2,}/g, ' ').slice(0, LIMITE_TITULO);
 
-/** Abas das etapas do corte: ① Texto e ② Enquadramento; ③ Efeitos aparece como "em breve". */
-function EtapasCorte({ etapa, onEtapa, enquadramentoAlterado }) {
+/** Abas das etapas do corte: ① Texto, ② Enquadramento e ③ Efeitos. */
+function EtapasCorte({ etapa, onEtapa, enquadramentoAlterado, totalEfeitos }) {
   const { t } = useI18n();
   const etapas = [['texto', '①'], ['enquadramento', '②'], ['efeitos', '③']];
   function teclado(event) {
-    const ativas = ['texto', 'enquadramento'];
+    const ativas = etapas.map(([id]) => id);
     const passo = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
     if (!passo) return;
     event.preventDefault();
@@ -50,18 +52,16 @@ function EtapasCorte({ etapa, onEtapa, enquadramentoAlterado }) {
   return <div role="tablist" aria-label={t('revisao.etapas.titulo')} onKeyDown={teclado}
     className="mb-3 grid grid-cols-3 gap-1 rounded-xl border border-purple-800/60 bg-[#05070b]/80 p-1">
     {etapas.map(([id, numero]) => {
-      const futura = id === 'efeitos';
       const ativa = etapa === id;
       return <button key={id} id={`aba-etapa-${id}`} type="button" role="tab" aria-selected={ativa}
-        aria-controls={futura ? undefined : `etapa-${id}`} tabIndex={ativa ? 0 : -1} disabled={futura}
-        title={futura ? t('revisao.etapas.emBreveDica') : undefined}
+        aria-controls={`etapa-${id}`} tabIndex={ativa ? 0 : -1}
         onClick={() => onEtapa(id)}
         className={`flex items-center justify-center gap-2 rounded-lg px-2 py-2 text-xs sm:text-sm font-bold whitespace-nowrap transition ${ativa
           ? 'bg-gradient-to-r from-[#9333ea]/40 to-[#00ffff]/25 text-white shadow'
-          : futura ? 'cursor-not-allowed text-slate-500' : 'text-slate-400 hover:bg-[#0e0a1a] hover:text-slate-200'}`}>
+          : 'text-slate-400 hover:bg-[#0e0a1a] hover:text-slate-200'}`}>
         <span aria-hidden="true">{numero}</span>{t(`revisao.etapas.${id}`)}
         {id === 'enquadramento' && enquadramentoAlterado && <span className="text-[10px] font-normal text-cyan-300">· {t('revisao.enquadramentoAlterado')}</span>}
-        {futura && <span className="rounded-full border border-slate-600 px-1.5 text-[10px] font-normal">{t('revisao.etapas.emBreve')}</span>}
+        {id === 'efeitos' && totalEfeitos > 0 && <span className="rounded-full bg-cyan-500/30 px-1.5 text-[10px] font-bold text-cyan-100">{totalEfeitos}</span>}
       </button>;
     })}
   </div>;
@@ -79,7 +79,7 @@ export function ReviewTab({ detalhesClips = {}, ordenarPorNota = false }) {
   // Enquadramento individual do corte aberto; só vai no pedido se for alterado.
   const [enquadramento, setEnquadramento] = useState(null);
   const [enquadramentoAlterado, setEnquadramentoAlterado] = useState(false);
-  // Etapa do editor: ① Texto (legendas e título) ou ② Enquadramento. ③ Efeitos ainda não existe.
+  // Etapa do editor: ① Texto (legendas e título), ② Enquadramento ou ③ Efeitos.
   const [etapa, setEtapa] = useState('texto');
   const [erroOriginal, setErroOriginal] = useState(false);
   const [aparencia, setAparencia] = useState(null);
@@ -136,7 +136,7 @@ export function ReviewTab({ detalhesClips = {}, ordenarPorNota = false }) {
       const dados = await (await apiFetch(`/revisao/clips/${id}`)).json();
       // Bases salvas antes do arredondamento guardam resíduos da subtração (10.450000000000001).
       const limite = (valor, padrao) => Math.min(dados.duracao, Math.round((valor ?? padrao) * 1000) / 1000);
-      const aberto = { ...dados, titulo: dados.titulo || '', altura_legenda: dados.altura_legenda ?? null, inicio_corte: limite(dados.inicio_corte, 0), fim_corte: limite(dados.fim_corte, dados.duracao),
+      const aberto = { ...dados, titulo: dados.titulo || '', altura_legenda: dados.altura_legenda ?? null, efeitos: dados.efeitos ?? [], inicio_corte: limite(dados.inicio_corte, 0), fim_corte: limite(dados.fim_corte, dados.duracao),
         inicio_inicial: limite(dados.inicio_inicial, 0), fim_inicial: limite(dados.fim_inicial, dados.duracao) };
       setCorte(aberto);
       comoAbriu.current = edicao(aberto);
@@ -168,14 +168,18 @@ export function ReviewTab({ detalhesClips = {}, ordenarPorNota = false }) {
       if (!(corte.inicio_corte >= 0 && corte.inicio_corte < corte.fim_corte && corte.fim_corte <= corte.duracao)) {
         setMessage(t('revisao.limitesInvalidos')); return;
       }
+      const efeitos = ajustarEfeitos(corte.efeitos, corte.inicio_corte, corte.fim_corte);
+      const problema = problemaDosEfeitos(efeitos, corte.inicio_corte, corte.fim_corte);
+      if (problema) { setEtapa('efeitos'); setMessage(t(`revisao.efeitos.problemas.${problema.chave}`)); return; }
+      const duracaoFinal = duracaoComEfeitos(efeitos, corte.inicio_corte, corte.fim_corte);
       // Reconsulta antes de confirmar: não usa um resumo que ficou antigo durante a edição.
       const atualizada = await lerAparencia();
       const pergunta = enquadramentoAlterado ? 'revisao.aplicarPerguntaEnquadramento' : 'revisao.aplicarPergunta';
-      if (!await ask(`${t(pergunta)}\n\n${t('revisao.intervaloResumo', { inicio: corte.inicio_corte.toFixed(2), fim: corte.fim_corte.toFixed(2), duracao: (corte.fim_corte-corte.inicio_corte).toFixed(2) })}\n\n${resumoLegenda(atualizada, t)}${corte.altura_legenda == null ? '' : `\n${t('revisao.legendaNesteCorteResumo', { altura: Math.round(corte.altura_legenda) })}`}`, t('revisao.aplicarTitulo'))) return;
+      if (!await ask(`${t(pergunta)}\n\n${t('revisao.intervaloResumo', { inicio: corte.inicio_corte.toFixed(2), fim: corte.fim_corte.toFixed(2), duracao: (corte.fim_corte-corte.inicio_corte).toFixed(2) })}${efeitos.length ? `\n${t('revisao.efeitos.resumo', { total: efeitos.length, duracao: duracaoFinal.toFixed(1) })}` : ''}\n\n${resumoLegenda(atualizada, t)}${corte.altura_legenda == null ? '' : `\n${t('revisao.legendaNesteCorteResumo', { altura: Math.round(corte.altura_legenda) })}`}`, t('revisao.aplicarTitulo'))) return;
       player.current?.pause();
       await apiFetch(`/revisao/clips/${corte.id}`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ revisao: corte.revisao, legendas: corte.legendas, inicio: corte.inicio_corte, fim: corte.fim_corte,
-          titulo: corte.titulo.trim(), altura_legenda: corte.altura_legenda,
+          titulo: corte.titulo.trim(), altura_legenda: corte.altura_legenda, efeitos,
           ...(enquadramentoAlterado && { enquadramento: enquadramentoParaConfig(enquadramento) }) }) });
       setBusy(true); setCorte(null); setMessage(t('revisao.iniciada'));
     } catch (e) { setMessage(e.message); }
@@ -242,7 +246,8 @@ export function ReviewTab({ detalhesClips = {}, ordenarPorNota = false }) {
         <p role="status" className="text-cyan-300">{message}</p>
         {/* Etapas do corte no topo: o vídeo e os limites ficam sempre à vista; embaixo troca só o painel.
             Os dois painéis continuam montados (escondidos), para não perder o que foi mexido. */}
-        <EtapasCorte etapa={etapa} onEtapa={setEtapa} enquadramentoAlterado={enquadramentoAlterado} />
+        <EtapasCorte etapa={etapa} onEtapa={proxima => { if (proxima !== 'texto') player.current?.pause(); setEtapa(proxima); }}
+          enquadramentoAlterado={enquadramentoAlterado} totalEfeitos={corte.efeitos.length} />
         <div className="flex flex-col gap-3">
           {/* Etapa Texto e título: um card só, com o título, a prévia vertical (o player do editor) e as legendas. */}
           <div id="etapa-texto" role="tabpanel" aria-labelledby="aba-etapa-texto" hidden={etapa !== 'texto'} className="min-w-0">
@@ -362,6 +367,11 @@ export function ReviewTab({ detalhesClips = {}, ordenarPorNota = false }) {
               </section>
             </div>
           )}
+          {/* Etapa Efeitos: player com a prévia instantânea, linha do tempo e biblioteca. */}
+          <div id="etapa-efeitos" role="tabpanel" aria-labelledby="aba-etapa-efeitos" hidden={etapa !== 'efeitos'} className="min-w-0">
+            <ReviewEfeitos corte={corte} mediaUrl={`${API_BASE_URL}/revisao/clips/${corte.id}/original`} visivel={etapa === 'efeitos'}
+              efeitos={corte.efeitos} onChange={efeitos => setCorte(prev => ({ ...prev, efeitos }))} />
+          </div>
         </div>
       </>}
     </dialog>

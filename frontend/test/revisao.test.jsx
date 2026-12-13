@@ -199,17 +199,57 @@ describe('Revisão de Cortes: edição', () => {
     expect(aplicados[0].enquadramento.modo_estudio_ativo).toBe(true);
   });
 
-  it('o editor abre na etapa Texto; Enquadramento troca o painel e Efeitos ainda não abre', async () => {
+  it('o editor abre na etapa Texto; as setas passam por Enquadramento e Efeitos', async () => {
     backend();
     const janela = await abrirCorte1();
     const [texto, enquadramento, efeitos] = within(janela).getAllByRole('tab');
     expect(texto.getAttribute('aria-selected')).toBe('true');
     expect(within(janela).getByRole('tabpanel').id).toBe('etapa-texto');
-    expect(efeitos.disabled).toBe(true);
     fireEvent.click(enquadramento);
     expect(within(janela).getByRole('tabpanel').id).toBe('etapa-enquadramento');
     fireEvent.keyDown(enquadramento, { key: 'ArrowRight' });
+    expect(efeitos.getAttribute('aria-selected')).toBe('true');
+    expect(within(janela).getByRole('tabpanel').id).toBe('etapa-efeitos');
+    fireEvent.keyDown(efeitos, { key: 'ArrowRight' });
     expect(texto.getAttribute('aria-selected')).toBe('true');
+  });
+
+  it('Efeitos: a biblioteca põe o efeito no ponto do vídeo, o bloco ajusta e o Aplicar leva a lista', async () => {
+    const { aplicados } = backend();
+    const janela = await abrirCorte1();
+    fireEvent.click(within(janela).getByRole('tab', { name: /Efeitos/ }));
+    const painel = within(within(janela).getByRole('tabpanel'));
+    expect(painel.getByText(/Nenhum efeito ainda/)).toBeTruthy();
+    fireEvent.click(painel.getByRole('button', { name: /Velocidade/ }));
+    // Entrou no começo do corte (15 s do original), com 3 s e 2x; o bloco já vem selecionado.
+    expect(painel.getByRole('button', { name: 'Velocidade 2x, de 0,0 s a 3,0 s' }).getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(painel.getByRole('radio', { name: '4x' }));
+    fireEvent.click(painel.getByRole('button', { name: /Zoom de impacto/ }));
+    fireEvent.click(painel.getByRole('radio', { name: 'Forte' }));
+    expect(within(janela).getByRole('tab', { name: /Efeitos/ }).textContent).toContain('2');
+    fireEvent.click(within(janela).getByRole('button', { name: 'Aplicar Correções' }));
+    await waitFor(() => expect(aplicados).toHaveLength(1));
+    expect(aplicados[0].efeitos).toEqual([
+      { tipo: 'velocidade', inicio: 15, fim: 18, fator: 4 },
+      { tipo: 'zoom', inicio: 15, fim: 16, intensidade: 'forte' },
+    ]);
+  });
+
+  it('Efeitos: com Velocidade e Remover sobrepostos, o Aplicar não sai e mostra o problema', async () => {
+    const { aplicados } = backend({ corte: { ...CORTE, efeitos: [
+      { tipo: 'velocidade', inicio: 16, fim: 20, fator: 2 }, { tipo: 'remover', inicio: 19, fim: 21 }] } });
+    const janela = await abrirCorte1();
+    fireEvent.click(within(janela).getByRole('button', { name: 'Aplicar Correções' }));
+    await waitFor(() => expect(within(janela).getByRole('tab', { name: /Efeitos/ }).getAttribute('aria-selected')).toBe('true'));
+    expect(within(janela).getAllByText(/estão sobrepostos/).length).toBeGreaterThan(0);
+    expect(aplicados).toHaveLength(0);
+    // Excluir o bloco resolve.
+    const painel = within(within(janela).getByRole('tabpanel'));
+    fireEvent.click(painel.getByRole('button', { name: /Remover pedaço, de/ }));
+    fireEvent.click(painel.getByRole('button', { name: 'Excluir efeito' }));
+    fireEvent.click(within(janela).getByRole('button', { name: 'Aplicar Correções' }));
+    await waitFor(() => expect(aplicados).toHaveLength(1));
+    expect(aplicados[0].efeitos).toEqual([{ tipo: 'velocidade', inicio: 16, fim: 20, fator: 2 }]);
   });
 
   it('Voltar sem mudança fecha direto, sem perguntar', async () => {

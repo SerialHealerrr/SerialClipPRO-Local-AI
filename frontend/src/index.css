@@ -316,3 +316,16 @@ select:-webkit-autofill {
   box-shadow: 0 0 0 1000px #0e0a1a inset;
   transition: background-color 9999s ease-out 0s;
 }
+
+/* Prévia instantânea do Tremor na aba ③ Efeitos do Editar Corte: a imagem sacode enquanto o player passa pelo efeito. */
+@keyframes previa-tremor {
+  0%, 100% { translate: 0 0; }
+  20% { translate: calc(var(--tremor) * -1) calc(var(--tremor) * .6); }
+  40% { translate: var(--tremor) calc(var(--tremor) * -.4); }
+  60% { translate: calc(var(--tremor) * -.5) calc(var(--tremor) * -.8); }
+  80% { translate: calc(var(--tremor) * .7) var(--tremor); }
+}
+.previa-tremor { animation: previa-tremor 90ms linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .previa-tremor { animation: none; }
+}
