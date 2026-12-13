@@ -33,7 +33,7 @@ Este repositório reúne o código-fonte, os pacotes de instalação e as versõ
 
 ## Download
 
-Acesse **Releases**, neste repositório, e baixe o instalador anexado à versão desejada (`Serial-ClipPRO-3.4.1-Setup-x64.exe` na versão 3.4.1). A partir da 3.0.1, as versões novas também podem ser instaladas pelo próprio aplicativo (veja [Atualização](#atualização)).
+Acesse **Releases**, neste repositório, e baixe o instalador anexado à versão desejada (`Serial-ClipPRO-3.5.0-Setup-x64.exe` na versão 3.5.0). A partir da 3.0.1, as versões novas também podem ser instaladas pelo próprio aplicativo (veja [Atualização](#atualização)).
 
 > Baixe o instalador **Serial ClipPRO**. Os arquivos automáticos “Source code (zip)” e “Source code (tar.gz)” contêm o código-fonte, não o aplicativo pronto.
 
@@ -41,13 +41,15 @@ Acesse **Releases**, neste repositório, e baixe o instalador anexado à versão
 
 - Processa VODs de Twitch, YouTube e Kick, além de vídeos locais.
 - Encontra os melhores momentos da VOD inteira com IA local, citando a fala que justifica cada corte.
+- **Meus trechos:** quando você já sabe o que quer, marque os trechos assistindo ao vídeo, sem IA. Dá para juntar trechos de até 5 vídeos num corte só.
 - Funciona com lives em vários idiomas e com qualquer gênero; o campo **O que procurar** indica os momentos que você quer priorizar.
 - Gera cortes verticais em formato 9:16 com legendas animadas: a palavra falada fica em destaque.
+- **Título no vídeo:** a IA sugere uma frase para cada corte, que fica fixa durante o corte inteiro.
 - Coloca **a sua própria marca d'água** em cada corte: sua logo, assinatura ou endereço do canal, onde você quiser.
 - Permite ajustar o enquadramento da webcam e escolher qual parte do conteúdo entra no corte vertical.
 - Enquadramento **Podcast** para podcasts e entrevistas com várias câmeras: cada corte alterna sozinho entre tela dividida (duas pessoas) e close.
-- Oferece uma galeria para revisar, baixar, exportar e excluir cortes.
-- Permite revisar e corrigir as legendas e o enquadramento de cada corte.
+- Oferece uma galeria para revisar, baixar, exportar e excluir cortes, com a nota da IA e o **Texto para publicar** (título, descrição e hashtags sugeridos).
+- Permite revisar cada corte em três abas: texto e título, enquadramento e **efeitos** (velocidade, remover pedaço, zoom, tremor e transições).
 - Reúne atalhos para acessar as plataformas e publicar manualmente.
 - Interface em português ou inglês, e atualização pelo próprio app quando você quiser.
 
@@ -81,6 +83,8 @@ Na aba **Marca do Canal**, escolha a aparência das legendas independentemente d
 
 Bangers, amarelo, 100% e Automática continuam sendo os padrões. Escolher outra aparência só altera um vídeo existente quando ele é gerado novamente.
 
+**Título no vídeo:** no cartão de mesmo nome, a chave **Título nos cortes** liga uma frase fixa durante o corte inteiro, com a fonte da legenda. Ela vem desligada. A IA da curadoria sugere o título de cada corte, e a sugestão fica guardada mesmo com a chave desligada. Escolha a cor e o tamanho no cartão e arraste o título na simulação para mudar a altura. O título de cada corte se muda ou apaga na **Revisão de Cortes**.
+
 ![Marca do Canal: o rascunho no app com os botões do TikTok desenhados como guia e o corte final com a legenda livre deles, num close de podcast](assets/readme/09_marca_pt.webp)
 
 ## Enquadramento
@@ -101,18 +105,23 @@ O Modo Estúdio define como a live na horizontal vira um corte vertical.
 
 A montagem também acompanha cada cena: com a webcam na tela, webcam + conteúdo; com a câmera em tela cheia, close no rosto; sem a webcam, só o conteúdo.
 
+**Sem o Modo Estúdio:** em **Enquadramento do corte vertical**, escolha **Preencher a tela** (o vídeo é ampliado e as laterais são cortadas) ou **Vídeo inteiro** (o vídeo aparece todo, com fundo **Desfocado** ou **Preto**, e a legenda fica na faixa de baixo).
+
 ![As três montagens por cena: webcam + conteúdo, close e só conteúdo](assets/readme/04_cenas_pt.webp)
 
 Os detalhes técnicos estão em [Estúdio e marca](#estúdio-e-marca).
 
-## Novidades da versão 3.4.0
+## Novidades da versão 3.5.0
 
-- **Modo Compacto:** uma interface nova e opcional, em que cada página cabe numa tela, com uma barra lateral que abre e recolhe. A de sempre continua a um clique, na chave **Compacto**.
-- **Pipeline e Revisão de Cortes numa tela:** no Compacto, o Modo Estúdio fica na horizontal, ao lado das configurações e do monitoramento.
-- **Novidades:** o histórico de versões dentro do app, marcando o que é mais novo que a sua versão.
-- **Modelo de IA numa lista:** os modelos instalados aparecem sempre à vista nos Primeiros Passos, com perfil, memória de vídeo e o que está em uso.
+- **Meus trechos:** marque os trechos assistindo ao vídeo, sem IA, e junte trechos de até 5 vídeos num corte só (até 3 minutos).
+- **Efeitos na Revisão:** a aba ③ Efeitos traz velocidade, remover pedaço, zoom de impacto, tremor e transições, numa linha do tempo com a onda do áudio.
+- **Título no vídeo:** a IA sugere uma frase para cada corte; ligue na Marca do Canal e ajuste na Revisão.
+- **Editar Corte em três abas:** texto e título, enquadramento e efeitos, com uma prévia vertical que mostra o título e a legenda como no corte.
+- **Texto para publicar:** título, descrição e hashtags sugeridos pela IA, na galeria.
+- **Ver em etapas:** um caminho guiado e opcional no Pipeline.
+- **Interface única:** a interface compacta, com a barra lateral, é a única; o layout antigo saiu.
 
-Veja as [notas completas da 3.4.0](CHANGELOG.pt-BR.md#serial-clippro-340) ou o [histórico de todas as versões](CHANGELOG.pt-BR.md).
+Veja as [notas completas da 3.5.0](CHANGELOG.pt-BR.md#serial-clippro-350) ou o [histórico de todas as versões](CHANGELOG.pt-BR.md).
 
 ## Instalação e primeiro uso
 
@@ -142,11 +151,13 @@ Python e Node.js não precisam estar instalados no computador de destino.
 
 Comece com um vídeo curto antes de processar uma VOD longa:
 
-1. Informe o link de uma VOD (Twitch, Kick ou YouTube) ou selecione um arquivo local. Lives em andamento não são aceitas.
-2. Escolha o modo de análise e, em **Configurações avançadas**, o idioma da live.
+1. Escolha o modo de análise, no topo do painel do Pipeline.
+2. Informe o link de uma VOD (Twitch, Kick ou YouTube) ou selecione um arquivo local. Lives em andamento não são aceitas. Em **Configurações avançadas**, escolha o idioma da live.
 3. Ajuste o enquadramento e a marca, se desejar.
 4. Inicie o processamento.
 5. Revise os vídeos na galeria e exporte seus favoritos.
+
+Prefere ir passo a passo? **Ver em etapas**, no topo do Pipeline, abre um caminho guiado (Origem, Formato, Análise e Momentos); **Painel completo** volta à tela de sempre. O Monitoramento mostra uma previsão de tempo para a sua máquina, a partir das últimas gerações.
 
 Mantenha o computador ligado durante o processamento. O app impede que o Windows suspenda no meio de uma execução; a tela ainda pode desligar.
 
@@ -155,10 +166,11 @@ Mantenha o computador ligado durante o processamento. O app impede que o Windows
 | Modo | Como funciona |
 |---|---|
 | **Híbrido** | Combina picos de áudio com amostras distribuídas ao longo de toda a VOD. Recomendado para lives longas. |
-| **Picos de áudio** | Avalia todos os momentos mais intensos da VOD e fica com os de maior nota. |
-| **Contexto completo** | Transcreve e analisa toda a fonte, exigindo mais tempo de processamento. |
+| **Aprofundado** | Transcreve e analisa toda a fonte, exigindo mais tempo de processamento. |
+| **Picos** | Avalia todos os momentos mais intensos da VOD e fica com os de maior nota. |
+| **Meus trechos** | Sem IA: você marca cada trecho (de 3 s a 3 min), assistindo no player ou digitando os tempos. Cada trecho vira um corte, ou todos viram um corte só com **Juntar os trechos num vídeo só**. |
 
-Nos três modos, os cortes são escolhidos pela nota em toda a VOD, não pela ordem em que aparecem. Nenhum modo garante encontrar todos os momentos interessantes. O tempo varia conforme a duração da VOD, a conexão, o hardware e as configurações escolhidas.
+Nos modos com IA, os cortes são escolhidos pela nota em toda a VOD, não pela ordem em que aparecem. Nenhum modo garante encontrar todos os momentos interessantes. O tempo varia conforme a duração da VOD, a conexão, o hardware e as configurações escolhidas.
 
 ## Processamento local e hardware
 
@@ -195,11 +207,13 @@ Cole esse caminho na barra de endereços do Explorador de Arquivos.
 
 Cada corte avaliado pela IA mostra uma nota de 0 a 10 num círculo (vermelho de 0 a 3, amarelo de 4 a 7, verde de 8 a 10), calculada a partir das notas de interesse, clareza e desfecho; **Ver avaliação** mostra essas notas e o motivo, e **Ordenar por nota** põe os melhores primeiro (a Revisão de Cortes segue a mesma ordem). Sugestões automáticas e cortes antigos ficam sem nota.
 
-Excluir um corte da galeria não apaga as cópias já exportadas. O botão **Descarregar** permite escolher onde salvar um vídeo individual.
+Excluir um corte da galeria não apaga as cópias já exportadas. O botão **Baixar** permite escolher onde salvar um vídeo individual.
 
 ## Redes sociais
 
 A aba **Social • Publicar** abre os sites oficiais do YouTube, TikTok, Instagram, Kick e Twitch numa janela do app. Você entra na conta uma vez e o login fica salvo; o selo **Logado** mostra as plataformas com sessão salva. No envio, o seletor de arquivos do site já abre na pasta **Cortes_Exportados**, e a publicação termina no próprio site. BiliBili aparece como **Em breve**.
+
+Para o título, a descrição e as hashtags, use **Texto para publicar**, em cada corte da galeria: a IA sugere no idioma da live, você edita e copia. O texto fica salvo com o corte.
 
 Login e publicação são feitos manualmente nos sites das plataformas. O aplicativo não publica automaticamente.
 
@@ -238,7 +252,7 @@ O Ollama não está aberto. Abra o **Ollama** pelo menu Iniciar e aguarde alguns
 O YouTube bloqueou sua rede por um tempo, geralmente depois de muitos acessos seguidos ou com VPN. Não é um problema do vídeo: tente mais tarde ou em outra rede, ou baixe o vídeo e use a aba **Arquivo**.
 
 **"Pouco espaço livre" ou "o disco encheu".**
-O app confere o espaço livre antes de começar. Use **Limpar cache** no topo do app (as bases da Revisão costumam ser a maior parte) ou libere espaço no disco onde ficam os dados do app. Os cortes já prontos são mantidos.
+O app confere o espaço livre antes de começar. Use **Limpar cache**, na barra lateral, (as bases da Revisão costumam ser a maior parte) ou libere espaço no disco onde ficam os dados do app. Os cortes já prontos são mantidos.
 
 **Um link de live não é aceito.**
 O app trabalha com vídeos completos. Quando a live terminar, use o link do VOD, por exemplo `twitch.tv/videos/…` ou `kick.com/canal/videos/…`.
@@ -247,9 +261,9 @@ Não achou seu problema aqui? Veja abaixo como relatar.
 
 ## Problemas e sugestões
 
-O projeto está em desenvolvimento. Para relatar um problema, abra uma **Issue** neste repositório.
+O projeto está em desenvolvimento. Para relatar um problema, abra uma **Issue** neste repositório; o botão **Relatar um problema**, na barra lateral do app, abre o formulário direto.
 
-O jeito mais rápido: no app, abra o painel **Hardware & Pastas**, clique em **Copiar diagnóstico** e cole o texto na Issue. Ele já traz a versão, o Windows, o processador, a memória RAM, as placas de vídeo, o modelo de IA, o espaço livre e as últimas linhas do `errors.log`, sem a sua pasta de usuário nem links assinados. Depois, informe:
+O jeito mais rápido: no app, clique em **Copiar diagnóstico** (ao lado do Monitoramento, ou no painel **Hardware & Pastas**, em Primeiros Passos) e cole o texto na Issue. Ele já traz a versão, o Windows, o processador, a memória RAM, as placas de vídeo, o modelo de IA, o espaço livre e as últimas linhas do `errors.log`, sem a sua pasta de usuário nem links assinados. Depois, informe:
 
 - Origem do vídeo e modo de análise utilizado.
 - Etapa em que ocorreu o problema.
@@ -338,7 +352,8 @@ O desktop bloqueia fechamento enquanto o pipeline estiver ativo: cancele e aguar
 
 - **Híbrido:** varre o áudio e combina picos com cobertura temporal. Até 40 amostras de 90 segundos por padrão (60 minutos de áudio para transcrição). Pode perder acontecimentos fora das amostras. Se a fonte (sem a abertura ignorada) couber nesse limite, ela é transcrita inteira, de forma contínua, sem amostras. Nas maiores, um corte que encosta na borda de uma amostra ganha mais 30 segundos de transcrição além dela, para terminar a frase. O limite de amostras é diferente do limite de cortes gerados.
 - **Picos:** uma amostra por pico de áudio; todas são avaliadas e os cortes saem pela nota.
-- **Contexto completo:** prepara e transcreve toda a fonte em blocos; custa mais CPU e leitura de mídia.
+- **Aprofundado** (`contexto` na API): prepara e transcreve toda a fonte em blocos; custa mais CPU e leitura de mídia.
+- **Meus trechos** (`manual`): não há varredura nem curadoria; cada trecho marcado vira um corte e só ele é transcrito, para a legenda. Um arquivo sem áudio é aceito. Com `juntar`, os trechos (de um ou mais vídeos locais, até 5 vídeos e 3 minutos no total) são cortados, normalizados para o tamanho, a taxa de quadros e o áudio do primeiro vídeo e emendados num vídeo só (`core/montagem.py`), que segue como um único trecho; os pontos de emenda ficam na base de revisão e aparecem tracejados na aba Efeitos.
 
 A varredura percorre toda a fonte, mesmo sem salvar a VOD integral; o ffmpeg grava a posição com `-progress`, e a barra avança de 15% a 25% durante a varredura. Na Twitch, a análise usa a variante só de áudio; na Kick, a menor qualidade de vídeo (mesmo áudio). Mapa de áudio, amostras transcritas e blocos avaliados ficam em cache: uma nova execução da mesma VOD só refaz o que mudou (o mapa é refeito se a VOD cresceu).
 
@@ -385,23 +400,21 @@ As legendas aparecem em grupos de até 5 palavras, quebrando em pausas e finais 
 
 Galeria e revisão usam a mesma ordenação: execuções mais recentes primeiro e número original do corte em ordem crescente dentro de cada execução. Edições não alteram essa ordem e exclusões não renumeram os demais. A revisão abre na lista de salvos; arquivos que existem apenas em Exportados ficam em um filtro separado. Os cards mostram a identificação da execução para distinguir números iguais de sessões diferentes.
 
-A aba **Revisão de Cortes** e o card abaixo de **Hardware & Pastas** permitem abrir os cortes com base disponível. O modal mostra o original horizontal para ouvir a fala e editar os grupos por início/fim em segundos. É possível corrigir texto, adicionar ou excluir grupos; os tempos devem estar em ordem e sem sobreposição. A sobreposição no player é apenas uma prévia de edição.
+A aba **Revisão de Cortes** abre os cortes com base disponível. **Revisar corte** abre o **Editar Corte**, em três abas:
 
-A **Prévia de apoio**, ao lado do original, muda o início e o fim do corte: arraste as alças da barra, digite os tempos ou use as setas de 0,1 s. Cortes novos guardam até 15 segundos antes e depois do intervalo escolhido; cortes antigos ficam limitados ao material já guardado. O botão de play da barra (**Reproduzir seleção**) toca só o intervalo, e o botão ao lado (**Restaurar limites iniciais**) volta à escolha original. As legendas acompanham os novos tempos e o enquadramento é recalculado para a seleção.
+- **① Texto e título:** a lista de legendas, com início e fim em segundos, **Início/Fim na posição atual** e **Ouvir trecho**; é possível corrigir texto, adicionar ou excluir legendas, e os tempos devem estar em ordem e sem sobreposição. O campo **Título no vídeo** traz a sugestão da IA (até 70 caracteres; vazio, o corte sai sem título). A prévia vertical monta o corte com o enquadramento e mostra o título e a legenda no estilo da Marca do Canal; arraste a legenda nela para mudar a altura só neste corte (**Voltar ao padrão da Marca** desfaz). A barra embaixo da prévia muda o início e o fim do corte: arraste as alças, digite os tempos ou use as setas de 0,1 s. Cortes novos guardam até 15 segundos antes e depois do intervalo escolhido; cortes antigos ficam limitados ao material já guardado. **Restaurar limites iniciais** volta à escolha original.
+- **② Enquadramento:** o mesmo editor do Modo Estúdio sobre o original daquele corte: ligue ou desligue a webcam, escolha o layout, mova ou redimensione as áreas e mude a posição do conteúdo. A mudança vale só para aquele corte e fica salva na base de revisão dele depois de uma renderização válida; o padrão do Modo Estúdio não muda.
+- **③ Efeitos:** pare o vídeo no ponto e escolha na biblioteca: **Velocidade** (0,5x a 4x), **Remover pedaço**, **Zoom de impacto**, **Tremor** e as transições **Flash**, **Escurecer** e **Desfoque**. Cada efeito vira um bloco na linha do tempo (faixas Áudio e tempo, Imagem e Transição, com a onda do áudio); clique no bloco para ajustar o começo e o fim ou excluir. São até 40 efeitos por corte. Em cortes feitos com **Juntar os trechos**, linhas tracejadas marcam as emendas. A prévia dessa aba é rápida, no original horizontal; o resultado exato sai ao aplicar.
 
-**Enquadramento deste corte**, ao lado da lista de legendas, abre o mesmo editor de enquadramento do Modo Estúdio sobre o original daquele corte: ligue ou desligue a webcam, mova ou redimensione o retângulo e mude a posição do conteúdo. A mudança vale só para aquele corte e fica salva na base de revisão dele depois de uma renderização válida; o padrão do Modo Estúdio não muda.
-
-A sobreposição no player é uma prévia simplificada de texto e sincronização: não representa a aparência nem a posição final da legenda. **Aparência da legenda ao reaplicar** resume as escolhas atuais da Marca do Canal, conferidas novamente antes da confirmação.
-
-**Aplicar Correções**, no topo do editor, mostra o intervalo e a aparência da legenda para confirmar e refaz somente o intervalo escolhido, a composição vertical, a marca e a legenda. Mantém a marca e o enquadramento salvos com o corte (ou o novo enquadramento escolhido) e aplica as **configurações atuais de legenda da Marca do Canal**, inclusive em cortes antigos. Após validação do vídeo, substitui o corte salvo. Cópias exportadas permanecem intactas: exporte novamente para atualizá-las. Em caso de erro de renderização, o vídeo anterior permanece disponível.
+**Aplicar Correções**, no topo do editor, mostra o intervalo, os efeitos e a aparência da legenda para confirmar e refaz somente o intervalo escolhido, a composição vertical, os efeitos, o título, a marca e a legenda. Mantém a marca e o enquadramento salvos com o corte (ou o novo enquadramento escolhido) e aplica as **configurações atuais de legenda e título da Marca do Canal**, inclusive em cortes antigos. Após validação do vídeo, substitui o corte salvo. Cópias exportadas permanecem intactas: exporte novamente para atualizá-las. Em caso de erro de renderização, o vídeo anterior permanece disponível.
 
 As bases ficam em `cache_revisao/<id único>/`: original horizontal (nos cortes novos, com a margem de 15 s), marca da execução e JSON com sessão, vídeo final, enquadramento e legendas. Novos pipelines usam apenas seus próprios temporários e não removem essas bases. Cortes gerados antes de existir a base de revisão aparecem como **Base indisponível** e não podem ser revisados.
 
-**Primeiros Passos**, **Como Usar** e **Limpar cache** ficam no lado direito das abas. **Como Usar** explica cada recurso com mais detalhes e dúvidas comuns, com uma imagem de exemplo no idioma da interface. As seções ficam numa barra lateral por categoria: **Começar** (A interface, Curadoria, Meus trechos, Marca do Canal), **Modo Estúdio** (Webcam + Conteúdo, React, Podcast) e **Depois do Corte** (Avaliação dos Cortes, Revisão de Cortes, Publicar). O botão **Como Funciona** no Pipeline, no Meus trechos, na galeria, na Marca do Canal, na Revisão de Cortes, na aba Social e no editor de cada layout abre a seção dele. **Primeiros Passos** fica com a preparação (dependências, modelo da IA, checklist) e termina com um atalho para a Curadoria. **Limpar cache** mostra no botão quanto espaço pode ser liberado (a partir de 100 MB) e, antes de confirmar, o que sai e o que fica. Remove só o que nenhum corte usa: bases de revisão de cortes que não estão mais em Prontos nem em Exportados, previews antigos do estúdio e sobras de execuções interrompidas. Ficam as bases dos cortes da galeria e de Exportados, o preview do vídeo aberto, os finais e as exportações. A limpeza também remove JSONs de transcrições/relatórios sem uso há mais de 30 dias, logs de atividade antigos e cache dos sites da aba Social, preservando os logins e o errors.log. Pipeline, aplicação de revisão e limpeza são mutuamente exclusivos.
+A barra lateral reúne as páginas: em **Trabalho**, Pipeline & Cortes, Revisão de Cortes, Marca do Canal, Social • Publicar e Copyrights & Canais; em **Ajuda**, Primeiros Passos, Como Usar e Novidades; embaixo, **Relatar um problema**, **Apoiar o projeto**, **Limpar cache** e o espaço livre no disco. **Recolher** deixa só os ícones. **Como Usar** explica cada recurso com mais detalhes e dúvidas comuns, com uma imagem de exemplo no idioma da interface. As seções ficam numa barra lateral por categoria: **Começar** (A interface, Curadoria, Meus trechos, Marca do Canal), **Modo Estúdio** (Webcam + Conteúdo, React, Podcast) e **Depois do Corte** (Avaliação dos Cortes, Revisão de Cortes, Publicar). O botão **Como Funciona** no Pipeline, no Meus trechos, na galeria, na Marca do Canal, na Revisão de Cortes, na aba Social e no editor de cada layout abre a seção dele. **Primeiros Passos** fica com a preparação (dependências, modelo da IA, checklist) e termina com um atalho para a Curadoria. **Limpar cache** mostra no botão quanto espaço pode ser liberado (a partir de 100 MB) e, antes de confirmar, o que sai e o que fica. Remove só o que nenhum corte usa: bases de revisão de cortes que não estão mais em Prontos nem em Exportados, previews antigos do estúdio e sobras de execuções interrompidas. Ficam as bases dos cortes da galeria e de Exportados, o preview do vídeo aberto, os finais e as exportações. A limpeza também remove JSONs de transcrições/relatórios sem uso há mais de 30 dias, logs de atividade antigos e cache dos sites da aba Social, preservando os logins e o errors.log. Pipeline, aplicação de revisão e limpeza são mutuamente exclusivos.
 
 Ao aplicar uma revisão, frases não editadas mantêm o tempo real de cada palavra; nas editadas e nas bases antigas, o tempo é estimado pelo tamanho de cada palavra.
 
-Whisper **Small** está ativo nos três modos, na GPU NVIDIA quando disponível e na CPU nos demais casos. O primeiro uso pode baixar o modelo.
+Whisper **Small** transcreve as falas em todos os modos (no Meus trechos, só os trechos marcados), na GPU NVIDIA quando disponível e na CPU nos demais casos. O primeiro uso pode baixar o modelo.
 
 ## Galeria e desktop
 
@@ -409,7 +422,9 @@ Para selecionar vários cortes sem mirar em cada caixinha, **Ctrl + clique** em 
 
 Na galeria, a exclusão libera os players antes de remover os arquivos. O resultado separa cortes excluídos, ausentes e bloqueados; as cópias em `Cortes_Exportados` são preservadas.
 
-No desktop, **Descarregar** abre o seletor nativo “Salvar como” e copia o corte para o destino escolhido. A exportação em lote continua usando `Cortes_Exportados` e informa essa pasta no modal de resultado. Os botões de apoio Pix e PayPal ficam no cabeçalho e abrem suas páginas no navegador padrão.
+No desktop, **Baixar** abre o seletor nativo “Salvar como” e copia o corte para o destino escolhido. A exportação em lote continua usando `Cortes_Exportados` e informa essa pasta no modal de resultado. **Apoiar o projeto**, na barra lateral, abre os links de apoio (Pix, PayPal e Ko-fi) no navegador padrão.
+
+**Texto para publicar**, em cada corte, pede ao Ollama (o mesmo modelo da curadoria) um título, uma descrição e hashtags a partir da fala do corte, no idioma da live e com os termos do jogo das configurações avançadas. Só roda no clique em **Sugerir com a IA**, com a geração parada. O texto é editável e fica salvo com o corte; **Sugerir de novo** troca e **Voltar ao texto anterior** desfaz.
 
 No desktop, “Abrir site” da aba Social abre uma janela WebView2 separada do mesmo aplicativo; no navegador, abre outra aba. As sessões ficam no perfil local do WebView2 e essas janelas não recebem a ponte Python da interface principal. O pedido de arquivo dos sites é interceptado pelo protocolo de depuração do WebView2 (`Page.setInterceptFileChooserDialog`): o app abre o próprio seletor em `Cortes_Exportados` e entrega o arquivo com `DOM.setFileInputFiles`; se falhar, vale o seletor do Windows. O selo **Logado** confere só o nome do cookie de sessão de cada site, nunca o valor.
 
@@ -429,7 +444,7 @@ Os textos da interface ficam em `frontend/src/i18n/` (`pt.js`, `en.js`); as mens
 
 Rotas principais: `POST /api/iniciar-pipeline`, `POST /api/stop-pipeline`, `GET /api/status`, `GET /api/clips`, `POST /api/gerar-preview`, `GET/POST /api/studio-config`, `POST /api/exportar-selecionados`, `POST /api/deletar-selecionados`, `GET /api/relatorios-curadoria/{nome}`, `GET/PUT/DELETE /api/marca`, `GET/PUT /api/marca/imagem`, `GET /api/ambiente`, `GET/PUT /api/social`, `GET/PUT /api/ia`, `GET/PUT /api/interface`, `GET /api/atualizacao/verificar`, `GET /api/atualizacao/status`, `POST /api/atualizacao/{baixar,cancelar,instalar}`.
 
-Parâmetros do pipeline: `entrada`, `max_cortes`, `ignorar_inicio_segundos`, `modo_curadoria`, `termos_jogo`, `limite_amostras`, `idioma`, `foco`.
+Parâmetros do pipeline: `entrada`, `max_cortes`, `ignorar_inicio_segundos`, `modo_curadoria` (`hibrido`, `contexto`, `picos` ou `manual`), `trechos` (no modo manual: início, fim e, ao juntar, a `fonte` de cada trecho), `juntar`, `termos_jogo`, `limite_amostras`, `idioma`, `foco`.
 
 ## Diagnóstico
 
@@ -439,7 +454,7 @@ O executável aceita `--self-test`: verifica imports, frontend, runtime WebView2
 
 ## Code signing policy
 
-Os downloads oficiais são publicados nas Releases deste repositório e indicados em [serialclip.pro](https://www.serialclip.pro/). A versão 3.4.1 usa assinatura Ed25519 nas atualizações pelo app; não possui assinatura Authenticode do Windows. A assinatura pela SignPath Foundation está em preparação e ainda não foi aprovada. Consulte a [política de assinatura](.github/CODE_SIGNING.md#política-de-assinatura) e a [política de privacidade do aplicativo](PRIVACY.md#política-de-privacidade-do-serial-clippro).
+Os downloads oficiais são publicados nas Releases deste repositório e indicados em [serialclip.pro](https://www.serialclip.pro/). A versão 3.5.0 usa assinatura Ed25519 nas atualizações pelo app; não possui assinatura Authenticode do Windows. A assinatura pela SignPath Foundation está em preparação e ainda não foi aprovada. Consulte a [política de assinatura](.github/CODE_SIGNING.md#política-de-assinatura) e a [política de privacidade do aplicativo](PRIVACY.md#política-de-privacidade-do-serial-clippro).
 
 O [workflow manual de validação do instalador](.github/workflows/build-installer.yml) gera um instalador de teste sem assinatura e evidências do build a partir de um commit da `main`. Ele não publica Releases nem utiliza a chave privada do mantenedor.
 

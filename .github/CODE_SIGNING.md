@@ -6,7 +6,7 @@ Serial ClipPRO's official downloads are published in [GitHub Releases](https://g
 
 ## Current signatures
 
-Release 3.4.1 uses a detached Ed25519 signature (`.exe.sig`) checked by the installed application's updater against embedded public keys: the main key and an offline backup key, so updates keep working if the main key is ever lost. This is separate from Windows Authenticode. The 3.4.1 installer does not have an Authenticode signature, and this project is not yet approved for signing by SignPath Foundation.
+Release 3.5.0 uses a detached Ed25519 signature (`.exe.sig`) checked by the installed application's updater against embedded public keys: the main key and an offline backup key, so updates keep working if the main key is ever lost. This is separate from Windows Authenticode. The 3.5.0 installer does not have an Authenticode signature, and this project is not yet approved for signing by SignPath Foundation.
 
 The private Ed25519 key remains outside this repository and is not supplied to the validation workflow. A SHA-256 file identifies the download but does not replace a signature.
 
@@ -37,7 +37,7 @@ See the [application privacy policy](../PRIVACY.md), including automatic update 
 
 Os downloads oficiais são publicados nas [Releases do GitHub](https://github.com/denishark333/SerialClipPRO-Local-AI/releases) e indicados em [serialclip.pro](https://www.serialclip.pro/).
 
-A versão 3.4.1 usa assinatura Ed25519 separada (`.exe.sig`), conferida pelo atualizador com as chaves públicas do app: a principal e uma reserva guardada fora do PC, para as atualizações continuarem se a principal se perder. Isso não é Authenticode: o instalador 3.4.1 não possui essa assinatura do Windows. O projeto ainda não foi aprovado pela SignPath Foundation. A chave privada permanece fora do repositório e do workflow de validação.
+A versão 3.5.0 usa assinatura Ed25519 separada (`.exe.sig`), conferida pelo atualizador com as chaves públicas do app: a principal e uma reserva guardada fora do PC, para as atualizações continuarem se a principal se perder. Isso não é Authenticode: o instalador 3.5.0 não possui essa assinatura do Windows. O projeto ainda não foi aprovado pela SignPath Foundation. A chave privada permanece fora do repositório e do workflow de validação.
 
 Denis Carvalho / SerialHealer ([`denishark333`](https://github.com/denishark333)) é autor, committer, revisor e aprovador das releases e assinaturas. Contribuições externas passam por revisão. Cada assinatura oficial exige aprovação manual do mantenedor, que utiliza MFA no GitHub. Novos integrantes com acesso de escrita ou assinatura devem utilizar MFA; o acesso à SignPath também deverá utilizá-lo quando configurado.
 

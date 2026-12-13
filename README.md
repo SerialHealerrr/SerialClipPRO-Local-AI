@@ -33,7 +33,7 @@ This repository holds the source code, the installer packages and the public rel
 
 ## Download
 
-Go to **Releases** in this repository and download the installer attached to the version you want (`Serial-ClipPRO-3.4.1-Setup-x64.exe` for version 3.4.1). From 3.0.1 on, new versions can also be installed from inside the app (see [Updating](#updating)).
+Go to **Releases** in this repository and download the installer attached to the version you want (`Serial-ClipPRO-3.5.0-Setup-x64.exe` for version 3.5.0). From 3.0.1 on, new versions can also be installed from inside the app (see [Updating](#updating)).
 
 > Download the **Serial ClipPRO** installer. The automatic "Source code (zip)" and "Source code (tar.gz)" files contain the source code, not the ready-to-use app.
 
@@ -41,13 +41,15 @@ Go to **Releases** in this repository and download the installer attached to the
 
 - Processes VODs from Twitch, YouTube and Kick, as well as local videos.
 - Finds the best moments across the whole VOD with local AI, quoting the line that justifies each clip.
+- **My segments:** when you already know what you want, mark the segments while watching the video, no AI. You can join segments from up to 5 videos into a single clip.
 - Works with streams in many languages and of any genre; the **What to look for** field tells it which moments to prioritize.
 - Creates vertical 9:16 clips with animated subtitles: the word being spoken is highlighted.
+- **Title on video:** the AI suggests a line for each clip, which stays on screen for the whole clip.
 - Puts **your own watermark** on every clip: your logo, signature or channel address, wherever you want it.
 - Lets you adjust the webcam framing and choose which part of the content goes into the vertical clip.
 - **Podcast** framing for multi-camera podcasts and interviews: each clip switches on its own between split screen (two people) and close-up.
-- Offers a gallery to review, download, export and delete clips.
-- Lets you review and fix the subtitles and the framing of each clip.
+- Offers a gallery to review, download, export and delete clips, with the AI score and **Text to post** (suggested title, description and hashtags).
+- Lets you review each clip in three tabs: text and title, framing and **effects** (speed, remove part, zoom, shake and transitions).
 - Gathers shortcuts to the platforms so you can post manually.
 - Interface in English or Portuguese, and updates from inside the app whenever you choose.
 
@@ -81,6 +83,8 @@ In **Channel Branding**, choose the subtitle appearance independently of the wat
 
 Bangers, yellow, 100% and Automatic remain the defaults. Choosing another appearance does not change an existing video until you regenerate it.
 
+**Title on video:** in the card of the same name, the **Title in clips** switch turns on a line that stays on screen for the whole clip, in the subtitle font. It starts off. The curation AI suggests each clip's title, and the suggestion is kept even with the switch off. Pick the color and size in the card and drag the title in the simulation to change its height. Each clip's title is changed or cleared in **Clip Review**.
+
 ![Channel Branding: the draft in the app with the TikTok buttons drawn as a guide, and the final clip with the subtitle clear of them, on a podcast close-up](assets/readme/09_marca_en.webp)
 
 ## Framing
@@ -101,18 +105,23 @@ Studio Mode sets how the horizontal stream becomes a vertical clip.
 
 The layout also follows each scene: webcam on screen gives webcam + content, the camera full screen gives a close-up on the face, and without the webcam only the content stays.
 
+**Without Studio Mode:** under **Vertical clip framing**, choose **Fill the screen** (the video is enlarged and the sides are cut) or **Whole video** (the whole video shows, on a **Blurred** or **Black** background, with the subtitles in the bottom band).
+
 ![The three per-scene layouts: webcam + content, close-up and content only](assets/readme/04_cenas_en.webp)
 
 The technical details are in [Studio and branding](#studio-and-branding).
 
-## What's new in version 3.4.0
+## What's new in version 3.5.0
 
-- **Compact Mode:** a new, optional interface where each page fits on one screen, with a sidebar that opens and collapses. The usual one is still one click away, on the **Compact** switch.
-- **Pipeline and Clip Review on one screen:** in Compact, Studio Mode is horizontal, next to the settings and the monitoring.
-- **What's New:** the version history inside the app, marking what is newer than your version.
-- **AI model in a list:** the installed models are always in view in First Steps, with profile, video memory and the one in use.
+- **My segments:** mark the segments while watching the video, no AI, and join segments from up to 5 videos into a single clip (up to 3 minutes).
+- **Effects in Clip Review:** the ③ Effects tab brings speed, remove part, impact zoom, shake and transitions, on a timeline with the audio waveform.
+- **Title on video:** the AI suggests a line for each clip; turn it on in Channel Branding and adjust it in Clip Review.
+- **Clip editor in three tabs:** text and title, framing and effects, with a vertical preview that shows the title and subtitles as in the clip.
+- **Text to post:** title, description and hashtags suggested by the AI, in the gallery.
+- **View in steps:** a guided, optional path in the Pipeline.
+- **Single interface:** the compact interface, with the sidebar, is the only one; the old layout is gone.
 
-See the [full 3.4.0 release notes](CHANGELOG.md#serial-clippro-340) or the [complete version history](CHANGELOG.md).
+See the [full 3.5.0 release notes](CHANGELOG.md#serial-clippro-350) or the [complete version history](CHANGELOG.md).
 
 ## Installation and first run
 
@@ -142,11 +151,13 @@ Python and Node.js do not need to be installed on the target computer.
 
 Start with a short video before processing a long VOD:
 
-1. Enter a VOD link (Twitch, Kick or YouTube) or select a local file. Streams that are still live are not accepted.
-2. Choose the analysis mode and, under **Advanced settings**, the stream language.
+1. Choose the analysis mode, at the top of the Pipeline panel.
+2. Enter a VOD link (Twitch, Kick or YouTube) or select a local file. Streams that are still live are not accepted. Under **Advanced settings**, choose the stream language.
 3. Adjust the framing and branding if you want.
 4. Start processing.
 5. Review the videos in the gallery and export your favorites.
+
+Prefer to go step by step? **View in steps**, at the top of the Pipeline, opens a guided path (Source, Format, Analysis and Moments); **Full panel** goes back to the usual screen. Monitoring shows a time forecast for your machine, based on its latest runs.
 
 Keep the computer on while processing. The app keeps Windows from sleeping during a run; the screen can still turn off.
 
@@ -155,10 +166,11 @@ Keep the computer on while processing. The app keeps Windows from sleeping durin
 | Mode | How it works |
 |---|---|
 | **Hybrid** | Combines audio peaks with samples spread across the whole VOD. Recommended for long streams. |
-| **Audio peaks** | Evaluates every one of the most intense moments of the VOD and keeps the highest-scoring ones. |
-| **Full context** | Transcribes and analyzes the entire source, which takes longer to process. |
+| **In-depth** | Transcribes and analyzes the entire source, which takes longer to process. |
+| **Peaks** | Evaluates every one of the most intense moments of the VOD and keeps the highest-scoring ones. |
+| **My segments** | No AI: you mark each segment (3 s to 3 min), while watching in the player or typing the times. Each segment becomes a clip, or they all become a single clip with **Join the segments into one video**. |
 
-In all three modes, clips are picked by score across the whole VOD, not by the order in which they appear. No mode is guaranteed to find every interesting moment. Processing time depends on the VOD length, the connection, the hardware and the chosen settings.
+In the AI modes, clips are picked by score across the whole VOD, not by the order in which they appear. No mode is guaranteed to find every interesting moment. Processing time depends on the VOD length, the connection, the hardware and the chosen settings.
 
 ## Local processing and hardware
 
@@ -201,6 +213,8 @@ Deleting a clip from the gallery does not delete copies already exported. The **
 
 The **Social • Publish** tab opens the official YouTube, TikTok, Instagram, Kick and Twitch sites in a window inside the app. You sign in once and the login is saved; the **Logged in** badge shows the platforms with a saved session. When you upload, the site's file picker already opens in the **Cortes_Exportados** folder, and publishing ends on the site itself. BiliBili shows up as **Coming soon**.
 
+For the title, description and hashtags, use **Text to post** on each clip in the gallery: the AI suggests them in the stream's language, you edit and copy. The text is saved with the clip.
+
 Logging in and posting are done manually on the platforms' websites. The app does not post automatically.
 
 If a platform refuses to log in inside the built-in window, use **Open in browser**.
@@ -238,7 +252,7 @@ Ollama is not running. Open **Ollama** from the Start menu and wait a few second
 YouTube has temporarily blocked your network, usually after many requests in a row or when using a VPN. It is not a problem with the video: try again later or on another network, or download the video and use the **File** tab.
 
 **"Low free space" or "the disk filled up".**
-The app checks the free space before starting. Use **Clear cache** at the top of the app (Review bases are usually the largest part) or free up space on the disk that holds the app's data. Clips that were already finished are kept.
+The app checks the free space before starting. Use **Clear cache**, in the sidebar, (Review bases are usually the largest part) or free up space on the disk that holds the app's data. Clips that were already finished are kept.
 
 **A live stream link is not accepted.**
 The app works with complete videos. When the stream ends, use the VOD link, for example `twitch.tv/videos/…` or `kick.com/channel/videos/…`.
@@ -247,9 +261,9 @@ Did not find your problem here? See below how to report it.
 
 ## Issues and suggestions
 
-The project is under development. To report a problem, open an **Issue** in this repository.
+The project is under development. To report a problem, open an **Issue** in this repository; the **Report a problem** button, in the app's sidebar, opens the form directly.
 
-The quickest way: in the app, open the **Hardware & Folders** panel, click **Copy diagnostics** and paste the text into the Issue. It already includes the version, Windows, processor, RAM, graphics cards, AI model, free space and the latest lines of `errors.log`, without your user folder or signed links. Then add:
+The quickest way: in the app, click **Copy diagnostics** (next to Monitoring, or in the **Hardware & Folders** panel, in First Steps) and paste the text into the Issue. It already includes the version, Windows, processor, RAM, graphics cards, AI model, free space and the latest lines of `errors.log`, without your user folder or signed links. Then add:
 
 - Video source and analysis mode used.
 - The step where the problem happened.
@@ -339,7 +353,8 @@ The desktop app blocks closing while the pipeline is running: cancel and wait be
 
 - **Hybrid:** scans the audio and combines peaks with time coverage. Up to 40 samples of 90 seconds by default (60 minutes of audio to transcribe). It can miss events outside the samples. If the source (without the skipped opening) fits that limit, it is transcribed whole, continuously, with no samples. In longer ones, a clip that touches the edge of a sample gets 30 more seconds of transcript past it, to finish the sentence. The sample limit is separate from the limit on generated clips.
 - **Peaks:** one sample per audio peak; all of them are evaluated and clips are picked by score.
-- **Full context:** prepares and transcribes the whole source in chunks; costs more CPU and media reading.
+- **In-depth** (`contexto` in the API): prepares and transcribes the whole source in chunks; costs more CPU and media reading.
+- **My segments** (`manual`): no scan and no curation; each marked segment becomes a clip and only that segment is transcribed, for the subtitles. A file with no audio is accepted. With `juntar`, the segments (from one or more local videos, up to 5 videos and 3 minutes in total) are cut, normalized to the first video's size, frame rate and audio, and joined into a single video (`core/montagem.py`), which then goes on as a single segment; the join points are kept in the review source and show as dashed lines in the Effects tab.
 
 The scan covers the whole source, even without saving the full VOD; ffmpeg writes its position with `-progress`, and the bar moves from 15% to 25% while the scan runs. On Twitch, analysis uses the audio-only variant; on Kick, the lowest video quality (same audio). The audio map, transcribed samples and evaluated chunks are cached: running the same VOD again only redoes what changed (the map is rebuilt if the VOD grew).
 
@@ -386,23 +401,21 @@ Subtitles appear in groups of up to 5 words, breaking on pauses and sentence end
 
 The gallery and the review use the same ordering: most recent runs first, and the clip's original number in ascending order within each run. Edits do not change this order and deletions do not renumber the rest. The review opens on the list of saved clips; files that exist only in Exports are in a separate filter (**Only in Exports**). The cards show the run identifier to tell apart equal numbers from different sessions.
 
-The **Clip Review** tab and the card below **Hardware & Folders** let you open clips that have a review source available. The modal shows the horizontal original so you can hear the speech and edit the groups by start/end in seconds. You can fix text and add or delete groups; timings must be in order with no overlap. The overlay on the player is only an editing preview.
+The **Clip Review** tab opens clips that have a review source available. **Review clip** opens the clip editor, in three tabs:
 
-The **Reference preview**, next to the original, changes the clip's start and end: drag the bar handles, type the times or use the 0.1 s arrows. New clips keep up to 15 seconds before and after the chosen range; older clips are limited to the material already saved. The bar's play button (**Play selection**) plays only the range, and the button next to it (**Restore initial boundaries**) goes back to the original choice. Subtitles follow the new timings and the framing is recalculated for the selection.
+- **① Text and title:** the subtitle list, with start and end in seconds, **Start/End at current position** and **Play segment**; you can fix text and add or delete subtitles, and timings must be in order with no overlap. The **Title on video** field holds the AI's suggestion (up to 70 characters; empty, the clip has no title). The vertical preview builds the clip with its framing and shows the title and subtitles in the Channel Branding style; drag the subtitle there to change its height in this clip only (**Back to the Branding default** undoes it). The bar under the preview changes the clip's start and end: drag the handles, type the times or use the 0.1 s arrows. New clips keep up to 15 seconds before and after the chosen range; older clips are limited to the material already saved. **Restore initial boundaries** goes back to the original choice.
+- **② Framing:** the same editor as Studio Mode over that clip's original: turn the webcam on or off, pick the layout, move or resize the areas and change the content position. The change applies only to that clip and is saved in its review source after a successful render; the Studio Mode default does not change.
+- **③ Effects:** stop the video at the spot and pick from the library: **Speed** (0.5x to 4x), **Remove part**, **Impact zoom**, **Shake** and the transitions **Flash**, **Fade to black** and **Blur**. Each effect becomes a block on the timeline (Audio and time, Image and Transition tracks, with the audio waveform); click the block to adjust its start and end or delete it. Up to 40 effects per clip. In clips made with **Join the segments**, dashed lines mark the joins. This tab's preview is fast, on the horizontal original; the exact result comes out when you apply.
 
-**Framing for this clip**, next to the subtitle list, opens the same framing editor as Studio Mode over that clip's original: turn the webcam on or off, move or resize it, and change the content position. The change applies only to that clip and is saved in its review source after a successful render; the Studio Mode default does not change.
-
-The player overlay is a simplified text/timing preview: it does not represent the final subtitle appearance or position. **Subtitle appearance when reapplying** summarizes the current choices from Channel Branding, which are checked again before confirmation.
-
-**Apply Corrections**, at the top of the editor, shows the range and subtitle appearance for confirmation and redoes only the chosen range, the vertical composition, branding and subtitles. It keeps the watermark and framing saved with the clip (or your new framing), and applies the **current subtitle settings from Channel Branding**, including when editing older clips. Once the video is validated, it replaces the saved clip. Exported copies are left untouched: export again to update them. If rendering fails, the previous video stays available.
+**Apply Corrections**, at the top of the editor, shows the range, the effects and the subtitle appearance for confirmation and redoes only the chosen range, the vertical composition, effects, title, branding and subtitles. It keeps the watermark and framing saved with the clip (or your new framing), and applies the **current subtitle and title settings from Channel Branding**, including when editing older clips. Once the video is validated, it replaces the saved clip. Exported copies are left untouched: export again to update them. If rendering fails, the previous video stays available.
 
 Review sources live in `cache_revisao/<unique id>/`: the horizontal original (with the 15 s margin for new clips), the run's logo and a JSON file with the session, final video, framing and subtitles. New pipelines only use their own temporary files and do not remove these sources. Clips created before review sources existed show **Base unavailable** and cannot be reviewed.
 
-**First Steps**, **How to Use** and **Clear cache** sit on the right side of the tabs. **How to Use** explains each feature in more detail, with common questions and an example image in the interface language. Sections sit in a sidebar by category: **Start Here** (The interface, Curation, My segments, Channel Branding), **Studio Mode** (Webcam + Content, React, Podcast) and **After the Clip** (Clip Ratings, Clip Review, Publish). The **How it Works** button in the Pipeline, My segments, the gallery, Channel Branding, Clip Review, the Social tab and each layout's editor opens its section. **First Steps** keeps the setup (dependencies, AI model, checklist) and ends with a shortcut to Curation. **Clear cache** shows on the button how much space can be freed (from 100 MB) and, before you confirm, what goes and what stays. It removes only what no clip uses: review sources of clips no longer in Prontos or Exportados, old studio previews and leftovers from interrupted runs. The sources of the clips in the gallery and in Exportados, the open video's preview, final clips and exports stay. Cleanup also removes transcript/report JSON files unused for more than 30 days, old activity logs and Social website cache, keeping website logins and errors.log. The pipeline, applying a review and clearing the cache cannot run at the same time.
+The sidebar gathers the pages: under **Work**, Pipeline & Clips, Clip Review, Channel Branding, Social • Publish and Copyrights & Channels; under **Help**, First Steps, How to Use and What's New; at the bottom, **Report a problem**, **Support the project**, **Clear cache** and the free disk space. **Collapse** leaves only the icons. **How to Use** explains each feature in more detail, with common questions and an example image in the interface language. Sections sit in a sidebar by category: **Start Here** (The interface, Curation, My segments, Channel Branding), **Studio Mode** (Webcam + Content, React, Podcast) and **After the Clip** (Clip Ratings, Clip Review, Publish). The **How it Works** button in the Pipeline, My segments, the gallery, Channel Branding, Clip Review, the Social tab and each layout's editor opens its section. **First Steps** keeps the setup (dependencies, AI model, checklist) and ends with a shortcut to Curation. **Clear cache** shows on the button how much space can be freed (from 100 MB) and, before you confirm, what goes and what stays. It removes only what no clip uses: review sources of clips no longer in Prontos or Exportados, old studio previews and leftovers from interrupted runs. The sources of the clips in the gallery and in Exportados, the open video's preview, final clips and exports stay. Cleanup also removes transcript/report JSON files unused for more than 30 days, old activity logs and Social website cache, keeping website logins and errors.log. The pipeline, applying a review and clearing the cache cannot run at the same time.
 
 When a review is applied, unedited phrases keep each word's real timing; in edited phrases and older sources, timing is estimated from each word's length.
 
-Whisper **Small** is used in all three modes, on the NVIDIA GPU when available and on the CPU otherwise. The first run may download the model.
+Whisper **Small** transcribes speech in every mode (in My segments, only the marked segments), on the NVIDIA GPU when available and on the CPU otherwise. The first run may download the model.
 
 ## Gallery and desktop
 
@@ -410,7 +423,9 @@ To select several clips without aiming at each checkbox, **Ctrl + click** anywhe
 
 In the gallery, deleting releases the players before removing the files. The result separates clips that were deleted, missing and locked; copies in `Cortes_Exportados` are kept.
 
-On desktop, **Download** opens the native "Save as" dialog and copies the clip to the chosen location. Bulk export still uses `Cortes_Exportados` and shows that folder in the result dialog. The Pix and PayPal support buttons are in the header and open their pages in the default browser.
+On desktop, **Download** opens the native "Save as" dialog and copies the clip to the chosen location. Bulk export still uses `Cortes_Exportados` and shows that folder in the result dialog. **Support the project**, in the sidebar, opens the support links (Pix, PayPal and Ko-fi) in the default browser.
+
+**Text to post**, on each clip, asks Ollama (the same model as curation) for a title, a description and hashtags based on what is said in the clip, in the stream's language and with the game terms from the advanced settings. It only runs when you click **Suggest with AI**, with generation stopped. The text is editable and saved with the clip; **Suggest again** replaces it and **Back to the previous text** undoes it.
 
 On desktop, "Open site" in the Social tab opens a separate WebView2 window of the same app; in the browser, it opens another tab. Sessions are stored in the local WebView2 profile, and these windows do not get the Python bridge of the main interface. The sites' file requests are intercepted through the WebView2 DevTools protocol (`Page.setInterceptFileChooserDialog`): the app opens its own picker in `Cortes_Exportados` and hands the file over with `DOM.setFileInputFiles`; if that fails, the Windows picker is used. The **Logged in** badge only checks the name of each site's session cookie, never its value.
 
@@ -430,7 +445,7 @@ Interface texts live in `frontend/src/i18n/` (`pt.js`, `en.js`); backend message
 
 Main routes: `POST /api/iniciar-pipeline`, `POST /api/stop-pipeline`, `GET /api/status`, `GET /api/clips`, `POST /api/gerar-preview`, `GET/POST /api/studio-config`, `POST /api/exportar-selecionados`, `POST /api/deletar-selecionados`, `GET /api/relatorios-curadoria/{nome}`, `GET/PUT/DELETE /api/marca`, `GET/PUT /api/marca/imagem`, `GET /api/ambiente`, `GET/PUT /api/social`, `GET/PUT /api/ia`, `GET/PUT /api/interface`, `GET /api/atualizacao/verificar`, `GET /api/atualizacao/status`, `POST /api/atualizacao/{baixar,cancelar,instalar}`.
 
-Pipeline parameters: `entrada`, `max_cortes`, `ignorar_inicio_segundos`, `modo_curadoria`, `termos_jogo`, `limite_amostras`, `idioma`, `foco`.
+Pipeline parameters: `entrada`, `max_cortes`, `ignorar_inicio_segundos`, `modo_curadoria` (`hibrido`, `contexto`, `picos` or `manual`), `trechos` (in manual mode: start, end and, when joining, each segment's `fonte`), `juntar`, `termos_jogo`, `limite_amostras`, `idioma`, `foco`.
 
 ## Diagnostics
 
@@ -440,7 +455,7 @@ The executable accepts `--self-test`: it checks imports, the frontend, the WebVi
 
 ## Code signing policy
 
-Official downloads are published in this repository's Releases and linked from [serialclip.pro](https://www.serialclip.pro/). Version 3.4.1 uses an Ed25519 signature for in-app updates; it does not have a Windows Authenticode signature. SignPath Foundation signing is being prepared and is not yet approved. See the [Code signing policy](.github/CODE_SIGNING.md) and the [application privacy policy](PRIVACY.md).
+Official downloads are published in this repository's Releases and linked from [serialclip.pro](https://www.serialclip.pro/). Version 3.5.0 uses an Ed25519 signature for in-app updates; it does not have a Windows Authenticode signature. SignPath Foundation signing is being prepared and is not yet approved. See the [Code signing policy](.github/CODE_SIGNING.md) and the [application privacy policy](PRIVACY.md).
 
 The manual [Installer validation workflow](.github/workflows/build-installer.yml) produces an unsigned test installer and build evidence from a `main` commit. It does not publish Releases or use the maintainer's private signing key.
 

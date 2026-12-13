@@ -4,6 +4,25 @@
 
 Notas das versões, da mais recente para a mais antiga. As entradas descrevem cada lançamento; para conhecer os recursos atuais e as instruções de uso, veja o [README em português](README.pt-BR.md).
 
+## Serial ClipPRO 3.5.0
+
+- **Meus trechos (novo modo, sem IA):** quando você já sabe o que quer, marque os trechos assistindo ao vídeo num player com linha do tempo (**Início aqui**, **Novo trecho aqui**) ou digite os tempos. Cada trecho, de 3 segundos a 3 minutos, vira um corte. O Ollama nem precisa estar aberto, e um vídeo sem áudio é aceito.
+- **Juntar trechos num corte só:** no Meus trechos, a chave **Juntar os trechos num vídeo só** emenda trechos de até 5 vídeos do computador, na ordem da lista, num corte de até 3 minutos. A pedido da comunidade.
+- **Editar Corte em três abas:** na Revisão de Cortes, o editor agora tem ① **Texto e título**, ② **Enquadramento** e ③ **Efeitos**. A prévia vertical monta o corte com o enquadramento e mostra o título e a legenda no estilo da Marca do Canal.
+- **Efeitos:** na aba ③, pare o vídeo no ponto e escolha **Velocidade** (0,5x a 4x), **Remover pedaço**, **Zoom de impacto**, **Tremor** ou uma transição (**Flash**, **Escurecer**, **Desfoque**). Cada efeito vira um bloco numa linha do tempo com a onda do áudio. Nos cortes juntados, linhas tracejadas marcam as emendas.
+- **Título no vídeo:** a IA da curadoria sugere uma frase para cada corte, que fica fixa durante o corte inteiro. Ligue em **Título nos cortes**, na Marca do Canal (vem desligado), e mude ou apague o título de cada corte na Revisão.
+- **Posição da legenda por corte:** na prévia vertical da Revisão, arraste a legenda para mudar a altura só daquele corte; **Voltar ao padrão da Marca** desfaz.
+- **Texto para publicar:** em cada corte da galeria, a IA sugere título, descrição e hashtags no idioma da live. O texto é editável, fica salvo com o corte e é copiado num clique.
+- **Ver em etapas:** um caminho guiado e opcional no Pipeline (Origem, Formato, Análise e Momentos). **Painel completo** volta à tela de sempre.
+- **Vídeo inteiro no corte vertical:** sem o Modo Estúdio, escolha entre **Preencher a tela** (como antes) e **Vídeo inteiro**, com fundo desfocado ou preto, sem cortar as laterais.
+- **Tempo estimado:** o Monitoramento mostra uma previsão para a sua máquina, a partir das últimas gerações nela, no lugar do Total registrado.
+- **Interface única:** a interface compacta, com a barra lateral, passa a ser a única; o layout clássico saiu.
+- **Relatar um problema:** um botão na barra lateral abre o formulário de problema do GitHub, com a versão do app já preenchida.
+- **Espaço livre no disco:** o fim da barra lateral mostra o espaço livre do disco dos cortes, em âmbar abaixo de 10 GB e em vermelho abaixo de 2 GB.
+- **Primeiros Passos:** o cartão do modelo de IA explica que o Ollama não pede conta e continua rodando na bandeja depois de fechar a janela.
+- **Vídeo de celular gravado em pé:** o Modo Estúdio agora considera a marca de rotação do arquivo e monta o enquadramento na orientação certa.
+- **Como Usar:** seção nova do Meus trechos, e as seções da Curadoria, Revisão de Cortes, Marca do Canal, Avaliação dos Cortes e Publicar refeitas com as telas de hoje. As imagens do guia não ficam mais presas numa versão antiga guardada pelo app.
+
 ## Serial ClipPRO 3.4.1
 
 - **Botão Link à vista em telas menores:** na interface de sempre, o seletor **Arquivo | Link** das Configurações não é mais cortado em janelas estreitas; sem espaço, ele desce para baixo do título.
