@@ -272,8 +272,9 @@ def aplicar(identificador, legendas, revisao, enquadramento=None, inicio=None, f
     from core.pipeline import validar_video
     dados = carregar(identificador)
     inicio, fim = limites(dados, inicio, fim)
-    lista = dados.get('efeitos', []) if efeitos is ... else efeitos
-    lista = efeitos_corte.validar(efeitos_corte.ajustar(lista, inicio, fim), inicio, fim)
+    # Guardados inteiros (core/efeitos.normalizar); no render, só os que cabem no intervalo atual.
+    salvos = efeitos_corte.normalizar(dados.get('efeitos', []) if efeitos is ... else efeitos, dados['duracao'])
+    lista = efeitos_corte.validar(efeitos_corte.ajustar(salvos, inicio, fim), inicio, fim)
     partes = efeitos_corte.pedacos(lista, inicio, fim)
     duracao = efeitos_corte.duracao_final(partes)
     opcoes_legenda = config_legenda()
@@ -347,5 +348,5 @@ def aplicar(identificador, legendas, revisao, enquadramento=None, inicio=None, f
         destino = Path(PASTA_DESTINO)/dados['nome']
         os.replace(video, destino)
         dados.update(legendas=legendas, config=config, revisao=revisao+1,
-                     inicio_corte=inicio, fim_corte=fim, titulo=titulo, altura_legenda=altura_legenda, efeitos=lista)
+                     inicio_corte=inicio, fim_corte=fim, titulo=titulo, altura_legenda=altura_legenda, efeitos=salvos)
         salvar_json(base/'dados.json', dados)

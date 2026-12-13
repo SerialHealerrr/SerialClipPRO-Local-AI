@@ -48,36 +48,49 @@ def ajustar(efeitos, inicio, fim):
     return ajustados
 
 
+def _conferir(efeito, inicio, fim):
+    """Um efeito conferido (tipo, tempos dentro de [inicio, fim], parâmetros); ValueError se não serve."""
+    tipo, a, b = efeito.get('tipo'), efeito.get('inicio'), efeito.get('fim')
+    if tipo not in TEMPO + CAMERA + TRANSICAO or not all(isinstance(t, (int, float)) and math.isfinite(t) for t in (a, b)):
+        raise ValueError(tr('efeitos.invalido'))
+    if b - a < DURACAO_MINIMA - 1e-6:
+        from core.interface import idioma
+        minimo = f'{DURACAO_MINIMA:g}'
+        raise ValueError(tr('efeitos.curto', minimo=minimo if idioma() == 'en' else minimo.replace('.', ',')))
+    if a < inicio - .01 or b > fim + .01:
+        raise ValueError(tr('efeitos.fora_do_corte'))
+    item = {'tipo': tipo, 'inicio': round(max(a, inicio), 3), 'fim': round(min(b, fim), 3)}
+    if tipo == 'velocidade':
+        if efeito.get('fator') not in FATORES:
+            raise ValueError(tr('efeitos.invalido'))
+        item['fator'] = float(efeito['fator'])
+    elif tipo == 'zoom':
+        if efeito.get('intensidade') not in ZOOM:
+            raise ValueError(tr('efeitos.invalido'))
+        item['intensidade'] = efeito['intensidade']
+    elif tipo == 'tremor':
+        if efeito.get('intensidade') not in TREMOR:
+            raise ValueError(tr('efeitos.invalido'))
+        item['intensidade'] = efeito['intensidade']
+    return item
+
+
+def normalizar(efeitos, duracao):
+    """A lista guardada na base: cada efeito conferido dentro do original inteiro, em ordem.
+
+    Fica guardada inteira, mesmo com efeitos fora do intervalo atual do corte: encurtar o corte na aba ① e
+    depois aumentar de novo traz os efeitos de volta. O render usa ``validar(ajustar(...))``.
+    """
+    if len(efeitos) > MAXIMO:
+        raise ValueError(tr('efeitos.muitos', maximo=MAXIMO))
+    return sorted((_conferir(e, 0, duracao) for e in efeitos), key=lambda e: (e['inicio'], e['fim']))
+
+
 def validar(efeitos, inicio, fim):
     """Lista conferida e em ordem; ValueError com a frase para a tela se algum efeito não serve."""
     if len(efeitos) > MAXIMO:
         raise ValueError(tr('efeitos.muitos', maximo=MAXIMO))
-    conferidos = []
-    for efeito in efeitos:
-        tipo, a, b = efeito.get('tipo'), efeito.get('inicio'), efeito.get('fim')
-        if tipo not in TEMPO + CAMERA + TRANSICAO or not all(isinstance(t, (int, float)) and math.isfinite(t) for t in (a, b)):
-            raise ValueError(tr('efeitos.invalido'))
-        if b - a < DURACAO_MINIMA - 1e-6:
-            from core.interface import idioma
-            minimo = f'{DURACAO_MINIMA:g}'
-            raise ValueError(tr('efeitos.curto', minimo=minimo if idioma() == 'en' else minimo.replace('.', ',')))
-        if a < inicio - .01 or b > fim + .01:
-            raise ValueError(tr('efeitos.fora_do_corte'))
-        item = {'tipo': tipo, 'inicio': round(max(a, inicio), 3), 'fim': round(min(b, fim), 3)}
-        if tipo == 'velocidade':
-            if efeito.get('fator') not in FATORES:
-                raise ValueError(tr('efeitos.invalido'))
-            item['fator'] = float(efeito['fator'])
-        elif tipo == 'zoom':
-            if efeito.get('intensidade') not in ZOOM:
-                raise ValueError(tr('efeitos.invalido'))
-            item['intensidade'] = efeito['intensidade']
-        elif tipo == 'tremor':
-            if efeito.get('intensidade') not in TREMOR:
-                raise ValueError(tr('efeitos.invalido'))
-            item['intensidade'] = efeito['intensidade']
-        conferidos.append(item)
-    conferidos.sort(key=lambda e: (e['inicio'], e['fim']))
+    conferidos = sorted((_conferir(e, inicio, fim) for e in efeitos), key=lambda e: (e['inicio'], e['fim']))
     tempo = [e for e in conferidos if e['tipo'] in TEMPO]
     for anterior, atual in zip(tempo, tempo[1:], strict=False):
         if atual['inicio'] < anterior['fim'] - 1e-6:

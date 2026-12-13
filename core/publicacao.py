@@ -109,16 +109,33 @@ def remover(nome):
         registro_log.aviso('arquivos', f'Texto da publicação não removido: {nome} ({erro})')
 
 
+def fala_mantida(legendas, inicio, fim, efeitos=()):
+    """O que se ouve no corte: as palavras dentro dos limites e fora dos pedaços tirados com Remover pedaço
+    (aba ③ da Revisão). Frase editada à mão, sem o tempo de cada palavra, usa os tempos estimados."""
+    from core import efeitos as efeitos_corte
+    from core.subtitles import palavras_da_frase
+    partes = efeitos_corte.pedacos(efeitos_corte.ajustar(list(efeitos), inicio, fim), inicio, fim)
+    frases = []
+    for grupo in legendas:
+        if not grupo.get('text', '').strip():
+            continue
+        palavras = palavras_da_frase(grupo, [grupo])
+        ouvidas = [p['word'] for p in palavras
+                   if any(a <= (p['start'] + p['end']) / 2 <= b for a, b, _ in partes)]
+        if ouvidas:
+            frases.append(' '.join(ouvidas).strip())
+    return ' '.join(frases)
+
+
 def fala_do_corte(nome):
-    """Fala dentro dos limites do corte (sem a margem da Revisão) e o título atual dele."""
+    """Fala que fica no corte (sem a margem da Revisão nem os pedaços removidos) e o título atual dele."""
     from core import review
     base = next((item['id'] for item in review.listar() if item['nome'] == nome and item['id']), None)
     if not base:
         raise ErroEsperado(tr('publicacao.sem_base'), 'arquivos')
     dados = review.carregar(base)
     inicio, fim = dados.get('inicio_corte', 0), dados.get('fim_corte', dados.get('duracao', 0))
-    fala = ' '.join(g['text'].strip() for g in dados.get('legendas', [])
-                    if g.get('end', 0) > inicio and g.get('start', 0) < fim and g.get('text', '').strip())
+    fala = fala_mantida(dados.get('legendas', []), inicio, fim, dados.get('efeitos') or [])
     return fala[:LIMITE_FALA], dados.get('titulo') or ''
 
 

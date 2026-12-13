@@ -138,6 +138,15 @@ class TextoPublicacaoTests(unittest.TestCase):
         with patch('core.review.listar', return_value=[{'nome': NOME, 'id': 'abc'}]), patch('core.review.carregar', return_value=dados):
             self.assertEqual(publicacao.fala_do_corte(NOME), ('primeira segunda', 'T'))
 
+    def test_pedaco_removido_na_aba_efeitos_sai_da_fala(self):
+        palavras = [{'start': 4.2, 'end': 4.8, 'word': 'isso'}, {'start': 5.0, 'end': 5.6, 'word': 'palavrão'},
+                    {'start': 5.8, 'end': 6.4, 'word': 'aqui'}]
+        dados = {'inicio_corte': 4.0, 'fim_corte': 10.0, 'titulo': '', 'efeitos': [
+            {'tipo': 'remover', 'inicio': 4.9, 'fim': 5.7}, {'tipo': 'zoom', 'inicio': 4.0, 'fim': 9.0, 'intensidade': 'leve'}],
+            'legendas': [{'start': 4.2, 'end': 6.4, 'text': 'isso palavrão aqui', 'palavras': palavras}]}
+        with patch('core.review.listar', return_value=[{'nome': NOME, 'id': 'abc'}]), patch('core.review.carregar', return_value=dados):
+            self.assertEqual(publicacao.fala_do_corte(NOME), ('isso aqui', ''))
+
     def test_excluir_o_corte_leva_o_texto_junto(self):
         publicacao.salvar(NOME, {'titulo': 'x', 'descricao': '', 'hashtags': []})
         publicacao.remover(NOME)

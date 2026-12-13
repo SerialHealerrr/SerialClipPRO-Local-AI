@@ -176,8 +176,16 @@ class EfeitosRenderRealTests(TestCase):
                 # Aplicar de novo sem mandar efeitos (só a legenda): a lista salva continua valendo.
                 review.aplicar(identificador, legendas, 1)
                 self.assertEqual(len(review.carregar(identificador)['efeitos']), 7)
+                # Corte encurtado para 10–14 s: o render usa só o que cabe (1 s + 3 s em 2x = 2,5 s), e a lista
+                # guardada fica inteira, para os efeitos voltarem se o corte aumentar de novo.
+                review.aplicar(identificador, legendas, 2, inicio=10., fim=14.)
+                probe = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration',
+                                        '-of', 'default=noprint_wrappers=1:nokey=1', str(finais/'corte.mp4')],
+                                       capture_output=True, text=True, check=True, timeout=20).stdout
+                self.assertAlmostEqual(float(probe), 2.5, delta=.2)
+                self.assertEqual(len(review.carregar(identificador)['efeitos']), 7)
                 # Tirar todos os efeitos devolve o corte inteiro.
-                review.aplicar(identificador, legendas, 2, efeitos=[])
+                review.aplicar(identificador, legendas, 3, inicio=10., fim=20., efeitos=[])
                 probe = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration',
                                         '-of', 'default=noprint_wrappers=1:nokey=1', str(finais/'corte.mp4')],
                                        capture_output=True, text=True, check=True, timeout=20).stdout

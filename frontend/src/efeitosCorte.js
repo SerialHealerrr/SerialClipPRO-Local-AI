@@ -105,3 +105,17 @@ export function ajustarEfeitos(efeitos, inicio, fim) {
     return ate - de >= DURACAO_MINIMA ? [{ ...e, inicio: de, fim: ate }] : [];
   });
 }
+
+/** ``problemaDosEfeitos`` da lista inteira guardada no corte (com efeitos fora do intervalo atual, que ficam
+ *  guardados para quando o corte aumentar): confere só os que valem agora, e o índice aponta na lista inteira. */
+export function problemaNoIntervalo(efeitos, inicio, fim) {
+  if (efeitos.length > MAXIMO) return { chave: 'muitos', indice: null };
+  const visiveis = [];
+  const indices = [];
+  efeitos.forEach((e, i) => {
+    const [ajustado] = ajustarEfeitos([e], inicio, fim);
+    if (ajustado) { visiveis.push(ajustado); indices.push(i); }
+  });
+  const problema = problemaDosEfeitos(visiveis, inicio, fim);
+  return problema && { ...problema, indice: problema.indice === null ? null : indices[problema.indice] };
+}

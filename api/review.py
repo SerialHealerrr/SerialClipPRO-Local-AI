@@ -142,7 +142,7 @@ def aplicar(identificador: str, payload: Edicao, tasks: BackgroundTasks):
         inicio, fim = review.limites(base, payload.inicio, payload.fim)
         # Efeitos conferidos antes de começar: a frase do problema volta na hora, sem render.
         lista = base.get('efeitos', []) if payload.efeitos is None else [e.model_dump(exclude_none=True) for e in payload.efeitos]
-        efeitos.validar(efeitos.ajustar(lista, inicio, fim), inicio, fim)
+        efeitos.validar(efeitos.ajustar(efeitos.normalizar(lista, base['duracao']), inicio, fim), inicio, fim)
     except ValueError as erro:
         raise HTTPException(422, str(erro)) from erro
     if not reservar_manutencao():

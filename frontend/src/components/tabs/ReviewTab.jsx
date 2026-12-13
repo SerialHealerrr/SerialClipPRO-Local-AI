@@ -13,7 +13,7 @@ import { TituloCompacto } from '../layout/TituloCompacto';
 import { ReviewCutRange } from './ReviewCutRange';
 import { useLargura, useTelaLarga } from '../studio/useEstudioHorizontal';
 import { ReviewEfeitos } from './ReviewEfeitos';
-import { ajustarEfeitos, duracaoFinal as duracaoComEfeitos, problemaDosEfeitos } from '../../efeitosCorte';
+import { ajustarEfeitos, duracaoFinal as duracaoComEfeitos, problemaNoIntervalo } from '../../efeitosCorte';
 
 function TempoLegenda({ label, value, onChange }) {
   const [draft, setDraft] = useState(null);
@@ -169,7 +169,7 @@ export function ReviewTab({ detalhesClips = {}, ordenarPorNota = false }) {
         setMessage(t('revisao.limitesInvalidos')); return;
       }
       const efeitos = ajustarEfeitos(corte.efeitos, corte.inicio_corte, corte.fim_corte);
-      const problema = problemaDosEfeitos(efeitos, corte.inicio_corte, corte.fim_corte);
+      const problema = problemaNoIntervalo(corte.efeitos, corte.inicio_corte, corte.fim_corte);
       if (problema) { setEtapa('efeitos'); setMessage(t(`revisao.efeitos.problemas.${problema.chave}`)); return; }
       const duracaoFinal = duracaoComEfeitos(efeitos, corte.inicio_corte, corte.fim_corte);
       // Reconsulta antes de confirmar: não usa um resumo que ficou antigo durante a edição.
@@ -179,7 +179,8 @@ export function ReviewTab({ detalhesClips = {}, ordenarPorNota = false }) {
       player.current?.pause();
       await apiFetch(`/revisao/clips/${corte.id}`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ revisao: corte.revisao, legendas: corte.legendas, inicio: corte.inicio_corte, fim: corte.fim_corte,
-          titulo: corte.titulo.trim(), altura_legenda: corte.altura_legenda, efeitos,
+          // A lista inteira: efeitos fora do intervalo atual ficam guardados e voltam se o corte aumentar.
+          titulo: corte.titulo.trim(), altura_legenda: corte.altura_legenda, efeitos: corte.efeitos,
           ...(enquadramentoAlterado && { enquadramento: enquadramentoParaConfig(enquadramento) }) }) });
       setBusy(true); setCorte(null); setMessage(t('revisao.iniciada'));
     } catch (e) { setMessage(e.message); }
@@ -247,7 +248,7 @@ export function ReviewTab({ detalhesClips = {}, ordenarPorNota = false }) {
         {/* Etapas do corte no topo: o vídeo e os limites ficam sempre à vista; embaixo troca só o painel.
             Os dois painéis continuam montados (escondidos), para não perder o que foi mexido. */}
         <EtapasCorte etapa={etapa} onEtapa={proxima => { if (proxima !== 'texto') player.current?.pause(); setEtapa(proxima); }}
-          enquadramentoAlterado={enquadramentoAlterado} totalEfeitos={corte.efeitos.length} />
+          enquadramentoAlterado={enquadramentoAlterado} totalEfeitos={ajustarEfeitos(corte.efeitos, corte.inicio_corte, corte.fim_corte).length} />
         <div className="flex flex-col gap-3">
           {/* Etapa Texto e título: um card só, com o título, a prévia vertical (o player do editor) e as legendas. */}
           <div id="etapa-texto" role="tabpanel" aria-labelledby="aba-etapa-texto" hidden={etapa !== 'texto'} className="min-w-0">

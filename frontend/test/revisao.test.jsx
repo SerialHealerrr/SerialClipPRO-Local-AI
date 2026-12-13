@@ -304,6 +304,18 @@ describe('Revisão de Cortes: edição', () => {
     expect(aplicados[0].efeitos).toEqual([{ tipo: 'velocidade', inicio: 16, fim: 20, fator: 2 }]);
   });
 
+  it('Efeitos fora do intervalo atual ficam guardados: vão inteiros no Aplicar e não contam no selo', async () => {
+    // O corte foi encurtado para 15–45 s depois de um zoom em 50 s: o zoom volta se o corte aumentar.
+    const foraDoCorte = { tipo: 'zoom', inicio: 50, fim: 51, intensidade: 'leve' };
+    const dentro = { tipo: 'flash', inicio: 20, fim: 20.4 };
+    const { aplicados } = backend({ corte: { ...CORTE, efeitos: [dentro, foraDoCorte] } });
+    const janela = await abrirCorte1();
+    expect(within(janela).getByRole('tab', { name: /Efeitos/ }).textContent).toContain('1');
+    fireEvent.click(within(janela).getByRole('button', { name: 'Aplicar Correções' }));
+    await waitFor(() => expect(aplicados).toHaveLength(1));
+    expect(aplicados[0].efeitos).toEqual([dentro, foraDoCorte]);
+  });
+
   it('Voltar sem mudança fecha direto, sem perguntar', async () => {
     backend();
     const ask = vi.fn(async () => true);

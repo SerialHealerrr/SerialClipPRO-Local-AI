@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { apiFetch } from '../../api';
 import { useI18n } from '../../i18n/useI18n';
 import { NavIcon } from '../icons/Icons';
-import { CAMERA, FATORES, INTENSIDADES, TEMPO, TRANSICAO, TREMOR, ajustarEfeitos, novoEfeito, previaNoTempo, problemaDosEfeitos } from '../../efeitosCorte';
+import { CAMERA, FATORES, INTENSIDADES, TEMPO, TRANSICAO, TREMOR, novoEfeito, previaNoTempo, problemaNoIntervalo } from '../../efeitosCorte';
 
 const botao = 'rounded-lg border px-2.5 py-1.5 text-xs font-bold focus-visible:outline-2 focus-visible:outline-cyan-400 disabled:opacity-40';
 const COR = {
@@ -63,7 +63,7 @@ export function ReviewEfeitos({ corte, mediaUrl, efeitos, onChange, visivel }) {
   const fim = corte.fim_corte;
   const duracao = fim - inicio;
   const previa = previaNoTempo(efeitos, agora, inicio, fim);
-  const problema = problemaDosEfeitos(ajustarEfeitos(efeitos, inicio, fim), inicio, fim);
+  const problema = problemaNoIntervalo(efeitos, inicio, fim);
   const selecionado = ativo !== null && ativo < efeitos.length ? efeitos[ativo] : null;
   const emendas = (corte.emendas || []).filter(emenda => emenda > inicio && emenda < fim);
 
