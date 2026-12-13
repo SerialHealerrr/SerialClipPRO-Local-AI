@@ -26,6 +26,17 @@ const SECOES = [
     duvidas: ['modos', 'demora', 'avaliacao', 'menosCortes', 'link', 'publicar'],
   },
   {
+    // Logo depois da Curadoria: o outro jeito de escolher os momentos, sem a IA.
+    id: 'trechos',
+    grupo: 'comecar',
+    etapas: [
+      { chave: 'marcar', cor: 'text-cyan-300 border-cyan-400/40 bg-cyan-400/10' },
+      { chave: 'juntar', cor: 'text-lime-300 border-lime-400/40 bg-lime-400/10' },
+      { chave: 'gerar', cor: 'text-fuchsia-300 border-fuchsia-400/40 bg-fuchsia-400/10' },
+    ],
+    duvidas: ['quando', 'juntar', 'link', 'amarelo', 'player', 'legenda', 'v360'],
+  },
+  {
     // Configurada antes de gerar, por isso fica em Começar.
     id: 'marca',
     grupo: 'comecar',

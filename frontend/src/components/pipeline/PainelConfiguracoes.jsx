@@ -99,7 +99,7 @@ export function PainelConfiguracoes({
   };
 
   const botaoComoFunciona = (
-    <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('clippro:como-usar', { detail: 'curadoria' }))}
+    <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('clippro:como-usar', { detail: marcaManual ? 'trechos' : 'curadoria' }))}
       className={`shrink-0 whitespace-nowrap rounded-full border border-cyan-400/50 px-2 py-0.5 text-[11px] font-bold text-cyan-300 hover:bg-cyan-950/40`}>
       ? {t('estudio.comoFuncionaPodcast')}
     </button>

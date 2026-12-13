@@ -868,6 +868,55 @@ export default {
         },
       },
     },
+    trechos: {
+      menu: 'Meus trechos',
+      imagem: 'Três partes da janela Meus trechos: o player com a linha do tempo e os trechos marcados; a chave Juntar os trechos num vídeo só ligada, com dois vídeos, a ordem da lista e a duração da montagem; e a linha do tempo da aba Efeitos com as emendas tracejadas.',
+      resumo: 'Para quando você já sabe quais momentos quer, ou o vídeo não tem fala que guie a IA (um passeio filmado, um gameplay sem narração). Você marca o início e o fim de cada trecho e cada um vira um corte vertical, com a legenda da fala, sem passar pela IA. Se quiser, junta os trechos, de um ou mais vídeos, num corte só.',
+      etapas: {
+        marcar: {
+          titulo: '① Marque os trechos',
+          texto: 'Em Seleção dos cortes, escolha Meus trechos e clique em Marcar trechos. Com um vídeo do computador, assista no player: pause no ponto certo e use Novo trecho aqui, Início aqui e Fim aqui. Também dá para digitar os tempos (1:02:30, 62:30 ou 45), com arquivo ou link. Cada trecho tem de 3 s a 3 min.',
+        },
+        juntar: {
+          titulo: '② Se quiser, junte num vídeo só',
+          texto: 'Ligue Juntar os trechos num vídeo só para emendar tudo num corte. Em Adicionar outro vídeo entram até 5 vídeos do computador: clique num vídeo para abri-lo no player e marcar os trechos dele. A ordem da lista é a ordem do corte (mude com ↑ ↓), e a duração da montagem aparece embaixo, até 3 min.',
+        },
+        gerar: {
+          titulo: '③ Gere e revise',
+          texto: 'Clique em Pronto e depois em Iniciar geração. Sem juntar, cada trecho vira um corte; juntando, sai um corte só. Na Revisão de Cortes, a aba ③ Efeitos mostra as emendas como linhas tracejadas: bons lugares para uma transição.',
+        },
+      },
+      duvidas: {
+        quando: {
+          pergunta: 'Quando usar Meus trechos em vez da IA?',
+          resposta: 'Quando você já sabe o que quer no corte, ou quando o vídeo não tem fala para a IA avaliar: um passeio filmado, um gameplay sem narração, uma apresentação. A IA não escolhe nada: sai exatamente o que você marcou.',
+        },
+        juntar: {
+          pergunta: 'Como juntar trechos de vários vídeos?',
+          resposta: 'Escolha o primeiro vídeo do computador, abra Marcar trechos e ligue Juntar os trechos num vídeo só. Em Adicionar outro vídeo, escolha os outros (até 5 no total). Clique em cada vídeo para abri-lo no player e marcar os trechos dele; cada trecho mostra de qual vídeo é. Arrume a ordem com ↑ ↓ e inicie. Vídeos de tamanho ou orientação diferentes seguem o tamanho do primeiro: os outros são ampliados até preencher a tela, cortando as sobras pelo centro.',
+        },
+        link: {
+          pergunta: 'Dá para juntar trechos de um link?',
+          resposta: 'Não: a junção funciona com vídeos do computador. Com um link da Twitch, Kick ou YouTube, os trechos continuam valendo, mas cada um vira um corte separado. O botão Abrir no VOD leva ao ponto do trecho no site, para conferir.',
+        },
+        amarelo: {
+          pergunta: 'Por que um trecho ficou amarelo?',
+          resposta: 'Ele tem algo para arrumar, e a frase ao lado diz o quê: um tempo num formato que o app não entende, o fim antes do início, menos de 3 s ou mais de 3 min, ou um trecho de outro vídeo com a junção desligada. O Iniciar só sai quando todos estão certos.',
+        },
+        player: {
+          pergunta: 'O vídeo não abre no player. E agora?',
+          resposta: 'Alguns formatos e codecs não tocam no player do app. Os trechos continuam valendo: escreva os tempos de início e fim nos campos, conferindo num player do computador.',
+        },
+        legenda: {
+          pergunta: 'O corte sai com legenda?',
+          resposta: 'Sai, se o trecho tem fala: o app transcreve só os trechos marcados. Sem fala, ou com um vídeo sem áudio, o corte sai sem legenda; numa montagem, o pedaço de um vídeo sem som fica em silêncio.',
+        },
+        v360: {
+          pergunta: 'Meu vídeo é 360°. Funciona?',
+          resposta: 'Reenquadre antes no programa da câmera (no Insta360 Studio, por exemplo) e exporte um MP4 comum. Depois use esse MP4 aqui.',
+        },
+      },
+    },
     marca: {
       menu: 'Marca do Canal',
       imagem: 'Três partes da aba Marca do Canal: à esquerda, o envio do PNG, a opção Aplicar marca aos cortes, a posição e os controles de tamanho; no meio, a simulação com a interface do TikTok desenhada, a logo "@seucanal" na divisão entre webcam e conteúdo e a legenda arrastada para o meio, livre dos botões; à direita, o Estilo da legenda com a chave Legenda nos cortes, as posições, as cores, o tamanho em 70% e as fontes.',

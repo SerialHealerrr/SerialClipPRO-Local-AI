@@ -21,4 +21,12 @@ describe('GuideTab', () => {
     expect(screen.getByRole('img').getAttribute('src')).toBe('/guia/interface.pt-BR.png');
     expect(screen.queryByText('Imagem de exemplo em breve.')).toBeNull();
   });
+
+  it('Meus trechos vem logo depois da Curadoria e abre pelo botão da seção', () => {
+    renderizar(<GuideTab secao={{ id: 'trechos' }} />);
+    expect(screen.getByRole('img').getAttribute('src')).toBe('/guia/trechos.pt-BR.png');
+    expect(screen.getByText('Como juntar trechos de vários vídeos?')).toBeTruthy();
+    const botoes = screen.getAllByRole('button').map(botao => botao.textContent);
+    expect(botoes.indexOf('Meus trechos')).toBe(botoes.indexOf('Curadoria') + 1);
+  });
 });

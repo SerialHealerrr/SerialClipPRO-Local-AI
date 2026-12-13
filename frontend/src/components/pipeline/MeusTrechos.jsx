@@ -104,7 +104,13 @@ export function MeusTrechos({ entrada, modoInput, trechos, setTrechos, carregand
   };
   const mostrarPlayer = (embutido ? visivel : aberto) && comPlayer;
   const conteudo = <>
-      <h3 id="titulo-meus-trechos" className="text-lg font-bold">{t('pipeline.manual.titulo')}</h3>
+      <div className="flex items-center gap-2">
+        <h3 id="titulo-meus-trechos" className="text-lg font-bold">{t('pipeline.manual.titulo')}</h3>
+        {/* Na janela, ela fecha antes: o Como Usar abre na página por trás. */}
+        <button type="button" onClick={() => { if (!embutido) setAberto(false); window.dispatchEvent(new CustomEvent('clippro:como-usar', { detail: 'trechos' })); }}
+          className="rounded-full border border-cyan-400/50 px-2 py-0.5 text-[11px] font-bold text-cyan-300 hover:bg-cyan-950/40 focus-visible:outline-2 focus-visible:outline-cyan-400">
+          ? {t('estudio.comoFuncionaPodcast')}</button>
+      </div>
       <p className="mt-1 text-sm leading-relaxed text-slate-300">
         {t('pipeline.manual.explicacao', { minimo: DURACAO_TRECHO.minimo, maximo: DURACAO_TRECHO.maximo / 60 })}
         {comPlayer && <> {t('pipeline.manual.player.explicacao')}</>}</p>

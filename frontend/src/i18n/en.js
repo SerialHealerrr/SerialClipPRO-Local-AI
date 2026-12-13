@@ -868,6 +868,55 @@ export default {
         },
       },
     },
+    trechos: {
+      menu: 'My segments',
+      imagem: 'Three parts of the My segments window: the player with the timeline and the marked segments; the Join the segments into one video switch turned on, with two videos, the list order and the montage length; and the Effects tab timeline with the dashed joins.',
+      resumo: 'For when you already know which moments you want, or the video has no speech to guide the AI (a filmed walkthrough, gameplay without commentary). You mark where each segment starts and ends, and each one becomes a vertical clip with subtitles from the speech, without the AI. If you want, you join the segments, from one or more videos, into a single clip.',
+      etapas: {
+        marcar: {
+          titulo: '① Mark the segments',
+          texto: 'In Clip selection, choose My segments and click Mark segments. With a video from your computer, watch it in the player: pause at the right spot and use New segment here, Start here and End here. You can also type the times (1:02:30, 62:30 or 45), with a file or a link. Each segment is 3 s to 3 min.',
+        },
+        juntar: {
+          titulo: '② If you want, join them into one video',
+          texto: 'Turn on Join the segments into one video to put everything into one clip. Add another video takes up to 5 videos from your computer: click a video to open it in the player and mark its segments. The list order is the clip order (change it with ↑ ↓), and the montage length shows below, up to 3 min.',
+        },
+        gerar: {
+          titulo: '③ Generate and review',
+          texto: 'Click Done and then Start Generation. Without joining, each segment becomes a clip; joined, you get a single clip. In Clip Review, the ③ Effects tab shows the joins as dashed lines: good spots for a transition.',
+        },
+      },
+      duvidas: {
+        quando: {
+          pergunta: 'When should I use My segments instead of the AI?',
+          resposta: 'When you already know what you want in the clip, or when the video has no speech for the AI to rate: a filmed walkthrough, gameplay without commentary, a presentation. The AI picks nothing: you get exactly what you marked.',
+        },
+        juntar: {
+          pergunta: 'How do I join segments from several videos?',
+          resposta: 'Choose the first video from your computer, open Mark segments and turn on Join the segments into one video. In Add another video, choose the others (up to 5 in total). Click each video to open it in the player and mark its segments; each segment shows which video it comes from. Set the order with ↑ ↓ and start. Videos with a different size or orientation follow the size of the first one: the others are enlarged to fill the screen, cropping the extra from the center.',
+        },
+        link: {
+          pergunta: 'Can I join segments from a link?',
+          resposta: 'No: joining works with videos from your computer. With a Twitch, Kick or YouTube link, the segments still work, but each one becomes a separate clip. The Open in VOD button takes you to that point on the site, to check it.',
+        },
+        amarelo: {
+          pergunta: 'Why did a segment turn yellow?',
+          resposta: 'It has something to fix, and the sentence next to it says what: a time in a format the app does not understand, the end before the start, less than 3 s or more than 3 min, or a segment from another video with joining turned off. Start only works when all of them are right.',
+        },
+        player: {
+          pergunta: 'The video does not open in the player. What now?',
+          resposta: 'Some formats and codecs do not play in the app player. The segments still work: type the start and end times in the fields, checking them in a player on your computer.',
+        },
+        legenda: {
+          pergunta: 'Does the clip come with subtitles?',
+          resposta: 'Yes, if the segment has speech: the app transcribes only the marked segments. With no speech, or a video without audio, the clip has no subtitles; in a montage, the piece from a silent video stays silent.',
+        },
+        v360: {
+          pergunta: 'My video is 360°. Does it work?',
+          resposta: 'Reframe it first in the camera software (Insta360 Studio, for example) and export a regular MP4. Then use that MP4 here.',
+        },
+      },
+    },
     marca: {
       menu: 'Channel Branding',
       imagem: 'Three parts of the Channel Branding tab: on the left, the PNG upload, the Apply branding to clips option, the position and the size controls; in the middle, the simulation with the TikTok interface drawn, the "@seucanal" logo on the split between webcam and content and the subtitle dragged to the middle, clear of the buttons; on the right, Subtitle style with the Subtitles in clips switch, the positions, colors, size at 70% and the fonts.',
