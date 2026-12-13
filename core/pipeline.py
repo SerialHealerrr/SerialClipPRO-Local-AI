@@ -342,7 +342,7 @@ def executar_pipeline_background(*args, **kwargs):
         return _executar_pipeline(*args, **kwargs)
 
 
-def _executar_pipeline(entrada: str, max_cortes: int, execucao=None, ignorar_inicio_segundos=600, modo_curadoria="picos", termos_jogo="", limite_amostras=40, idioma="pt", foco="", trechos=None):
+def _executar_pipeline(entrada: str, max_cortes: int, execucao=None, ignorar_inicio_segundos=600, modo_curadoria="picos", termos_jogo="", limite_amostras=40, idioma="pt", foco="", trechos=None, juntar=False):
     execucao = execucao or reservar_execucao()
     if execucao is None:
         raise RuntimeError(tr('pipeline.em_andamento'))
@@ -377,6 +377,18 @@ def _executar_pipeline(entrada: str, max_cortes: int, execucao=None, ignorar_ini
         # -------------------------------------------------------------
         # PASSO 1: Obtenção inteligente (Áudio leve para YT / CDN / Local)
         # -------------------------------------------------------------
+        emendas = None
+        if juntar and modo_curadoria == 'manual' and trechos:
+            # Juntar os trechos: a montagem vira a entrada, com um trecho só do começo ao fim; daqui em
+            # diante tudo segue como no Meus trechos de sempre.
+            from core import montagem
+            montagem.conferir(trechos, entrada)
+            atualizar_estado(tr('status.montando', total=len(trechos)), 1, 6)
+            destino = os.path.join(pasta_temp, 'montagem.mp4')
+            feita = montagem.montar(trechos, entrada, destino, executar_comando, execucao)
+            registro.atividade('pipeline', f"[Montagem] {len(trechos)} trecho(s) de {len(montagem.fontes(trechos, entrada))} "
+                               f"vídeo(s) juntados: {feita['duracao']:.1f}s, {feita['largura']}x{feita['altura']}.")
+            entrada, trechos, emendas = destino, [{'inicio': 0.0, 'fim': feita['duracao']}], feita['emendas']
         atualizar_estado(tr('status.passo1'), 1, 10)
         audio_analise_path, video_corte_fonte = _preparar_fontes(entrada, modo_curadoria, pasta_temp, execucao)
 
@@ -419,6 +431,8 @@ def _executar_pipeline(entrada: str, max_cortes: int, execucao=None, ignorar_ini
 
         for idx, corte in enumerate(cortes_validados):
             execucao.verificar()
+            if emendas:
+                corte['emendas'] = emendas
             pct = 50 + int(((idx + 1) / total_validos) * 45)
             atualizar_estado(tr('status.passo3', atual=idx+1, total=total_validos), 3, pct)
             

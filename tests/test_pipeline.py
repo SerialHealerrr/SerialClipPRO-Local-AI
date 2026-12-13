@@ -121,7 +121,7 @@ class PipelineTests(unittest.TestCase):
         self.addCleanup(encoders.redefinir)
 
     def simular(self, cpu_falha=False, cancelar=False, youtube=False, amd_disponivel=False, intel_disponivel=False, cortes=1,
-                medicao=MEDICAO_LOUDNORM, modo='picos', trechos=None):
+                medicao=MEDICAO_LOUDNORM, modo='picos', trechos=None, juntar=False):
         """Executa o pipeline com a curadoria simulada; FFmpeg e renderização passam por executar()."""
         with tempfile.TemporaryDirectory() as pasta, contextlib.ExitStack() as stack:
             root = Path(pasta)
@@ -180,8 +180,13 @@ class PipelineTests(unittest.TestCase):
             self.stream_youtube = stack.enter_context(
                 patch.object(pipeline, 'obter_stream_youtube', return_value=('audio-stream', 'video-stream')))
             entrada = 'https://youtube.com/watch?v=teste' if youtube else str(origem)
+            def montar(trechos, entrada, destino, *args, **kwargs):
+                Path(destino).write_bytes(b'montagem')
+                return {'duracao': 8.0, 'emendas': [3.0, 6.0], 'largura': 1920, 'altura': 1080}
+            self.montar = stack.enter_context(patch('core.montagem.montar', side_effect=montar))
             with contextlib.redirect_stdout(io.StringIO()):
-                pipeline.executar_pipeline_background(entrada, cortes, modo_curadoria=modo, trechos=trechos)
+                pipeline.executar_pipeline_background(entrada, cortes, modo_curadoria=modo, trechos=trechos, juntar=juntar)
+            self.bases = [json.loads(p.read_text(encoding='utf-8')) for p in (root / 'cache_revisao').glob('*/dados.json')]
             self.assertEqual(antigo.read_bytes(), b'preservar')
             self.assertEqual(list(cache.iterdir()), [])
             self.assertFalse(estado_pipeline['executando'])
@@ -276,6 +281,21 @@ class PipelineTests(unittest.TestCase):
         self.assertNotIn('Erro', estado['status'])
         self.simular(modo='picos')
         self.ollama.assert_called_once()
+
+    def test_juntar_monta_antes_e_segue_com_um_trecho_so(self):
+        trechos = [{'inicio': 10.0, 'fim': 13.0}, {'inicio': 2.0, 'fim': 5.0, 'fonte': 'C:/outro.mp4'}, {'inicio': 30.0, 'fim': 32.0}]
+        estado, _, _ = self.simular(modo='manual', trechos=trechos, juntar=True)
+        self.assertNotIn('Erro', estado['status'])
+        # A montagem recebe os trechos na ordem da lista; o pipeline segue com ela e um trecho do começo ao fim.
+        self.assertEqual(self.montar.call_args.args[0], trechos)
+        self.assertTrue(self.chamadas[0]['entrada'].endswith('montagem.mp4'))
+        self.assertEqual(self.chamadas[0]['trechos'], [{'inicio': 0.0, 'fim': 8.0}])
+        # As emendas ficam na base da Revisão.
+        self.assertEqual([b.get('emendas') for b in self.bases], [[3.0, 6.0]])
+        # Sem juntar, nada de montagem nem de emendas.
+        self.simular(modo='manual', trechos=[{'inicio': 10.0, 'fim': 40.0}])
+        self.montar.assert_not_called()
+        self.assertEqual([b.get('emendas') for b in self.bases], [None])
 
     def test_youtube_contexto_baixa_o_audio(self):
         self.simular(youtube=True, modo='contexto')

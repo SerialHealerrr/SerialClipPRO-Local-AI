@@ -54,7 +54,9 @@ def guardar(corte, nome, config, marca, largura, altura, sessao, execucao=None):
         salvar_json(base / 'dados.json', dict(id=identificador, sessao=sessao, nome=nome,
             duracao=corte['duracao'], config=config, marca=marca_salva, largura=largura,
             altura=altura, legendas=grupos, revisao=0,
-            titulo=texto_titulo((corte.get('curadoria') or {}).get('titulo'))))
+            titulo=texto_titulo((corte.get('curadoria') or {}).get('titulo')),
+            # Montagem (Juntar os trechos): onde um pedaço encontra o outro, para a aba ③ marcar.
+            **({'emendas': corte['emendas']} if corte.get('emendas') else {})))
         if corte.get('reserva_origem'):
             from core.review_margin import preparar
             from core.config import atualizar_estado, estado_pipeline, estado_lock
