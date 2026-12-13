@@ -92,6 +92,9 @@ brazilianportuguese.PreparacaoFalhou=A preparação não foi concluída. Consult
 english.PreparacaoFalhou=Setup did not finish. Check the diagnostics to find the step that failed.%nDiagnostics: %1%nYou can also resume with the "Prepare or repair Serial ClipPRO" shortcut in the Start menu.
 brazilianportuguese.FinalPendente=Os arquivos foram instalados, mas a preparação ainda está pendente.%nSe houver reinicialização pendente, reinicie o Windows. Depois use "Preparar ou reparar Serial ClipPRO" no menu Iniciar para concluir.
 english.FinalPendente=The files were installed, but setup is still pending.%nIf a restart is pending, restart Windows. Then use "Prepare or repair Serial ClipPRO" in the Start menu to finish.
+; Tela final com a preparação concluída: a IA roda no PC, pelo Ollama, sem conta (dúvida real de quem instalou).
+brazilianportuguese.DicaOllama=A IA do Serial ClipPRO roda no seu computador pelo Ollama: não pede conta, login nem chave, e não tem limite de uso. O Ollama continua na bandeja do Windows, perto do relógio, mesmo depois de fechar a janela dele.
+english.DicaOllama=Serial ClipPRO's AI runs on your computer through Ollama: no account, login or key, and no usage limit. Ollama stays in the Windows tray, near the clock, even after you close its window.
 
 [Types]
 Name: "personalizada"; Description: "{cm:TipoPersonalizada}"; Flags: iscustom
@@ -349,6 +352,13 @@ begin
     MostrarTamanhos;
   if (CurPageID = wpFinished) and not Ready then
     WizardForm.FinishedLabel.Caption := CustomMessage('FinalPendente');
+  if (CurPageID = wpFinished) and Ready then
+  begin
+    // A dica do Ollama vem depois do texto de conclusão; a caixa "Abrir" desce para não ficar por cima.
+    WizardForm.FinishedLabel.Caption := WizardForm.FinishedLabel.Caption + #13#10#13#10 + CustomMessage('DicaOllama');
+    WizardForm.AdjustLabelHeight(WizardForm.FinishedLabel);
+    WizardForm.RunList.Top := WizardForm.FinishedLabel.Top + WizardForm.FinishedLabel.Height + ScaleY(12);
+  end;
 end;
 
 function GetCustomSetupExitCode: Integer;

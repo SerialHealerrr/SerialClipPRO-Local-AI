@@ -19,7 +19,7 @@ Release notes, newest first. Entries describe each release; for current features
 - **Single interface:** the compact interface, with the sidebar, is now the only one; the classic layout is gone.
 - **Report a problem:** a sidebar button opens the GitHub problem form, with the app version already filled in.
 - **Free disk space:** the bottom of the sidebar shows the free space on the clips disk, in amber below 10 GB and red below 2 GB.
-- **First Steps:** the AI model card explains that Ollama needs no account and keeps running in the tray after you close its window.
+- **Ollama needs no account:** the AI model card, in First Steps, and the installer's last screen explain that Ollama needs no account and has no usage limit, and that it keeps running in the tray after you close its window.
 - **Phone videos recorded upright:** Studio Mode now takes the file's rotation tag into account and builds the framing in the right orientation.
 - **Phone videos in HDR or 10-bit:** videos recorded in HDR (HLG or PQ) or in 10 bits, common on recent phones, now become regular 8-bit video, with the colors adjusted. Before, the clip could fail on AMD graphics cards and not play in the app's player.
 - **How to Use:** a new My segments section, and the Curation, Clip Review, Channel Branding, Clip Ratings and Publish sections redone with today's screens. Guide images no longer get stuck on an old copy saved by the app.

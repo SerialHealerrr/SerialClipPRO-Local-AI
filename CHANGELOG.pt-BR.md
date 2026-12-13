@@ -19,7 +19,7 @@ Notas das versões, da mais recente para a mais antiga. As entradas descrevem ca
 - **Interface única:** a interface compacta, com a barra lateral, passa a ser a única; o layout clássico saiu.
 - **Relatar um problema:** um botão na barra lateral abre o formulário de problema do GitHub, com a versão do app já preenchida.
 - **Espaço livre no disco:** o fim da barra lateral mostra o espaço livre do disco dos cortes, em âmbar abaixo de 10 GB e em vermelho abaixo de 2 GB.
-- **Primeiros Passos:** o cartão do modelo de IA explica que o Ollama não pede conta e continua rodando na bandeja depois de fechar a janela.
+- **Ollama sem conta:** o cartão do modelo de IA, em Primeiros Passos, e a tela final do instalador explicam que o Ollama não pede conta nem tem limite de uso, e que continua rodando na bandeja depois de fechar a janela.
 - **Vídeo de celular gravado em pé:** o Modo Estúdio agora considera a marca de rotação do arquivo e monta o enquadramento na orientação certa.
 - **Vídeo de celular em HDR ou 10 bits:** vídeos gravados em HDR (HLG ou PQ) ou em 10 bits, comuns nos celulares recentes, agora viram vídeo comum de 8 bits, com as cores ajustadas. Antes, o corte podia falhar em placas de vídeo AMD e não tocar no player do app.
 - **Como Usar:** seção nova do Meus trechos, e as seções da Curadoria, Revisão de Cortes, Marca do Canal, Avaliação dos Cortes e Publicar refeitas com as telas de hoje. As imagens do guia não ficam mais presas numa versão antiga guardada pelo app.
