@@ -1074,7 +1074,7 @@ export default {
     },
     publicar: {
       menu: 'Publicar',
-      imagem: 'Três partes da publicação: à esquerda, a aba Social com os passos e os cartões das plataformas (o YouTube com o selo Logado); à direita, a janela de um site com o botão de enviar; por cima, o seletor de arquivos aberto em Cortes_Exportados com três cortes.',
+      imagem: 'Três partes da publicação: em cima à esquerda, a barra da galeria com dois cortes marcados e Exportar Selecionados; embaixo, a aba Social com os passos e os cartões das plataformas (o YouTube com o selo Logado); à direita, a janela de um site com o botão de enviar; por cima, o seletor de arquivos aberto em Cortes_Exportados com três cortes.',
       resumo: 'Os cortes são publicados nos sites oficiais, numa janela do próprio app. Você entra na conta uma vez, o login fica salvo, e no envio o seletor de arquivos já abre na pasta dos cortes exportados. O app nunca publica sozinho nem pede a sua senha.',
       etapas: {
         exportar: {

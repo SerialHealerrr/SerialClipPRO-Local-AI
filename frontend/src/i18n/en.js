@@ -1074,7 +1074,7 @@ export default {
     },
     publicar: {
       menu: 'Publish',
-      imagem: 'Three parts of publishing: on the left, the Social tab with the steps and the platform cards (YouTube with the Logged in badge); on the right, a site window with the upload button; on top, the file picker open in Cortes_Exportados with three clips.',
+      imagem: 'Three parts of publishing: top left, the gallery bar with two clips selected and Export Selected; below it, the Social tab with the steps and the platform cards (YouTube with the Logged in badge); on the right, a site window with the upload button; on top, the file picker open in Cortes_Exportados with three clips.',
       resumo: 'Clips are published on the official sites, in a window inside the app. You sign in once, the login is saved, and when you upload, the file picker already opens in the exported clips folder. The app never publishes on its own or asks for your password.',
       etapas: {
         exportar: {
