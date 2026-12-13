@@ -5,10 +5,29 @@ import unittest
 from pathlib import Path
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from api.media import MediaFiles, MediaResponse
+from api.media import InterfaceFiles, MediaFiles, MediaResponse
 
 
 class MediaTests(unittest.TestCase):
+    def test_interface_confere_antes_de_reusar_menos_os_assets_com_hash(self):
+        with tempfile.TemporaryDirectory() as folder:
+            Path(folder, 'index.html').write_text('<p>app</p>')
+            Path(folder, 'guia').mkdir()
+            Path(folder, 'guia', 'revisao.en.png').write_bytes(b'png')
+            Path(folder, 'assets').mkdir()
+            Path(folder, 'assets', 'index-abc123.js').write_text('js')
+            app = FastAPI()
+            app.mount('/', InterfaceFiles(directory=folder, html=True))
+            client = TestClient(app)
+            imagem = client.get('/guia/revisao.en.png')
+            self.assertEqual(imagem.headers['cache-control'], 'no-cache')
+            self.assertEqual(client.get('/').headers['cache-control'], 'no-cache')
+            # Ao conferir, a imagem que não mudou volta como 304, ainda com o mesmo aviso.
+            igual = client.get('/guia/revisao.en.png', headers={'If-None-Match': imagem.headers['etag']})
+            self.assertEqual(igual.status_code, 304)
+            self.assertEqual(igual.headers['cache-control'], 'no-cache')
+            self.assertIn('immutable', client.get('/assets/index-abc123.js').headers['cache-control'])
+
     def test_ranges_head_and_paths(self):
         with tempfile.TemporaryDirectory() as folder:
             Path(folder, 'clip.mp4').write_bytes(b'0123456789')

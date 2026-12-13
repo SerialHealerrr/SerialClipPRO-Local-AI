@@ -78,6 +78,20 @@ class MediaResponse(FileResponse):
         await send({'type': 'http.response.body', 'body': b'', 'more_body': False})
 
 
+class InterfaceFiles(StaticFiles):
+    """A interface montada (frontend/dist). Os arquivos de assets/ têm o hash no nome e podem ficar guardados;
+    o resto (index.html, as imagens do Como Usar) muda sem mudar de nome, então o navegador confere antes de reusar
+    (304 quando nada mudou). Sem isso o WebView guardava por dias uma imagem trocada numa atualização."""
+
+    async def get_response(self, path, scope):
+        resposta = await super().get_response(path, scope)
+        if path.replace('\\', '/').startswith('assets/'):
+            resposta.headers['Cache-Control'] = 'public, max-age=31536000, immutable'
+        else:
+            resposta.headers['Cache-Control'] = 'no-cache'
+        return resposta
+
+
 class MediaFiles(StaticFiles):
     def file_response(self, full_path, stat_result, scope, status_code=200):
         return MediaResponse(full_path, stat_result=stat_result, status_code=status_code,

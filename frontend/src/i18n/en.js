@@ -1013,30 +1013,30 @@ export default {
     },
     revisao: {
       menu: 'Clip Review',
-      imagem: 'Three parts of Clip Review: on the left, a clip in the list with the Review clip button; in the middle, the editor with the original video, the bar with the clip start and end in the Reference preview and the subtitle for the current line highlighted; in the corner, the Apply review confirmation with the chosen range.',
-      resumo: 'Adjust the start and end, correct subtitles and review framing for each clip. The app regenerates only the selected range, keeping the saved branding and using the current subtitle settings.',
+      imagem: 'The three tabs of the clip editor: ① Text and title, with the subtitles, the title and the vertical preview with the start and end bar; ② Framing, with the people areas in Podcast; ③ Effects, with a zoom and a flash on the timeline and the library beside it; and the Apply review confirmation.',
+      resumo: 'Adjust each clip after it is done, in three tabs: the text and timing, the framing and the effects. When you apply, the app renders only that clip again, with the saved branding and the current subtitle settings.',
       etapas: {
-        corte: {
-          titulo: '① Pick the clip',
-          texto: 'Open the Clip Review tab. Saved clips show up in the same order as the gallery; Show also lists the ones that are only in Exports. Click Review clip on the clip you want to fix.',
+        texto: {
+          titulo: '① Text and title',
+          texto: 'In Clip Review, click Review clip. In this tab you fix the text and timing of each subtitle (the current line is highlighted), write the title and, in the vertical preview, drag the subtitle to change its height in this clip only. In the bar under the preview, drag the handles to change the start and end.',
         },
-        corrigir: {
-          titulo: '② Adjust start and end, and fix the subtitles',
-          texto: 'In the Reference preview, drag the bar handles or type the times to change the start and end. New clips have up to 15 extra seconds on each side. In the list, the subtitle for the current line is highlighted: fix the text and set the timing with Start or End at current position.',
+        enquadramento: {
+          titulo: '② Framing',
+          texto: 'Adjusts the webcam or the people in this clip only, for example when the webcam moved mid-stream. Pick the layout, move the areas in the preview or turn the webcam off in this clip. The Studio Mode default doesn\'t change, and Undo changes goes back to the original.',
         },
-        aplicar: {
-          titulo: '③ Apply',
-          texto: 'Click Apply Corrections. The confirmation shows the range and the subtitle appearance; once you confirm, the app renders only the chosen stretch again, with subtitles at the new timings and the framing recalculated. The saved video is replaced; export again to update an exported copy.',
+        efeitos: {
+          titulo: '③ Effects and apply',
+          texto: 'Pause the video at the spot and pick an effect in the library: speed, remove part, zoom, shake or a transition. The block shows on the timeline; click it to adjust its start and end or delete it. At the end, Apply Corrections renders the clip again and replaces the saved video.',
         },
       },
       duvidas: {
         exportado: {
-          pergunta: 'I fixed the subtitle, but the exported file is still the same.',
+          pergunta: 'I fixed the clip, but the exported file is still the same.',
           resposta: 'The review only replaces the video saved in the gallery; exported copies don\'t change, so nothing is overwritten without you knowing. After applying, select the clip in the gallery and export it again.',
         },
         semBase: {
           pergunta: 'The clip shows "Base unavailable". Why?',
-          resposta: 'To review, the app keeps the original segment of each clip. Clips made before this feature don\'t have it: they stay in the gallery and can be exported, but subtitles can\'t be reapplied to them.',
+          resposta: 'To review, the app keeps the original segment of each clip. Clips made before this feature don\'t have it: they stay in the gallery and can be exported, but they can\'t be reviewed.',
         },
         tempos: {
           pergunta: 'How do I set a subtitle\'s timing?',
@@ -1046,13 +1046,17 @@ export default {
           pergunta: 'Can I make the clip longer than the AI chose?',
           resposta: 'Yes, up to 15 seconds before the start and 15 after the end: new clips already keep that extra stretch. Clips from earlier versions can only be adjusted within what was already saved. To shorten it, the only limit is that the start stays before the end.',
         },
-        previa: {
-          pergunta: 'The subtitle over the video in the editor doesn\'t look like the clip\'s.',
-          resposta: 'It\'s only a preview so you know which line is playing. In the rendered clip, subtitles come out in the usual style.',
+        titulo: {
+          pergunta: 'How do I change the clip title?',
+          resposta: 'In the ① Text and title tab, under Title on video. The curation AI suggests one; clear it for the clip to have no title. The title only shows if it is turned on in Channel Branding, where its height, color and size are set too.',
         },
-        enquadramento: {
-          pergunta: 'Can I change the framing of just this clip?',
-          resposta: 'Yes. Framing for this clip adjusts the webcam in that clip only, for example when it moved mid-stream. The default Studio Mode framing doesn\'t change, and Undo changes goes back to the original.',
+        previa: {
+          pergunta: 'Is the effects preview the same as the final clip?',
+          resposta: 'It is a quick preview on the original landscape video, so you can see the moment and the effect. The vertical framing, the subtitles and the exact result come out when you apply.',
+        },
+        emendas: {
+          pergunta: 'What are the dashed lines in the Effects tab?',
+          resposta: 'They show in clips made with Join the segments into one video, in My segments: they mark where one segment meets the next. They are good spots for a transition, like Flash or Blur.',
         },
         espera: {
           pergunta: 'Can I generate other clips while the review renders?',

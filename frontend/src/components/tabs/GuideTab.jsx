@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/useI18n';
+import { version } from '../../../../version.json';
 
 // Como usar: uma seção por recurso, com texto, imagem de exemplo e dúvidas comuns.
 // Novas seções entram em SECOES (no grupo certo) e ganham as chaves guia.<id>.* nos dicionários.
@@ -93,11 +94,11 @@ const SECOES = [
     id: 'revisao',
     grupo: 'depois',
     etapas: [
-      { chave: 'corte', cor: 'text-cyan-300 border-cyan-400/40 bg-cyan-400/10' },
-      { chave: 'corrigir', cor: 'text-lime-300 border-lime-400/40 bg-lime-400/10' },
-      { chave: 'aplicar', cor: 'text-fuchsia-300 border-fuchsia-400/40 bg-fuchsia-400/10' },
+      { chave: 'texto', cor: 'text-cyan-300 border-cyan-400/40 bg-cyan-400/10' },
+      { chave: 'enquadramento', cor: 'text-lime-300 border-lime-400/40 bg-lime-400/10' },
+      { chave: 'efeitos', cor: 'text-fuchsia-300 border-fuchsia-400/40 bg-fuchsia-400/10' },
     ],
-    duvidas: ['exportado', 'semBase', 'tempos', 'limites', 'previa', 'enquadramento', 'espera'],
+    duvidas: ['exportado', 'semBase', 'tempos', 'limites', 'titulo', 'previa', 'emendas', 'espera'],
   },
   {
     id: 'publicar',
@@ -143,7 +144,8 @@ export function GuideTab({ secao }) {
     return () => window.removeEventListener('keydown', fechar);
   }, [ampliada]);
 
-  const imagem = `/guia/${id}.${idioma}.png`;
+  // A versão na URL faz quem atualizou o app buscar a imagem nova, mesmo com a antiga guardada no navegador.
+  const imagem = `/guia/${id}.${idioma}.png?v=${version}`;
   // Seção nova cuja imagem ainda não foi gerada: um aviso no lugar, sem ícone de imagem quebrada.
   // Guarda qual imagem falhou: ao trocar de seção ou de idioma, a nova imagem é tentada sozinha.
   const [imagemQuebrada, setImagemQuebrada] = useState(null);

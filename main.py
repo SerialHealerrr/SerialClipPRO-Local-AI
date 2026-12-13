@@ -4,8 +4,7 @@ import webbrowser
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
-from fastapi.staticfiles import StaticFiles
-from api.media import MediaFiles
+from api.media import InterfaceFiles, MediaFiles
 from api.origem import SoDaInterface
 
 from core.config import BASE_DIR, PASTA_DESTINO, PASTA_EXPORTADOS, PASTA_TEMP
@@ -87,7 +86,7 @@ app.include_router(estimativa_router, prefix="/api")
 # API and media routes take precedence over the built React interface.
 frontend_dist = BASE_DIR / "frontend" / "dist"
 if frontend_dist.is_dir():
-    app.mount("/", StaticFiles(directory=str(frontend_dist), html=True), name="frontend")
+    app.mount("/", InterfaceFiles(directory=str(frontend_dist), html=True), name="frontend")
 
 def run():
     import uvicorn

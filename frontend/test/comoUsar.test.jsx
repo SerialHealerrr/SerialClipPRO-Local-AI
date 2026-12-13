@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { GuideTab } from '../src/components/tabs/GuideTab';
 import { renderizar } from './telas';
+import { version } from '../../version.json';
 
 // Como Usar: uma seção cuja imagem ainda não existe mostra um aviso no lugar; a seção seguinte volta
 // a mostrar a própria imagem, sem herdar o aviso.
@@ -18,13 +19,13 @@ describe('GuideTab', () => {
     expect(screen.queryByRole('img')).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: 'A interface' }));
-    expect(screen.getByRole('img').getAttribute('src')).toBe('/guia/interface.pt-BR.png');
+    expect(screen.getByRole('img').getAttribute('src')).toBe(`/guia/interface.pt-BR.png?v=${version}`);
     expect(screen.queryByText('Imagem de exemplo em breve.')).toBeNull();
   });
 
   it('Meus trechos vem logo depois da Curadoria e abre pelo botão da seção', () => {
     renderizar(<GuideTab secao={{ id: 'trechos' }} />);
-    expect(screen.getByRole('img').getAttribute('src')).toBe('/guia/trechos.pt-BR.png');
+    expect(screen.getByRole('img').getAttribute('src')).toBe(`/guia/trechos.pt-BR.png?v=${version}`);
     expect(screen.getByText('Como juntar trechos de vários vídeos?')).toBeTruthy();
     const botoes = screen.getAllByRole('button').map(botao => botao.textContent);
     expect(botoes.indexOf('Meus trechos')).toBe(botoes.indexOf('Curadoria') + 1);

@@ -1013,30 +1013,30 @@ export default {
     },
     revisao: {
       menu: 'Revisão de Cortes',
-      imagem: 'Três partes da Revisão de Cortes: à esquerda, um corte na lista com o botão Revisar corte; no centro, o editor com o vídeo original, a barra com o início e o fim do corte na Prévia de apoio e a legenda da fala atual em destaque; no canto, a confirmação de Aplicar revisão com o intervalo escolhido.',
-      resumo: 'Ajuste o início e o fim, corrija legendas e revise o enquadramento de cada corte. O app gera novamente apenas o intervalo selecionado, mantendo a marca salva e usando as escolhas atuais de legenda.',
+      imagem: 'As três abas do editor de um corte: ① Texto e título, com as legendas, o título e a prévia vertical com a barra do início e do fim; ② Enquadramento, com as áreas das pessoas no Podcast; ③ Efeitos, com um zoom e um flash na linha do tempo e a biblioteca ao lado; e a confirmação de Aplicar revisão.',
+      resumo: 'Ajuste cada corte depois de pronto, em três abas: o texto e os tempos, o enquadramento e os efeitos. Ao aplicar, o app gera de novo só esse corte, com a marca salva e as escolhas atuais de legenda.',
       etapas: {
-        corte: {
-          titulo: '① Escolha o corte',
-          texto: 'Abra a aba Revisão de Cortes. Os cortes salvos aparecem na mesma ordem da galeria; em Exibir dá para ver também os que estão só em Exportados. Clique em Revisar corte no corte que quer corrigir.',
+        texto: {
+          titulo: '① Texto e título',
+          texto: 'Na Revisão de Cortes, clique em Revisar corte. Nesta aba você corrige o texto e os tempos de cada legenda (a da fala atual fica em destaque), escreve o título e, na prévia vertical, arrasta a legenda para mudar a altura só neste corte. Na barra embaixo da prévia, arraste as alças para mudar o início e o fim.',
         },
-        corrigir: {
-          titulo: '② Ajuste início e fim e corrija as legendas',
-          texto: 'Na Prévia de apoio, arraste as alças da barra ou digite os tempos para mudar o início e o fim. Cortes novos têm até 15 s a mais de cada lado. Na lista, a legenda da fala atual fica em destaque: corrija o texto e acerte os tempos com Início ou Fim na posição atual.',
+        enquadramento: {
+          titulo: '② Enquadramento',
+          texto: 'Ajusta a webcam ou as pessoas só neste corte, por exemplo quando a webcam mudou de lugar no meio da live. Escolha o layout, mova as áreas na prévia ou desligue a webcam neste corte. O padrão do Modo Estúdio não muda, e Desfazer ajustes volta ao original.',
         },
-        aplicar: {
-          titulo: '③ Aplique',
-          texto: 'Clique em Aplicar Correções. A confirmação mostra o intervalo e a aparência da legenda; ao confirmar, o app gera de novo só o trecho escolhido, com as legendas nos novos tempos e o enquadramento recalculado. O vídeo salvo é substituído; exporte de novo para atualizar uma cópia exportada.',
+        efeitos: {
+          titulo: '③ Efeitos e aplicar',
+          texto: 'Pare o vídeo no ponto e escolha um efeito na biblioteca: velocidade, remover pedaço, zoom, tremor ou uma transição. O bloco aparece na linha do tempo; clique nele para ajustar o começo e o fim ou excluir. No fim, Aplicar Correções gera o corte de novo e substitui o vídeo salvo.',
         },
       },
       duvidas: {
         exportado: {
-          pergunta: 'Corrigi a legenda, mas o arquivo exportado continua igual.',
+          pergunta: 'Corrigi o corte, mas o arquivo exportado continua igual.',
           resposta: 'A revisão troca só o vídeo salvo na galeria; as cópias exportadas não mudam, para nada ser sobrescrito sem você saber. Depois de aplicar, selecione o corte na galeria e exporte de novo.',
         },
         semBase: {
           pergunta: 'O corte aparece com "Base indisponível". Por quê?',
-          resposta: 'Para revisar, o app guarda o trecho original de cada corte. Cortes feitos antes desse recurso não têm esse trecho: continuam na galeria e podem ser exportados, mas não dá para reaplicar legendas neles.',
+          resposta: 'Para revisar, o app guarda o trecho original de cada corte. Cortes feitos antes desse recurso não têm esse trecho: continuam na galeria e podem ser exportados, mas não dá para revisá-los.',
         },
         tempos: {
           pergunta: 'Como acerto o tempo de uma legenda?',
@@ -1046,13 +1046,17 @@ export default {
           pergunta: 'Posso deixar o corte mais longo do que a IA escolheu?',
           resposta: 'Pode, até 15 segundos antes do início e 15 depois do fim: os cortes novos já guardam esse trecho a mais. Cortes de versões anteriores só podem ser ajustados dentro do que já estava salvo. Para encurtar, não há limite além de o início ficar antes do fim.',
         },
-        previa: {
-          pergunta: 'A legenda sobre o vídeo no editor não tem o visual do corte.',
-          resposta: 'Ela é só uma prévia para você saber qual fala está tocando. No corte gerado, a legenda sai com o estilo de sempre.',
+        titulo: {
+          pergunta: 'Como mudo o título do corte?',
+          resposta: 'Na aba ① Texto e título, em Título no vídeo. A IA da curadoria sugere um; apague para o corte sair sem título. O título só aparece se estiver ligado na Marca do Canal, onde também ficam a altura, a cor e o tamanho.',
         },
-        enquadramento: {
-          pergunta: 'Posso mudar o enquadramento só desse corte?',
-          resposta: 'Pode. Em Enquadramento deste corte você ajusta a webcam só nele, por exemplo quando ela mudou de lugar no meio da live. O enquadramento padrão do Modo Estúdio não muda, e Desfazer ajustes volta ao original.',
+        previa: {
+          pergunta: 'A prévia dos efeitos é igual ao corte final?',
+          resposta: 'É uma prévia rápida, no vídeo original deitado, para você ver o momento e o efeito. O enquadramento vertical, a legenda e o resultado exato saem no Aplicar.',
+        },
+        emendas: {
+          pergunta: 'O que são as linhas tracejadas na aba Efeitos?',
+          resposta: 'Aparecem em cortes feitos com Juntar os trechos num vídeo só, no Meus trechos: marcam onde um trecho encontra o outro. São bons lugares para uma transição, como Flash ou Desfoque.',
         },
         espera: {
           pergunta: 'Posso gerar outros cortes enquanto a revisão renderiza?',
