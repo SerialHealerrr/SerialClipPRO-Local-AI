@@ -49,7 +49,7 @@ Acesse **Releases**, neste repositório, e baixe o instalador anexado à versão
 - Permite ajustar o enquadramento da webcam e escolher qual parte do conteúdo entra no corte vertical.
 - Enquadramento **Podcast** para podcasts e entrevistas com várias câmeras: cada corte alterna sozinho entre tela dividida (duas pessoas) e close.
 - Oferece uma galeria para revisar, baixar, exportar e excluir cortes, com a nota da IA e o **Texto para publicar** (título, descrição e hashtags sugeridos).
-- Permite revisar cada corte em três abas: texto e título, enquadramento e **efeitos** (velocidade, remover pedaço, zoom, tremor e transições).
+- Permite revisar cada corte em três abas: texto e título, enquadramento e **efeitos** (velocidade e rampa de velocidade, remover pedaço, replay, congelar, zoom, tremor e transições).
 - Reúne atalhos para acessar as plataformas e publicar manualmente.
 - Interface em português ou inglês, e atualização pelo próprio app quando você quiser.
 
@@ -114,7 +114,7 @@ Os detalhes técnicos estão em [Estúdio e marca](#estúdio-e-marca).
 ## Novidades da versão 3.5.0
 
 - **Meus trechos:** marque os trechos assistindo ao vídeo, sem IA, e junte trechos de até 5 vídeos num corte só (até 3 minutos).
-- **Efeitos na Revisão:** a aba ③ Efeitos traz velocidade, remover pedaço, zoom de impacto, tremor e transições, numa linha do tempo com a onda do áudio.
+- **Efeitos na Revisão:** a aba ③ Efeitos traz velocidade, rampa de velocidade, remover pedaço, replay, congelar, zoom de impacto, tremor e transições, numa linha do tempo com a onda do áudio.
 - **Título no vídeo:** a IA sugere uma frase para cada corte; ligue na Marca do Canal e ajuste na Revisão.
 - **Editar Corte em três abas:** texto e título, enquadramento e efeitos, com uma prévia vertical que mostra o título e a legenda como no corte.
 - **Texto para publicar:** título, descrição e hashtags sugeridos pela IA, na galeria.
@@ -404,7 +404,7 @@ A aba **Revisão de Cortes** abre os cortes com base disponível. **Revisar cort
 
 - **① Texto e título:** a lista de legendas, com início e fim em segundos, **Início/Fim na posição atual** e **Ouvir trecho**; é possível corrigir texto, adicionar ou excluir legendas, e os tempos devem estar em ordem e sem sobreposição. O campo **Título no vídeo** traz a sugestão da IA (até 70 caracteres; vazio, o corte sai sem título). A prévia vertical monta o corte com o enquadramento e mostra o título e a legenda no estilo da Marca do Canal; arraste a legenda nela para mudar a altura só neste corte (**Voltar ao padrão da Marca** desfaz). A barra embaixo da prévia muda o início e o fim do corte: arraste as alças, digite os tempos ou use as setas de 0,1 s. Cortes novos guardam até 15 segundos antes e depois do intervalo escolhido; cortes antigos ficam limitados ao material já guardado. **Restaurar limites iniciais** volta à escolha original.
 - **② Enquadramento:** o mesmo editor do Modo Estúdio sobre o original daquele corte: ligue ou desligue a webcam, escolha o layout, mova ou redimensione as áreas e mude a posição do conteúdo. A mudança vale só para aquele corte e fica salva na base de revisão dele depois de uma renderização válida; o padrão do Modo Estúdio não muda.
-- **③ Efeitos:** pare o vídeo no ponto e escolha na biblioteca: **Velocidade** (0,5x a 4x), **Remover pedaço**, **Zoom de impacto**, **Tremor** e as transições **Flash**, **Escurecer** e **Desfoque**. Cada efeito vira um bloco na linha do tempo (faixas Áudio e tempo, Imagem e Transição, com a onda do áudio); clique no bloco para ajustar o começo e o fim ou excluir. São até 40 efeitos por corte. Em cortes feitos com **Juntar os trechos**, linhas tracejadas marcam as emendas. A prévia dessa aba é rápida, no original horizontal; o resultado exato sai ao aplicar.
+- **③ Efeitos:** pare o vídeo no ponto e escolha na biblioteca: **Velocidade** (0,5x a 4x, de uma vez), **Rampa de velocidade** (acelera e volta aos poucos), **Remover pedaço**, **Replay** e **Replay lento** (o lance se repete logo depois; a legenda some na repetição), **Congelar** (a imagem e o som param de 0,5 a 3 s), **Zoom de impacto** (no centro ou num canto), **Tremor** e as transições **Flash**, **Escurecer**, **Desfoque** e **Glitch**. Cada efeito vira um bloco na linha do tempo (faixas Áudio e tempo, Imagem e Transição, com a onda do áudio); clique no bloco para ajustar o começo, o fim e as opções, ou excluir. São até 40 efeitos por corte. Em cortes feitos com **Juntar os trechos**, linhas tracejadas marcam as emendas. A prévia dessa aba é rápida, no original horizontal; o resultado exato sai ao aplicar.
 
 **Aplicar Correções**, no topo do editor, mostra o intervalo, os efeitos e a aparência da legenda para confirmar e refaz somente o intervalo escolhido, a composição vertical, os efeitos, o título, a marca e a legenda. Mantém a marca e o enquadramento salvos com o corte (ou o novo enquadramento escolhido) e aplica as **configurações atuais de legenda e título da Marca do Canal**, inclusive em cortes antigos. Após validação do vídeo, substitui o corte salvo. Cópias exportadas permanecem intactas: exporte novamente para atualizá-las. Em caso de erro de renderização, o vídeo anterior permanece disponível.
 

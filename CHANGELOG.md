@@ -6,10 +6,10 @@ Release notes, newest first. Entries describe each release; for current features
 
 ## Serial ClipPRO 3.5.0
 
-- **My segments (new mode, no AI):** when you already know what you want, mark the segments while watching the video in a player with a timeline (**Start here**, **New segment here**) or type the times. Each segment, from 3 seconds to 3 minutes, becomes a clip. Ollama does not even need to be open, and a video with no audio is accepted.
-- **Join segments into one clip:** in My segments, the **Join the segments into one video** switch joins segments from up to 5 videos on your computer, in list order, into a clip of up to 3 minutes. Requested by the community.
+- **My segments (new mode, no AI):** when you already know what you want, mark the segments while watching the video in a player with a timeline (**Start here**, **New segment here**) or type the times. Each segment, from 3 seconds to 3 minutes, becomes a clip. Ollama does not even need to be open, and a video with no audio is accepted. If the video's format does not open in the player, **Prepare a copy for the player** makes a light copy to watch and mark.
+- **Join segments into one clip:** in My segments, the **Join the segments into one video** switch joins segments from up to 5 videos on your computer, in list order, into a clip of up to 3 minutes. A video in another orientation goes in whole, on a blurred background. Requested by the community.
 - **Clip editor in three tabs:** in Clip Review, the editor now has ① **Text and title**, ② **Framing** and ③ **Effects**. The vertical preview builds the clip with its framing and shows the title and subtitles in the Channel Branding style.
-- **Effects:** in tab ③, stop the video at the spot and pick **Speed** (0.5x to 4x), **Remove part**, **Impact zoom**, **Shake** or a transition (**Flash**, **Fade to black**, **Blur**). Each effect becomes a block on a timeline with the audio waveform. In joined clips, dashed lines mark the joins.
+- **Effects:** in tab ③, stop the video at the spot and pick **Speed** (0.5x to 4x), **Speed ramp**, **Remove part**, **Replay** or **Slow replay**, **Freeze**, **Impact zoom** (at the center or toward a corner), **Shake** or a transition (**Flash**, **Fade to black**, **Blur**, **Glitch**). Each effect becomes a block on a timeline with the audio waveform. The subtitle follows the speed and hides during a replay. In joined clips, dashed lines mark the joins.
 - **Title on video:** the curation AI suggests a line for each clip, which stays on screen for the whole clip. Turn it on with **Title in clips**, in Channel Branding (it starts off), and change or clear each clip's title in Clip Review.
 - **Subtitle position per clip:** in Clip Review's vertical preview, drag the subtitle to change its height in that clip only; **Back to the Branding default** undoes it.
 - **Text to post:** on each clip in the gallery, the AI suggests a title, description and hashtags in the stream's language. The text is editable, saved with the clip and copied in one click.
@@ -21,6 +21,7 @@ Release notes, newest first. Entries describe each release; for current features
 - **Free disk space:** the bottom of the sidebar shows the free space on the clips disk, in amber below 10 GB and red below 2 GB.
 - **First Steps:** the AI model card explains that Ollama needs no account and keeps running in the tray after you close its window.
 - **Phone videos recorded upright:** Studio Mode now takes the file's rotation tag into account and builds the framing in the right orientation.
+- **Phone videos in HDR or 10-bit:** videos recorded in HDR (HLG or PQ) or in 10 bits, common on recent phones, now become regular 8-bit video, with the colors adjusted. Before, the clip could fail on AMD graphics cards and not play in the app's player.
 - **How to Use:** a new My segments section, and the Curation, Clip Review, Channel Branding, Clip Ratings and Publish sections redone with today's screens. Guide images no longer get stuck on an old copy saved by the app.
 
 ## Serial ClipPRO 3.4.1

@@ -6,10 +6,10 @@ Notas das versões, da mais recente para a mais antiga. As entradas descrevem ca
 
 ## Serial ClipPRO 3.5.0
 
-- **Meus trechos (novo modo, sem IA):** quando você já sabe o que quer, marque os trechos assistindo ao vídeo num player com linha do tempo (**Início aqui**, **Novo trecho aqui**) ou digite os tempos. Cada trecho, de 3 segundos a 3 minutos, vira um corte. O Ollama nem precisa estar aberto, e um vídeo sem áudio é aceito.
-- **Juntar trechos num corte só:** no Meus trechos, a chave **Juntar os trechos num vídeo só** emenda trechos de até 5 vídeos do computador, na ordem da lista, num corte de até 3 minutos. A pedido da comunidade.
+- **Meus trechos (novo modo, sem IA):** quando você já sabe o que quer, marque os trechos assistindo ao vídeo num player com linha do tempo (**Início aqui**, **Novo trecho aqui**) ou digite os tempos. Cada trecho, de 3 segundos a 3 minutos, vira um corte. O Ollama nem precisa estar aberto, e um vídeo sem áudio é aceito. Se o formato do vídeo não abrir no player, **Preparar cópia para o player** cria uma cópia leve para assistir e marcar.
+- **Juntar trechos num corte só:** no Meus trechos, a chave **Juntar os trechos num vídeo só** emenda trechos de até 5 vídeos do computador, na ordem da lista, num corte de até 3 minutos. Um vídeo em outra orientação entra inteiro, com fundo desfocado. A pedido da comunidade.
 - **Editar Corte em três abas:** na Revisão de Cortes, o editor agora tem ① **Texto e título**, ② **Enquadramento** e ③ **Efeitos**. A prévia vertical monta o corte com o enquadramento e mostra o título e a legenda no estilo da Marca do Canal.
-- **Efeitos:** na aba ③, pare o vídeo no ponto e escolha **Velocidade** (0,5x a 4x), **Remover pedaço**, **Zoom de impacto**, **Tremor** ou uma transição (**Flash**, **Escurecer**, **Desfoque**). Cada efeito vira um bloco numa linha do tempo com a onda do áudio. Nos cortes juntados, linhas tracejadas marcam as emendas.
+- **Efeitos:** na aba ③, pare o vídeo no ponto e escolha **Velocidade** (0,5x a 4x), **Rampa de velocidade**, **Remover pedaço**, **Replay** ou **Replay lento**, **Congelar**, **Zoom de impacto** (no centro ou num canto), **Tremor** ou uma transição (**Flash**, **Escurecer**, **Desfoque**, **Glitch**). Cada efeito vira um bloco numa linha do tempo com a onda do áudio. A legenda acompanha a velocidade e some durante o replay. Nos cortes juntados, linhas tracejadas marcam as emendas.
 - **Título no vídeo:** a IA da curadoria sugere uma frase para cada corte, que fica fixa durante o corte inteiro. Ligue em **Título nos cortes**, na Marca do Canal (vem desligado), e mude ou apague o título de cada corte na Revisão.
 - **Posição da legenda por corte:** na prévia vertical da Revisão, arraste a legenda para mudar a altura só daquele corte; **Voltar ao padrão da Marca** desfaz.
 - **Texto para publicar:** em cada corte da galeria, a IA sugere título, descrição e hashtags no idioma da live. O texto é editável, fica salvo com o corte e é copiado num clique.
@@ -21,6 +21,7 @@ Notas das versões, da mais recente para a mais antiga. As entradas descrevem ca
 - **Espaço livre no disco:** o fim da barra lateral mostra o espaço livre do disco dos cortes, em âmbar abaixo de 10 GB e em vermelho abaixo de 2 GB.
 - **Primeiros Passos:** o cartão do modelo de IA explica que o Ollama não pede conta e continua rodando na bandeja depois de fechar a janela.
 - **Vídeo de celular gravado em pé:** o Modo Estúdio agora considera a marca de rotação do arquivo e monta o enquadramento na orientação certa.
+- **Vídeo de celular em HDR ou 10 bits:** vídeos gravados em HDR (HLG ou PQ) ou em 10 bits, comuns nos celulares recentes, agora viram vídeo comum de 8 bits, com as cores ajustadas. Antes, o corte podia falhar em placas de vídeo AMD e não tocar no player do app.
 - **Como Usar:** seção nova do Meus trechos, e as seções da Curadoria, Revisão de Cortes, Marca do Canal, Avaliação dos Cortes e Publicar refeitas com as telas de hoje. As imagens do guia não ficam mais presas numa versão antiga guardada pelo app.
 
 ## Serial ClipPRO 3.4.1

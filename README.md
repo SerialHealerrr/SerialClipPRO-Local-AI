@@ -49,7 +49,7 @@ Go to **Releases** in this repository and download the installer attached to the
 - Lets you adjust the webcam framing and choose which part of the content goes into the vertical clip.
 - **Podcast** framing for multi-camera podcasts and interviews: each clip switches on its own between split screen (two people) and close-up.
 - Offers a gallery to review, download, export and delete clips, with the AI score and **Text to post** (suggested title, description and hashtags).
-- Lets you review each clip in three tabs: text and title, framing and **effects** (speed, remove part, zoom, shake and transitions).
+- Lets you review each clip in three tabs: text and title, framing and **effects** (speed and speed ramp, remove part, replay, freeze, zoom, shake and transitions).
 - Gathers shortcuts to the platforms so you can post manually.
 - Interface in English or Portuguese, and updates from inside the app whenever you choose.
 
@@ -114,7 +114,7 @@ The technical details are in [Studio and branding](#studio-and-branding).
 ## What's new in version 3.5.0
 
 - **My segments:** mark the segments while watching the video, no AI, and join segments from up to 5 videos into a single clip (up to 3 minutes).
-- **Effects in Clip Review:** the ③ Effects tab brings speed, remove part, impact zoom, shake and transitions, on a timeline with the audio waveform.
+- **Effects in Clip Review:** the ③ Effects tab brings speed, speed ramp, remove part, replay, freeze, impact zoom, shake and transitions, on a timeline with the audio waveform.
 - **Title on video:** the AI suggests a line for each clip; turn it on in Channel Branding and adjust it in Clip Review.
 - **Clip editor in three tabs:** text and title, framing and effects, with a vertical preview that shows the title and subtitles as in the clip.
 - **Text to post:** title, description and hashtags suggested by the AI, in the gallery.
@@ -405,7 +405,7 @@ The **Clip Review** tab opens clips that have a review source available. **Revie
 
 - **① Text and title:** the subtitle list, with start and end in seconds, **Start/End at current position** and **Play segment**; you can fix text and add or delete subtitles, and timings must be in order with no overlap. The **Title on video** field holds the AI's suggestion (up to 70 characters; empty, the clip has no title). The vertical preview builds the clip with its framing and shows the title and subtitles in the Channel Branding style; drag the subtitle there to change its height in this clip only (**Back to the Branding default** undoes it). The bar under the preview changes the clip's start and end: drag the handles, type the times or use the 0.1 s arrows. New clips keep up to 15 seconds before and after the chosen range; older clips are limited to the material already saved. **Restore initial boundaries** goes back to the original choice.
 - **② Framing:** the same editor as Studio Mode over that clip's original: turn the webcam on or off, pick the layout, move or resize the areas and change the content position. The change applies only to that clip and is saved in its review source after a successful render; the Studio Mode default does not change.
-- **③ Effects:** stop the video at the spot and pick from the library: **Speed** (0.5x to 4x), **Remove part**, **Impact zoom**, **Shake** and the transitions **Flash**, **Fade to black** and **Blur**. Each effect becomes a block on the timeline (Audio and time, Image and Transition tracks, with the audio waveform); click the block to adjust its start and end or delete it. Up to 40 effects per clip. In clips made with **Join the segments**, dashed lines mark the joins. This tab's preview is fast, on the horizontal original; the exact result comes out when you apply.
+- **③ Effects:** stop the video at the spot and pick from the library: **Speed** (0.5x to 4x, all at once), **Speed ramp** (speeds up and comes back gradually), **Remove part**, **Replay** and **Slow replay** (the play repeats right after it; the subtitle hides during the repeat), **Freeze** (the image and the sound stop for 0.5 to 3 s), **Impact zoom** (at the center or toward a corner), **Shake** and the transitions **Flash**, **Fade to black**, **Blur** and **Glitch**. Each effect becomes a block on the timeline (Audio and time, Image and Transition tracks, with the audio waveform); click the block to adjust its start, end and options, or delete it. Up to 40 effects per clip. In clips made with **Join the segments**, dashed lines mark the joins. This tab's preview is fast, on the horizontal original; the exact result comes out when you apply.
 
 **Apply Corrections**, at the top of the editor, shows the range, the effects and the subtitle appearance for confirmation and redoes only the chosen range, the vertical composition, effects, title, branding and subtitles. It keeps the watermark and framing saved with the clip (or your new framing), and applies the **current subtitle and title settings from Channel Branding**, including when editing older clips. Once the video is validated, it replaces the saved clip. Exported copies are left untouched: export again to update them. If rendering fails, the previous video stays available.
 
