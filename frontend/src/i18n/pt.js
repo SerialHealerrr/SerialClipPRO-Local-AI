@@ -252,7 +252,10 @@ export default {
         explicacao: 'Ou assista abaixo: pause no ponto certo e use Início aqui e Fim aqui no trecho selecionado. Clique na barra para pular.',
         carregando: 'Abrindo o vídeo...',
         video: 'Vídeo para marcar os trechos',
-        formato: 'Este vídeo não abre no player do app (formato ou codec não suportado). Os trechos continuam valendo: escreva os tempos abaixo.',
+        formato: 'Este vídeo não abre no player do app (formato comum em celular, como HEVC/H.265 ou 10 bits). Você pode preparar uma cópia leve só para assistir e marcar: o corte continua saindo do arquivo original. Ou escreva os tempos abaixo.',
+        prepararCopia: 'Preparar cópia para o player',
+        preparandoCopia: 'Preparando a cópia para o player... {progresso}%',
+        copiaDica: 'Leva mais ou menos o tempo de uma fração do vídeo. Você pode escrever os tempos enquanto isso.',
         dicaBarra: 'Clique ou arraste para pular no vídeo',
         inicioAqui: 'Início aqui',
         fimAqui: 'Fim aqui',
@@ -905,7 +908,7 @@ export default {
         },
         player: {
           pergunta: 'O vídeo não abre no player. E agora?',
-          resposta: 'Alguns formatos e codecs não tocam no player do app. Os trechos continuam valendo: escreva os tempos de início e fim nos campos, conferindo num player do computador.',
+          resposta: 'Alguns formatos não tocam no player do app, como o HEVC/H.265 e o 10 bits de muitos celulares. Clique em Preparar cópia para o player: o app faz uma cópia leve só para assistir e marcar, e o corte continua saindo do arquivo original. Os tempos também podem ser escritos à mão nos campos.',
         },
         legenda: {
           pergunta: 'O corte sai com legenda?',

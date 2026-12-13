@@ -7,7 +7,8 @@ const botao = 'rounded-lg border px-3 py-1.5 text-xs font-bold focus-visible:out
 
 /** Player do vídeo do computador no Eu marco os trechos: o original inteiro, com a linha do tempo dos
  *  trechos embaixo. Pause no ponto e use Início aqui / Fim aqui no trecho selecionado, ou clique na barra
- *  para pular. Um formato que o player não abre só esconde o player: os tempos digitados continuam valendo. */
+ *  para pular. Um formato que o player não abre (HEVC e 10 bits de celular, AVI) oferece uma cópia leve só
+ *  para assistir, feita pelo app; os tempos digitados continuam valendo enquanto isso. */
 /** ``trechos`` traz null no lugar dos trechos de outro vídeo (Juntar): a barra pula, e os números seguem
  *  os da lista. ``abrirEm`` é o ponto onde o vídeo abre (o trecho clicado em Ver). */
 export function PlayerTrechos({ entrada, trechos, ativo, setAtivo, marcar, novoTrecho, abrirEm = null, ref }) {
@@ -16,6 +17,10 @@ export function PlayerTrechos({ entrada, trechos, ativo, setAtivo, marcar, novoT
   const barra = useRef(null);
   const [url, setUrl] = useState(null);
   const [erro, setErro] = useState(null);
+  // O player não abre este formato; ``copia`` acompanha a cópia leve pedida pela pessoa.
+  const [semFormato, setSemFormato] = useState(false);
+  const [copia, setCopia] = useState(null);
+  const chave = url?.split('/').pop();
   const [duracao, setDuracao] = useState(0);
   const [agora, setAgora] = useState(0);
 
@@ -28,6 +33,26 @@ export function PlayerTrechos({ entrada, trechos, ativo, setAtivo, marcar, novoT
       .catch(falha => { if (vivo) setErro(falha.message); });
     return () => { vivo = false; };
   }, [entrada]);
+
+  // Cópia em andamento: confere a cada segundo; pronta, o player passa a tocar a cópia.
+  useEffect(() => {
+    if (copia?.estado !== 'gerando' || !chave) return undefined;
+    const relogio = setInterval(() => {
+      apiFetch(`/video-local/${chave}/copia`).then(resposta => resposta.json()).then(situacao => {
+        setCopia(situacao);
+        if (situacao.estado === 'pronta') { setSemFormato(false); setUrl(MEDIA_BASE_URL + situacao.url); }
+      }).catch(falha => setCopia({ estado: 'falhou', erro: falha.message }));
+    }, 1000);
+    return () => clearInterval(relogio);
+  }, [copia?.estado, chave]);
+
+  const prepararCopia = () => {
+    setCopia({ estado: 'gerando', progresso: 0 });
+    apiFetch(`/video-local/${chave}/copia`, { method: 'POST' }).then(resposta => resposta.json()).then(situacao => {
+      setCopia(situacao);
+      if (situacao.estado === 'pronta') { setSemFormato(false); setUrl(MEDIA_BASE_URL + situacao.url); }
+    }).catch(falha => setCopia({ estado: 'falhou', erro: falha.message }));
+  };
 
   const irPara = (segundos) => {
     if (!video.current) return;
@@ -46,15 +71,31 @@ export function PlayerTrechos({ entrada, trechos, ativo, setAtivo, marcar, novoT
   const fimNovo = Math.min(agora + 30, duracao || agora + 30);
 
   if (erro) return <p role="alert" className="mt-4 rounded-lg border border-amber-500/50 bg-amber-950/20 p-3 text-sm text-amber-200">{erro}</p>;
+  if (semFormato) return <div role="alert" className="mt-4 flex flex-col items-start gap-2 rounded-lg border border-amber-500/50 bg-amber-950/20 p-3 text-sm text-amber-200">
+    <p>{t('pipeline.manual.player.formato')}</p>
+    {copia?.estado === 'gerando'
+      ? <>
+        <p className="font-bold text-cyan-200" aria-live="polite">{t('pipeline.manual.player.preparandoCopia', { progresso: copia.progresso ?? 0 })}</p>
+        <div className="h-1.5 w-full max-w-sm overflow-hidden rounded-full bg-purple-950" aria-hidden="true">
+          <div className="h-full bg-gradient-to-r from-purple-500 to-cyan-400 transition-[width]" style={{ width: `${copia.progresso ?? 0}%` }} />
+        </div>
+        <p className="text-xs text-slate-400">{t('pipeline.manual.player.copiaDica')}</p>
+      </>
+      : <button type="button" onClick={prepararCopia} disabled={!chave}
+        className={`${botao} border-cyan-400/60 bg-cyan-950 text-cyan-100 hover:bg-cyan-900`}>{t('pipeline.manual.player.prepararCopia')}</button>}
+    {copia?.estado === 'falhou' && <p className="text-amber-100">{copia.erro}</p>}
+  </div>;
   return <div className="mt-4 flex flex-col gap-2 rounded-xl border border-purple-700/60 bg-[#090612] p-3">
     {!url && <p className="py-6 text-center text-sm text-slate-400">{t('pipeline.manual.player.carregando')}</p>}
-    {url && <video ref={video} src={url} controls preload="metadata" aria-label={t('pipeline.manual.player.video')}
+    {url && <video key={url} ref={video} src={url} controls preload="metadata" aria-label={t('pipeline.manual.player.video')}
       onLoadedMetadata={e => {
+        // Vídeo num codec que o player não decodifica, com som que ele toca: abre só o áudio, sem imagem.
+        if (!e.currentTarget.videoWidth) { setSemFormato(true); return; }
         setDuracao(Number.isFinite(e.currentTarget.duration) ? e.currentTarget.duration : 0);
         if (abrirEm) e.currentTarget.currentTime = abrirEm;
       }}
       onTimeUpdate={e => setAgora(e.currentTarget.currentTime)} onSeeked={e => setAgora(e.currentTarget.currentTime)}
-      onError={() => setErro(t('pipeline.manual.player.formato'))}
+      onError={() => setSemFormato(true)}
       className="max-h-[40vh] w-full rounded-lg bg-black" />}
     {duracao > 0 && <>
       {/* Linha do tempo: cada trecho é um bloco numerado; o selecionado fica em ciano. */}

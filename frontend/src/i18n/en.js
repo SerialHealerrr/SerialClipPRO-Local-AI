@@ -252,7 +252,10 @@ export default {
         explicacao: 'Or watch below: pause at the right spot and use Start here and End here on the selected segment. Click the bar to jump.',
         carregando: 'Opening the video...',
         video: 'Video for marking segments',
-        formato: 'This video does not open in the app player (unsupported format or codec). Your segments still work: type the times below.',
+        formato: 'This video does not open in the app player (a common phone format, such as HEVC/H.265 or 10-bit). You can prepare a light copy just for watching and marking: the clip is still cut from the original file. Or type the times below.',
+        prepararCopia: 'Prepare a copy for the player',
+        preparandoCopia: 'Preparing the player copy... {progresso}%',
+        copiaDica: 'It takes a fraction of the video length. You can type times meanwhile.',
         dicaBarra: 'Click or drag to jump in the video',
         inicioAqui: 'Start here',
         fimAqui: 'End here',
@@ -905,7 +908,7 @@ export default {
         },
         player: {
           pergunta: 'The video does not open in the player. What now?',
-          resposta: 'Some formats and codecs do not play in the app player. The segments still work: type the start and end times in the fields, checking them in a player on your computer.',
+          resposta: 'Some formats do not play in the app player, such as the HEVC/H.265 and 10-bit video of many phones. Click Prepare a copy for the player: the app makes a light copy just for watching and marking, and the clip is still cut from the original file. You can also type the times in the fields.',
         },
         legenda: {
           pergunta: 'Does the clip come with subtitles?',

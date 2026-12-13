@@ -30,6 +30,7 @@ function Trechos({ inicial = [], modoInput = 'arquivo', entrada = 'C:/videos/liv
 async function videoPronto(duracao = 600) {
   const video = await screen.findByLabelText('Vídeo para marcar os trechos');
   Object.defineProperty(video, 'duration', { configurable: true, value: duracao });
+  Object.defineProperty(video, 'videoWidth', { configurable: true, value: 1920 });
   let atual = 0;
   Object.defineProperty(video, 'currentTime', { configurable: true, get: () => atual, set: valor => { atual = valor; } });
   fireEvent.loadedMetadata(video);
@@ -99,6 +100,36 @@ describe('Player dos trechos', () => {
     fireEvent.error(await screen.findByLabelText('Vídeo para marcar os trechos'));
     expect((await screen.findByRole('alert')).textContent).toMatch(/não abre no player/);
     expect(screen.getByRole('textbox', { name: 'Início do trecho 1' })).toBeTruthy();
+  });
+
+  it('formato que o player não abre: prepara a cópia leve e passa a tocar por ela', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    let chamadas = 0;
+    vi.stubGlobal('fetch', fetchFalso({
+      '/video-local': { url: '/api/video-local/abc' },
+      // O POST começa a cópia; o GET seguinte já a encontra pronta.
+      '/video-local/abc/copia': () => (++chamadas === 1 ? { estado: 'gerando', progresso: 0 }
+        : { estado: 'pronta', progresso: 100, url: '/api/video-local/copia1' }),
+    }));
+    renderizar(<Trechos inicial={[{ inicio: '0:10', fim: '0:40' }]} />);
+    fireEvent.error(await screen.findByLabelText('Vídeo para marcar os trechos'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Preparar cópia para o player' }));
+    expect((await screen.findByText(/Preparando a cópia para o player/)).textContent).toMatch(/0%/);
+    expect(screen.getByRole('textbox', { name: 'Início do trecho 1' })).toBeTruthy();
+    await vi.advanceTimersByTimeAsync(1100);
+    await waitFor(() => expect(screen.getByLabelText('Vídeo para marcar os trechos').getAttribute('src')).toBe('/api/video-local/copia1'));
+    const [url, opcoes] = fetch.mock.calls[1];
+    expect(url).toBe('/api/video-local/abc/copia');
+    expect(opcoes.method).toBe('POST');
+    vi.useRealTimers();
+  });
+
+  it('vídeo que abre só com som (codec sem imagem no player) também oferece a cópia', async () => {
+    renderizar(<Trechos />);
+    const video = await screen.findByLabelText('Vídeo para marcar os trechos');
+    Object.defineProperty(video, 'duration', { configurable: true, value: 60 });
+    fireEvent.loadedMetadata(video);
+    expect(await screen.findByRole('button', { name: 'Preparar cópia para o player' })).toBeTruthy();
   });
 
   it('vídeo que sumiu do disco mostra a frase do app', async () => {

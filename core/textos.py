@@ -233,6 +233,7 @@ TEXTOS = {
     'seletor.todos': ('Todos os arquivos', 'All files'),
     'video_local.nao_e_video': ('Esse arquivo não é um vídeo.', 'That file is not a video.'),
     'video_local.indisponivel': ('O vídeo não está mais disponível. Escolha o vídeo de novo.', 'The video is no longer available. Choose the video again.'),
+    'video_local.copia_falhou': ('Não deu para preparar a cópia para o player. Os tempos digitados continuam valendo.', 'Could not prepare the player copy. Typed times still work.'),
 
     # --- Galeria ---
     'galeria.relatorio_ausente': ('Relatório não encontrado.', 'Report not found.'),
