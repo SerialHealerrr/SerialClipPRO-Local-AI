@@ -27,6 +27,7 @@ function backend({ status = { executando: false }, marca = MARCA, corte = CORTE 
     if (caminho === '/revisao/clips') return responder(CLIPS);
     if (caminho === '/revisao/status') return responder(typeof status === 'function' ? status() : status);
     if (caminho === '/revisao/clips/c1' && opcoes.method === 'POST') { aplicados.push(JSON.parse(opcoes.body)); return responder({}); }
+    if (caminho === '/revisao/clips/c1/onda') return responder({ por_segundo: 20, picos: Array.from({ length: 1200 }, (_, i) => (i % 20) / 20) });
     if (caminho === '/revisao/clips/c1') return responder(structuredClone(corte));
     if (caminho === '/marca') return responder(marca);
     return responder({}, false);
@@ -226,13 +227,45 @@ describe('Revisão de Cortes: edição', () => {
     fireEvent.click(painel.getByRole('radio', { name: '4x' }));
     fireEvent.click(painel.getByRole('button', { name: /Zoom de impacto/ }));
     fireEvent.click(painel.getByRole('radio', { name: 'Forte' }));
-    expect(within(janela).getByRole('tab', { name: /Efeitos/ }).textContent).toContain('2');
+    fireEvent.click(painel.getByRole('button', { name: /^Flash/ }));
+    // A onda do áudio aparece no fundo da faixa Áudio e tempo.
+    expect(await screen.findByTestId('onda-audio')).toBeTruthy();
+    expect(within(janela).getByRole('tab', { name: /Efeitos/ }).textContent).toContain('3');
     fireEvent.click(within(janela).getByRole('button', { name: 'Aplicar Correções' }));
     await waitFor(() => expect(aplicados).toHaveLength(1));
     expect(aplicados[0].efeitos).toEqual([
       { tipo: 'velocidade', inicio: 15, fim: 18, fator: 4 },
       { tipo: 'zoom', inicio: 15, fim: 16, intensidade: 'forte' },
+      { tipo: 'flash', inicio: 15, fim: 15.4 },
     ]);
+  });
+
+  it('Efeitos: o clique na linha do tempo vale pela área das faixas, sem a coluna dos nomes', async () => {
+    backend();
+    const janela = await abrirCorte1();
+    fireEvent.click(within(janela).getByRole('tab', { name: /Efeitos/ }));
+    const painel = within(within(janela).getByRole('tabpanel'));
+    // Linha inteira de 0 a 900 px; as faixas começam em 100 px (depois dos nomes) e têm 800 px.
+    painel.getByTestId('linha-efeitos').getBoundingClientRect = () => ({ left: 0, width: 900, top: 0, height: 100 });
+    painel.getByTestId('trilho-efeitos').getBoundingClientRect = () => ({ left: 100, width: 800, top: 0, height: 100 });
+    fireEvent.pointerDown(painel.getByTestId('linha-efeitos'), { clientX: 500, buttons: 1 });
+    // Meio das faixas = meio do corte de 30 s.
+    expect(painel.getByText('15,0 s / 30,0 s')).toBeTruthy();
+    fireEvent.pointerDown(painel.getByTestId('linha-efeitos'), { clientX: 140, buttons: 1 });
+    expect(painel.getByText('1,5 s / 30,0 s')).toBeTruthy();
+  });
+
+  it('Efeitos: a biblioteca mostra a descrição do efeito sob o mouse', async () => {
+    backend();
+    const janela = await abrirCorte1();
+    fireEvent.click(within(janela).getByRole('tab', { name: /Efeitos/ }));
+    const painel = within(within(janela).getByRole('tabpanel'));
+    const dica = painel.getByTestId('dica-biblioteca');
+    expect(dica.textContent).toMatch(/onde o vídeo está parado/);
+    fireEvent.mouseEnter(painel.getByRole('button', { name: /Remover pedaço/ }));
+    expect(dica.textContent).toMatch(/^Remover pedaço: Tira um trecho do meio/);
+    fireEvent.mouseLeave(painel.getByRole('button', { name: /Remover pedaço/ }));
+    expect(dica.textContent).toMatch(/onde o vídeo está parado/);
   });
 
   it('Efeitos: com Velocidade e Remover sobrepostos, o Aplicar não sai e mostra o problema', async () => {

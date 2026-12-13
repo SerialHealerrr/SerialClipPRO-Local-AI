@@ -83,6 +83,38 @@ class EfeitosTests(TestCase):
         self.assertIn('between(t,5.000,6.000)', camera)   # 18-19 s, depois de 1 s removido
         self.assertTrue(camera.startswith(",scale=w='") and ',crop=1080:1920:' in camera)
 
+    def test_transicoes_no_tempo_do_corte_final(self):
+        partes = [(10, 20, 1.0)]
+        self.assertEqual(efeitos.filtro_transicoes([efeito('zoom', 11, 12, intensidade='leve')], partes), '')
+        flash = efeitos.filtro_transicoes([efeito('flash', 13, 13.5)], partes)
+        self.assertIn("brightness='0+min(clip((t-3.000)/0.100,0,1),clip((3.500-t)/0.400,0,1))'", flash)
+        self.assertIn("saturation='max(0,1-min(", flash)
+        # Escurecer: no começo sai do preto, no fim vai para o preto, no meio pisca.
+        entrada = efeitos.filtro_transicoes([efeito('escurecer', 10, 11)], partes)
+        self.assertIn("brightness='0-clip((1.000-t)/1.000,0,1)'", entrada)
+        saida = efeitos.filtro_transicoes([efeito('escurecer', 19, 20)], partes)
+        self.assertIn("brightness='0-clip((t-9.000)/1.000,0,1)'", saida)
+        meio = efeitos.filtro_transicoes([efeito('escurecer', 14, 15)], partes)
+        self.assertIn("brightness='0-min(clip((t-4.000)/0.500,0,1),clip((5.000-t)/0.500,0,1))'", meio)
+        desfoque = efeitos.filtro_transicoes([efeito('desfoque', 12, 13)], partes)
+        self.assertEqual(desfoque, ",boxblur=5:enable='between(t,2.000,3.000)',boxblur=8:enable='between(t,2.200,2.800)'"
+                                   ",boxblur=12:enable='between(t,2.350,2.650)'")
+        self.assertEqual([e['tipo'] for e in efeitos.validar([efeito('desfoque', 12, 13), efeito('flash', 11, 11.4)], 10, 20)],
+                         ['flash', 'desfoque'])
+
+    def test_picos_do_audio(self):
+        from array import array
+
+        class R:
+            returncode = 0
+            stdout = array('h', [0] * 400 + [100, -200] * 200 + [50] * 400).tobytes() + b'\x01'
+        self.assertEqual(efeitos.picos_do_audio('x', lambda *_a, **_k: R()), [0.0, 1.0, 0.25])
+
+        class Falha:
+            returncode = 1
+            stdout = b''
+        self.assertEqual(efeitos.picos_do_audio('x', lambda *_a, **_k: Falha()), [])
+
     def test_taxa_de_quadros(self):
         class R:
             def __init__(self, saida):
@@ -117,7 +149,8 @@ class EfeitosRenderRealTests(TestCase):
                 dados = review.carregar(identificador)
                 legendas = [{k: g[k] for k in ('start', 'end', 'text')} for g in dados['legendas']]
                 lista = [efeito('velocidade', 11, 15, fator=2.0), efeito('remover', 17, 18),
-                         efeito('zoom', 12, 13, intensidade='forte'), efeito('tremor', 18.5, 19.5, intensidade='forte')]
+                         efeito('zoom', 12, 13, intensidade='forte'), efeito('tremor', 18.5, 19.5, intensidade='forte'),
+                         efeito('escurecer', 10, 10.6), efeito('flash', 16, 16.4), efeito('desfoque', 15.2, 15.8)]
                 review.aplicar(identificador, legendas, 0, efeitos=lista)
                 probe = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration:stream=width,height',
                                         '-of', 'default=noprint_wrappers=1:nokey=1', str(finais/'corte.mp4')],
@@ -126,10 +159,23 @@ class EfeitosRenderRealTests(TestCase):
                 self.assertAlmostEqual(float(probe[-1]), 7, delta=.2)
                 self.assertIn('1080', probe)
                 salvo = review.carregar(identificador)
-                self.assertEqual([e['tipo'] for e in salvo['efeitos']], ['velocidade', 'zoom', 'remover', 'tremor'])
+                self.assertEqual([e['tipo'] for e in salvo['efeitos']],
+                                 ['escurecer', 'velocidade', 'zoom', 'desfoque', 'flash', 'remover', 'tremor'])
+                # O primeiro quadro sai do preto (escurecer no começo do corte).
+                quadro = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(finais/'corte.mp4'), '-frames:v', '1',
+                                         '-vf', 'scale=8:8,format=gray', '-f', 'rawvideo', '-'],
+                                        capture_output=True, check=True, timeout=20).stdout
+                self.assertLess(max(quadro), 40)
+                # A onda do áudio do original: 20 picos por segundo, guardada na base e reaproveitada.
+                onda = review.onda(identificador)
+                self.assertAlmostEqual(len(onda['picos']) / onda['por_segundo'], 35, delta=.5)
+                self.assertTrue((review.pasta(identificador)/'onda.json').exists())
+                with patch.object(efeitos, 'picos_do_audio') as recalcular:
+                    self.assertEqual(review.onda(identificador)['picos'], onda['picos'])
+                recalcular.assert_not_called()
                 # Aplicar de novo sem mandar efeitos (só a legenda): a lista salva continua valendo.
                 review.aplicar(identificador, legendas, 1)
-                self.assertEqual(len(review.carregar(identificador)['efeitos']), 4)
+                self.assertEqual(len(review.carregar(identificador)['efeitos']), 7)
                 # Tirar todos os efeitos devolve o corte inteiro.
                 review.aplicar(identificador, legendas, 2, efeitos=[])
                 probe = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration',

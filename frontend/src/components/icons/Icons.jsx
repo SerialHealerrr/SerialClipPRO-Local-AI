@@ -119,6 +119,10 @@ const ICONES_NAVEGACAO = {
     <path d="M15.6 8.6a4.8 4.8 0 0 1 0 6.8M18.6 5.6a9 9 0 0 1 0 12.8" fill="none" stroke="var(--icon-fill)" strokeWidth="1.9" /></>,
   imagem: <path fillRule="evenodd" d="M4 3h16a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm0 2v10.4l4.5-4.5 4 4 3-3 4.5 4.5V5H4Zm11 1.4a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z" />,
   transicao: <path fillRule="evenodd" d="M2.5 3.5h11v11h-11v-11Zm8 6h11v11h-11v-11Z" />,
+  flash: <path d="M13.8 1.5 4.5 13.6h6.2L9.4 22.5l10.1-12.8h-6.4l.7-8.2Z" />,
+  escurecer: <path fillRule="evenodd" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm0 2.2v15.6a7.8 7.8 0 0 0 0-15.6Z" />,
+  desfoque: <><circle cx="12" cy="12" r="4.2" /><circle cx="12" cy="12" r="7.4" fill="none" stroke="var(--icon-fill)" strokeWidth="1.4" strokeDasharray="2.2 2.4" opacity=".75" />
+    <circle cx="12" cy="12" r="10.2" fill="none" stroke="var(--icon-fill)" strokeWidth="1.2" strokeDasharray="1.4 3" opacity=".45" /></>,
   tocar: <path d="M7 4.2v15.6L19.8 12 7 4.2Z" />,
   pausar: <path d="M6 4h4.2v16H6V4Zm7.8 0H18v16h-4.2V4Z" />,
 };

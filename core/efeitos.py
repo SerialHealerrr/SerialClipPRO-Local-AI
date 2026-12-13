@@ -1,4 +1,5 @@
-"""Efeitos da Revisão (aba ③ do Editar Corte): velocidade, remover um pedaço, zoom de impacto e tremor.
+"""Efeitos da Revisão (aba ③ do Editar Corte): velocidade, remover um pedaço, zoom de impacto, tremor e
+transições (flash, escurecer, desfoque).
 
 Os efeitos ficam como uma lista na base do corte, com os tempos do vídeo original da base
 (``original.mp4``); o Aplicar renderiza sempre a partir dele, então desfazer é tirar o efeito da lista.
@@ -7,14 +8,22 @@ Os efeitos ficam como uma lista na base do corte, com os tempos do vídeo origin
   própria velocidade e o resto sai. A legenda palavra por palavra passa pela mesma conta (``mapear``).
 - Efeitos de câmera (zoom, tremor) entram na composição logo antes da legenda (``filtro_camera``): a
   imagem amplia e treme, a legenda e o título continuam firmes.
+- Transições (flash, escurecer, desfoque) entram no mesmo ponto (``filtro_transicoes``). Escurecer no começo
+  do corte é um fade de entrada, no fim um fade de saída e no meio um "piscar" no preto.
 """
 import math
+from array import array
 import subprocess
 
 from core.textos import tr
 
 TEMPO = ('velocidade', 'remover')
 CAMERA = ('zoom', 'tremor')
+TRANSICAO = ('flash', 'escurecer', 'desfoque')
+#: Desfoque em degraus (raio, parte central da janela em que vale): sobe até o meio e desce.
+DESFOQUE = ((5, 1.0), (8, 0.6), (12, 0.3))
+#: Onda do áudio: picos por segundo do original, para a linha do tempo da aba ③.
+PICOS_POR_SEGUNDO = 20
 #: Fatores oferecidos na biblioteca; o atempo do FFmpeg aceita de 0,5 a 100 numa passada só.
 FATORES = (0.5, 1.5, 2.0, 3.0, 4.0)
 ZOOM = {'leve': 1.15, 'medio': 1.3, 'forte': 1.5}
@@ -46,7 +55,7 @@ def validar(efeitos, inicio, fim):
     conferidos = []
     for efeito in efeitos:
         tipo, a, b = efeito.get('tipo'), efeito.get('inicio'), efeito.get('fim')
-        if tipo not in TEMPO + CAMERA or not all(isinstance(t, (int, float)) and math.isfinite(t) for t in (a, b)):
+        if tipo not in TEMPO + CAMERA + TRANSICAO or not all(isinstance(t, (int, float)) and math.isfinite(t) for t in (a, b)):
             raise ValueError(tr('efeitos.invalido'))
         if b - a < DURACAO_MINIMA - 1e-6:
             from core.interface import idioma
@@ -185,6 +194,57 @@ def filtro_camera(efeitos, partes, largura=1080, altura=1920):
     y = f'(in_h-{altura})/2' + ''.join(f'+{d}' for d in dy)
     return (f",scale=w='trunc(iw*{fator}/2)*2':h='trunc(ih*{fator}/2)*2':eval=frame"
             f",crop={largura}:{altura}:x='{x}':y='{y}'")
+
+
+def filtro_transicoes(efeitos, partes):
+    """Sufixo de filtros com as transições no tempo do corte final (",eq=...,boxblur=..."); vazio sem elas.
+
+    Flash e escurecer mexem no brilho e na saturação quadro a quadro (branco: brilho +1; preto: brilho -1;
+    sem cor nos dois); o desfoque liga desfoques em degraus pela janela, mais forte no meio.
+    """
+    total = duracao_final(partes)
+    luz, cor, desfoques = [], [], []
+    for efeito in (e for e in efeitos if e['tipo'] in TRANSICAO):
+        a, b = mapear(efeito['inicio'], partes, 'inicio'), mapear(efeito['fim'], partes, 'fim')
+        if a is None or b is None or b - a < 0.05:
+            continue
+        d = b - a
+        if efeito['tipo'] == 'desfoque':
+            for raio, parte in DESFOQUE:
+                sobra = d * (1 - parte) / 2
+                desfoques.append(f",boxblur={raio}:enable='between(t,{a + sobra:.3f},{b - sobra:.3f})'")
+            continue
+        if efeito['tipo'] == 'flash':
+            pico = a + d * 0.2   # acende rápido e apaga devagar
+            forma, sinal = f'min(clip((t-{a:.3f})/{pico - a:.3f},0,1),clip(({b:.3f}-t)/{b - pico:.3f},0,1))', '+'
+        elif a < 0.05:           # começo do corte: sai do preto
+            forma, sinal = f'clip(({b:.3f}-t)/{d:.3f},0,1)', '-'
+        elif b > total - 0.05:   # fim do corte: vai para o preto
+            forma, sinal = f'clip((t-{a:.3f})/{d:.3f},0,1)', '-'
+        else:
+            meio = (a + b) / 2
+            forma, sinal = f'min(clip((t-{a:.3f})/{meio - a:.3f},0,1),clip(({b:.3f}-t)/{b - meio:.3f},0,1))', '-'
+        luz.append(f'{sinal}{forma}')
+        cor.append(f'-{forma}')
+    filtro = ''
+    if luz:
+        filtro += f",eq=brightness='0{''.join(luz)}':saturation='max(0,1{''.join(cor)})':eval=frame"
+    return filtro + ''.join(desfoques)
+
+
+def picos_do_audio(caminho, executar, por_segundo=PICOS_POR_SEGUNDO):
+    """Onda do áudio para a linha do tempo: o pico de cada fatia (0 a 1, relativo ao maior do vídeo)."""
+    amostras_por_segundo = 8000
+    resultado = executar(['ffmpeg', '-v', 'error', '-i', str(caminho), '-vn', '-ac', '1', '-ar', str(amostras_por_segundo),
+                          '-f', 's16le', '-'], stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=300)
+    if resultado.returncode:
+        return []
+    dados = array('h')
+    dados.frombytes(resultado.stdout[:len(resultado.stdout) // 2 * 2])
+    passo = amostras_por_segundo // por_segundo
+    picos = [max(map(abs, dados[i:i + passo]), default=0) for i in range(0, len(dados), passo)]
+    maior = max(picos, default=0) or 1
+    return [round(p / maior, 3) for p in picos]
 
 
 def recortar(origem, destino, partes, executar):

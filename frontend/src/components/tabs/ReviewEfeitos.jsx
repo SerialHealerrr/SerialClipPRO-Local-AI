@@ -1,15 +1,47 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { apiFetch } from '../../api';
 import { useI18n } from '../../i18n/useI18n';
 import { NavIcon } from '../icons/Icons';
-import { CAMERA, FATORES, INTENSIDADES, TEMPO, TREMOR, ajustarEfeitos, novoEfeito, previaNoTempo, problemaDosEfeitos } from '../../efeitosCorte';
+import { CAMERA, FATORES, INTENSIDADES, TEMPO, TRANSICAO, TREMOR, ajustarEfeitos, novoEfeito, previaNoTempo, problemaDosEfeitos } from '../../efeitosCorte';
 
 const botao = 'rounded-lg border px-2.5 py-1.5 text-xs font-bold focus-visible:outline-2 focus-visible:outline-cyan-400 disabled:opacity-40';
 const COR = {
   velocidade: 'border-cyan-300/80 bg-cyan-500/45', remover: 'border-rose-300/80 bg-rose-500/45',
   zoom: 'border-lime-300/80 bg-lime-500/40', tremor: 'border-amber-300/80 bg-amber-500/45',
+  flash: 'border-white/90 bg-slate-100/35', escurecer: 'border-slate-400 bg-slate-950/85', desfoque: 'border-violet-300/80 bg-violet-500/40',
 };
-const BIBLIOTECA = [['tempo', TEMPO], ['impacto', CAMERA]];
-const EM_BREVE = ['som', 'imagem', 'transicao'];
+const BIBLIOTECA = [['tempo', TEMPO], ['impacto', CAMERA], ['transicao', TRANSICAO]];
+const EM_BREVE = ['som', 'imagem'];
+/** Barras da onda desenhadas no máximo: mais que isso não aparece na largura da linha do tempo. */
+const BARRAS = 360;
+
+/** Onda do áudio do trecho do corte, no fundo da faixa Tempo: mostra falas, picos e silêncios. */
+function OndaDoAudio({ onda, inicio, fim }) {
+  const barras = useMemo(() => {
+    if (!onda?.picos?.length) return [];
+    const de = Math.max(0, Math.floor(inicio * onda.por_segundo));
+    const ate = Math.min(onda.picos.length, Math.ceil(fim * onda.por_segundo));
+    const trecho = onda.picos.slice(de, ate);
+    const grupo = Math.max(1, Math.ceil(trecho.length / BARRAS));
+    const lista = [];
+    for (let i = 0; i < trecho.length; i += grupo) lista.push(Math.max(...trecho.slice(i, i + grupo)));
+    return lista;
+  }, [onda, inicio, fim]);
+  if (!barras.length) return null;
+  // Raiz quadrada: falas baixas continuam visíveis ao lado dos picos.
+  const caminho = barras.map((pico, i) => {
+    const altura = Math.max(2, Math.sqrt(pico) * 92);
+    return `M${i + 0.5} ${50 - altura / 2}v${altura}`;
+  }).join('');
+  return <svg aria-hidden="true" data-testid="onda-audio" viewBox={`0 0 ${barras.length} 100`} preserveAspectRatio="none"
+    className="pointer-events-none absolute inset-0 h-full w-full">
+    <defs><linearGradient id="onda-cor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stopColor="#67e8f9" stopOpacity=".55" /><stop offset=".5" stopColor="#c084fc" stopOpacity=".75" />
+      <stop offset="1" stopColor="#67e8f9" stopOpacity=".55" />
+    </linearGradient></defs>
+    <path d={caminho} stroke="url(#onda-cor)" strokeWidth="0.62" fill="none" />
+  </svg>;
+}
 
 /**
  * Aba ③ Efeitos do Editar Corte: player do corte com a prévia instantânea, a linha do tempo dos efeitos
@@ -20,15 +52,28 @@ const EM_BREVE = ['som', 'imagem', 'transicao'];
 export function ReviewEfeitos({ corte, mediaUrl, efeitos, onChange, visivel }) {
   const { t } = useI18n();
   const video = useRef(null);
-  const faixas = useRef(null);
+  // Área das faixas, sem a coluna dos nomes: o clique e a agulha usam a mesma medida.
+  const trilho = useRef(null);
   const [agora, setAgora] = useState(corte.inicio_corte);
   const [ativo, setAtivo] = useState(null);
+  const [onda, setOnda] = useState(null);
+  // Efeito da biblioteca sob o mouse (ou com foco): a caixa de dica mostra a descrição dele.
+  const [emDestaque, setEmDestaque] = useState(null);
   const inicio = corte.inicio_corte;
   const fim = corte.fim_corte;
   const duracao = fim - inicio;
-  const previa = previaNoTempo(efeitos, agora);
+  const previa = previaNoTempo(efeitos, agora, inicio, fim);
   const problema = problemaDosEfeitos(ajustarEfeitos(efeitos, inicio, fim), inicio, fim);
   const selecionado = ativo !== null && ativo < efeitos.length ? efeitos[ativo] : null;
+
+  // Onda do áudio: pedida quando a aba abre pela primeira vez; sem ela, a faixa só fica sem o desenho.
+  useEffect(() => {
+    if (!visivel || onda) return;
+    let vivo = true;
+    apiFetch(`/revisao/clips/${corte.id}/onda`).then(resposta => resposta.json())
+      .then(dados => { if (vivo) setOnda(dados); }).catch(() => { if (vivo) setOnda({ picos: [] }); });
+    return () => { vivo = false; };
+  }, [visivel, onda, corte.id]);
 
   // Aba escondida: o vídeo para (o editor mantém as abas montadas).
   useEffect(() => { if (!visivel) video.current?.pause(); }, [visivel]);
@@ -64,7 +109,7 @@ export function ReviewEfeitos({ corte, mediaUrl, efeitos, onChange, visivel }) {
     el.play().catch(() => {});
   };
   const pularPelaBarra = evento => {
-    const caixa = faixas.current?.getBoundingClientRect();
+    const caixa = trilho.current?.getBoundingClientRect();
     if (!caixa?.width) return;
     irPara(inicio + (evento.clientX - caixa.left) / caixa.width * duracao);
   };
@@ -102,9 +147,10 @@ export function ReviewEfeitos({ corte, mediaUrl, efeitos, onChange, visivel }) {
       <NavIcon nome={efeito.tipo} metallic={false} className="h-3 w-3 shrink-0" />{detalhe && <span>{detalhe.trim()}</span>}
     </button>;
   };
-  const faixa = (tipos, rotulo) => <div className="grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-2">
-    <span className="text-[10px] font-bold uppercase tracking-wide text-slate-400">{rotulo}</span>
-    <div className="relative h-8 rounded-md border border-purple-800/70 bg-[#151024]">
+  const faixa = (tipos, rotulo, comOnda = false) => <div className="grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-2">
+    <span className="text-[10px] font-bold uppercase leading-tight tracking-wide text-slate-400">{rotulo}</span>
+    <div className={`relative overflow-hidden rounded-md border border-purple-800/70 bg-[#151024] ${comOnda ? 'h-14' : 'h-8'}`}>
+      {comOnda && <OndaDoAudio onda={onda} inicio={inicio} fim={fim} />}
       {efeitos.map((e, i) => tipos.includes(e.tipo) ? bloco(e, i) : null)}
     </div>
   </div>;
@@ -115,8 +161,11 @@ export function ReviewEfeitos({ corte, mediaUrl, efeitos, onChange, visivel }) {
         <video ref={video} src={mediaUrl} preload="metadata" aria-label={t('revisao.efeitos.video')}
           onLoadedMetadata={e => { e.currentTarget.currentTime = inicio; }}
           onSeeked={e => setAgora(e.currentTarget.currentTime)} onClick={() => (video.current?.paused ? tocar() : video.current.pause())}
-          style={{ transform: `scale(${previa.zoom})`, transition: 'transform 120ms ease-out', '--tremor': previa.tremor ? `${TREMOR[previa.tremor] / 4}px` : '0px' }}
-          className={`mx-auto max-h-[42vh] w-full cursor-pointer ${previa.tremor ? 'previa-tremor' : ''}`} />
+          style={{ transform: `scale(${previa.zoom})`, transition: 'transform 120ms ease-out', '--tremor': previa.tremor ? `${TREMOR[previa.tremor] / 4}px` : '0px',
+            filter: previa.desfoque ? `blur(${previa.desfoque * 0.6}px)` : undefined }}
+          className={`efeitos-previa mx-auto w-full cursor-pointer ${previa.tremor ? 'previa-tremor' : ''}`} />
+        {previa.brilho !== 0 && <div aria-hidden="true" data-testid="previa-brilho" className="pointer-events-none absolute inset-0"
+          style={{ background: previa.brilho > 0 ? '#fff' : '#000', opacity: Math.abs(previa.brilho) }} />}
         <span className="pointer-events-none absolute left-2 top-2 rounded bg-black/70 px-2 py-0.5 text-[10px] font-semibold text-slate-200">{t('revisao.efeitos.previa')}</span>
       </div>
       <div className="flex flex-wrap items-center gap-2">
@@ -127,13 +176,14 @@ export function ReviewEfeitos({ corte, mediaUrl, efeitos, onChange, visivel }) {
       </div>
 
       {/* Linha do tempo do corte: clique (ou arraste) fora dos blocos para pular; o bloco abre para ajustar. */}
-      <div ref={faixas} data-testid="linha-efeitos" title={t('revisao.efeitos.dicaLinha')}
+      <div data-testid="linha-efeitos" title={t('revisao.efeitos.dicaLinha')}
         onPointerDown={e => { e.currentTarget.setPointerCapture?.(e.pointerId); pularPelaBarra(e); }}
         onPointerMove={e => { if (e.buttons === 1) pularPelaBarra(e); }}
         className="relative flex cursor-pointer touch-none flex-col gap-1.5">
-        {faixa(TEMPO, t('revisao.efeitos.faixaTempo'))}
+        {faixa(TEMPO, t('revisao.efeitos.faixaTempo'), true)}
         {faixa(CAMERA, t('revisao.efeitos.faixaImagem'))}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-[5rem] right-0">
+        {faixa(TRANSICAO, t('revisao.efeitos.faixaTransicao'))}
+        <div ref={trilho} aria-hidden="true" data-testid="trilho-efeitos" className="pointer-events-none absolute inset-y-0 left-[5rem] right-0">
           <div className="absolute inset-y-0 w-0.5 bg-lime-300 shadow-[0_0_6px_#bef264]" style={{ left: `${(agora - inicio) / duracao * 100}%` }} />
         </div>
       </div>
@@ -168,25 +218,33 @@ export function ReviewEfeitos({ corte, mediaUrl, efeitos, onChange, visivel }) {
       </div> : <p className="text-xs text-slate-400">{t(efeitos.length ? 'revisao.efeitos.escolhaBloco' : 'revisao.efeitos.nenhum')}</p>}
     </div>
 
-    <aside aria-labelledby="titulo-biblioteca" className="flex flex-col gap-3 rounded-xl border border-purple-700/60 bg-[#0b0816] p-3">
-      <div>
-        <h4 id="titulo-biblioteca" className="text-sm font-bold text-purple-100">{t('revisao.efeitos.biblioteca')}</h4>
-        <p className="mt-1 text-[11px] leading-relaxed text-slate-400">{t('revisao.efeitos.dicaBiblioteca')}</p>
-      </div>
+    <aside aria-labelledby="titulo-biblioteca" className="flex flex-col gap-2.5 rounded-xl border border-purple-700/60 bg-[#0b0816] p-3">
+      <h4 id="titulo-biblioteca" className="text-sm font-bold text-purple-100">{t('revisao.efeitos.biblioteca')}</h4>
+      {/* Uma caixa só de dica: a descrição do efeito sob o mouse ou com foco; sem nenhum, como a biblioteca funciona. */}
+      <p data-testid="dica-biblioteca" className="min-h-[4.2rem] rounded-lg border border-purple-800/60 bg-[#120d22] px-2.5 py-2 text-[11px] leading-snug text-slate-300">
+        {emDestaque ? <><span className="font-bold text-white">{nome(emDestaque)}: </span>{t(`revisao.efeitos.tipos.${emDestaque}.dica`)}</>
+          : t('revisao.efeitos.dicaBiblioteca')}
+      </p>
       {BIBLIOTECA.map(([grupo, tipos]) => <div key={grupo} className="flex flex-col gap-1.5">
         <p className="text-[10px] font-bold uppercase tracking-wide text-slate-500">{t(`revisao.efeitos.grupos.${grupo}`)}</p>
-        {tipos.map(tipo => <button key={tipo} type="button" onClick={() => adicionar(tipo)} disabled={fim - Math.max(agora, inicio) < 0.3 && agora >= fim - 0.3}
-          className="flex items-start gap-2 rounded-lg border border-purple-700/70 bg-[#120d22] p-2 text-left transition hover:border-cyan-400 hover:bg-cyan-950/30 focus-visible:outline-2 focus-visible:outline-cyan-400">
-          <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-slate-500/40 bg-gradient-to-b from-slate-700/40 to-slate-950/60 shadow-[inset_0_1px_0_rgba(255,255,255,.12)]">
-            <NavIcon nome={tipo} className="h-[18px] w-[18px]" /></span>
-          <span className="flex flex-col"><span className="text-xs font-bold text-white">{nome(tipo)}</span>
-            <span className="text-[10.5px] leading-snug text-slate-400">{t(`revisao.efeitos.tipos.${tipo}.dica`)}</span></span>
-        </button>)}
+        <div className="grid grid-cols-2 gap-1.5">
+          {tipos.map(tipo => <button key={tipo} type="button" onClick={() => adicionar(tipo)} aria-describedby={`dica-efeito-${tipo}`}
+            onMouseEnter={() => setEmDestaque(tipo)} onMouseLeave={() => setEmDestaque(null)}
+            onFocus={() => setEmDestaque(tipo)} onBlur={() => setEmDestaque(null)}
+            className="flex min-w-0 items-center gap-2 rounded-lg border border-purple-700/70 bg-[#120d22] p-1.5 text-left transition hover:border-cyan-400 hover:bg-cyan-950/30 focus-visible:outline-2 focus-visible:outline-cyan-400">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-slate-500/40 bg-gradient-to-b from-slate-700/40 to-slate-950/60 shadow-[inset_0_1px_0_rgba(255,255,255,.12)]">
+              <NavIcon nome={tipo} className="h-4 w-4" /></span>
+            <span className="text-[11px] font-bold leading-tight text-white">{nome(tipo)}</span>
+            <span id={`dica-efeito-${tipo}`} className="sr-only">{t(`revisao.efeitos.tipos.${tipo}.dica`)}</span>
+          </button>)}
+        </div>
       </div>)}
       <div className="flex flex-col gap-1.5">
         <p className="text-[10px] font-bold uppercase tracking-wide text-slate-500">{t('revisao.efeitos.grupos.emBreve')}</p>
-        {EM_BREVE.map(tipo => <div key={tipo} className="flex items-center gap-2 rounded-lg border border-dashed border-slate-700 p-2 text-xs text-slate-500">
-          <NavIcon nome={tipo} className="h-4 w-4 shrink-0 opacity-60" />{nome(tipo)}</div>)}
+        <div className="flex flex-wrap gap-1.5">
+          {EM_BREVE.map(tipo => <span key={tipo} className="flex items-center gap-1.5 rounded-full border border-dashed border-slate-700 px-2 py-1 text-[11px] text-slate-500">
+            <NavIcon nome={tipo} className="h-3.5 w-3.5 shrink-0 opacity-60" />{nome(tipo)}</span>)}
+        </div>
       </div>
     </aside>
   </div>;

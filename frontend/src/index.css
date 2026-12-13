@@ -329,3 +329,8 @@ select:-webkit-autofill {
 @media (prefers-reduced-motion: reduce) {
   .previa-tremor { animation: none; }
 }
+
+/* Aba ③ Efeitos do Editar Corte: o vídeo da prévia fica com a altura que sobra da tela depois das faixas e
+   dos controles (cerca de 570 px no pior caso, com a Velocidade aberta), para a aba caber sem rolar. */
+.efeitos-previa { max-height: 42vh; }
+@media (min-width: 1024px) { .efeitos-previa { max-height: clamp(170px, calc(96vh - 570px), 46vh); } }

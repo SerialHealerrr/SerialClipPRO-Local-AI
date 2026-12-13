@@ -36,8 +36,24 @@ describe('efeitos do corte', () => {
     const lista = [{ tipo: 'velocidade', inicio: 12, fim: 16, fator: 3 }, { tipo: 'remover', inicio: 17, fim: 18 },
       { tipo: 'zoom', inicio: 13, fim: 15, intensidade: 'medio' }, { tipo: 'zoom', inicio: 14, fim: 15, intensidade: 'leve' },
       { tipo: 'tremor', inicio: 14.5, fim: 15, intensidade: 'leve' }];
-    expect(previaNoTempo(lista, 11)).toEqual({ ritmo: 1, pularPara: null, zoom: 1, tremor: null });
-    expect(previaNoTempo(lista, 14.6)).toEqual({ ritmo: 3, pularPara: null, zoom: expect.closeTo(1.45), tremor: 'leve' });
+    expect(previaNoTempo(lista, 11)).toEqual({ ritmo: 1, pularPara: null, zoom: 1, tremor: null, brilho: 0, desfoque: 0 });
+    expect(previaNoTempo(lista, 14.6)).toMatchObject({ ritmo: 3, pularPara: null, zoom: expect.closeTo(1.45), tremor: 'leve' });
     expect(previaNoTempo(lista, 17.2).pularPara).toBe(18);
+  });
+
+  it('prévia das transições: flash clareia, escurecer depende de onde está e desfoque sobe até o meio', () => {
+    const flash = [{ tipo: 'flash', inicio: 12, fim: 13 }];
+    expect(previaNoTempo(flash, 12.2, 10, 20).brilho).toBeCloseTo(1);
+    expect(previaNoTempo(flash, 12.6, 10, 20).brilho).toBeCloseTo(0.5);
+    const escurecer = [{ tipo: 'escurecer', inicio: 10, fim: 11 }, { tipo: 'escurecer', inicio: 14, fim: 15 }, { tipo: 'escurecer', inicio: 19, fim: 20 }];
+    expect(previaNoTempo(escurecer, 10, 10, 20).brilho).toBeCloseTo(-1);     // entra do preto
+    expect(previaNoTempo(escurecer, 10.75, 10, 20).brilho).toBeCloseTo(-0.25);
+    expect(previaNoTempo(escurecer, 14.5, 10, 20).brilho).toBeCloseTo(-1);   // pisca no meio
+    expect(previaNoTempo(escurecer, 14.1, 10, 20).brilho).toBeCloseTo(-0.2);
+    expect(previaNoTempo(escurecer, 19.9, 10, 20).brilho).toBeCloseTo(-0.9);  // sai para o preto
+    const desfoque = [{ tipo: 'desfoque', inicio: 12, fim: 13 }];
+    expect(previaNoTempo(desfoque, 12.05, 10, 20).desfoque).toBe(5);
+    expect(previaNoTempo(desfoque, 12.5, 10, 20).desfoque).toBe(25);
+    expect(novoEfeito('escurecer', 10, 10, 20)).toEqual({ tipo: 'escurecer', inicio: 10, fim: 10.8 });
   });
 });

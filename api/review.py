@@ -23,7 +23,7 @@ class Grupo(BaseModel):
 
 
 class Efeito(BaseModel):
-    tipo: Literal['velocidade', 'remover', 'zoom', 'tremor']
+    tipo: Literal['velocidade', 'remover', 'zoom', 'tremor', 'flash', 'escurecer', 'desfoque']
     inicio: float = Field(ge=0, allow_inf_nan=False)
     fim: float = Field(gt=0, allow_inf_nan=False)
     fator: float | None = Field(default=None, allow_inf_nan=False)
@@ -99,6 +99,14 @@ def dados(identificador):
 @router.get('/clips/{identificador}')
 def detalhe(identificador: str):
     return dados(identificador)
+
+
+@router.get('/clips/{identificador}/onda')
+def onda(identificador: str):
+    """Onda do áudio do original, para a linha do tempo da aba ③ Efeitos."""
+    dados(identificador)
+    resultado = review.onda(identificador)
+    return {'por_segundo': resultado['por_segundo'], 'picos': resultado['picos']}
 
 
 @router.get('/clips/{identificador}/original')

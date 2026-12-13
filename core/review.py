@@ -237,6 +237,25 @@ def palavras_no_intervalo(grupos, inicio, fim):
              for p in g['palavras'] if p['end'] > inicio and p['start'] < fim] for g in grupos]
 
 
+def onda(identificador):
+    """Picos do áudio do original da base (core/efeitos.picos_do_audio), guardados na própria base."""
+    base = pasta(identificador)
+    original = base/'original.mp4'
+    marca = [original.stat().st_size, original.stat().st_mtime_ns]
+    arquivo = base/'onda.json'
+    try:
+        salvo = json.loads(arquivo.read_text(encoding='utf-8'))
+        if salvo.get('marca') == marca:
+            return salvo
+    except (OSError, ValueError, AttributeError):
+        pass
+    resultado = {'marca': marca, 'por_segundo': efeitos_corte.PICOS_POR_SEGUNDO,
+                 'picos': efeitos_corte.picos_do_audio(original, executar_comando)}
+    if resultado['picos']:
+        salvar_json(arquivo, resultado)
+    return resultado
+
+
 def aplicar(identificador, legendas, revisao, enquadramento=None, inicio=None, fim=None, titulo=None,
             altura_legenda=..., efeitos=...):
     """Refaz o corte com as legendas revisadas.
@@ -299,7 +318,7 @@ def aplicar(identificador, legendas, revisao, enquadramento=None, inicio=None, f
                      opcoes_legenda['estilo_legenda'],
                      centro=posicao_da_legenda(config, segmentos, posicao, altura), titulo=linha)
         # Zoom e tremor entram antes da legenda: a imagem amplia e treme, o texto fica firme.
-        camera = efeitos_corte.filtro_camera(lista, partes)
+        camera = efeitos_corte.filtro_camera(lista, partes) + efeitos_corte.filtro_transicoes(lista, partes)
         filtro, altura = compor_video(config, dados['largura'], dados['altura'],
                                       camera + (filtro_legenda(legenda, opcoes_legenda) if com_legenda or linha else ''),
                                       segmentos)

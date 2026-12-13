@@ -3,6 +3,9 @@
 
 export const TEMPO = ['velocidade', 'remover'];
 export const CAMERA = ['zoom', 'tremor'];
+export const TRANSICAO = ['flash', 'escurecer', 'desfoque'];
+/** Desfoque em degraus (raio, parte central da janela), como core/efeitos.DESFOQUE. */
+const DESFOQUE = [[5, 1], [8, 0.6], [12, 0.3]];
 export const FATORES = [0.5, 1.5, 2, 3, 4];
 export const INTENSIDADES = { zoom: ['leve', 'medio', 'forte'], tremor: ['leve', 'forte'] };
 export const ZOOM = { leve: 1.15, medio: 1.3, forte: 1.5 };
@@ -12,8 +15,9 @@ export const MAXIMO = 40;
 const SOBRA_MINIMA = 1;
 
 /** Tamanho inicial de cada efeito novo, a partir do ponto do player. */
-const DURACAO_INICIAL = { velocidade: 3, remover: 1, zoom: 1, tremor: 0.6 };
-const PADRAO = { velocidade: { fator: 2 }, remover: {}, zoom: { intensidade: 'medio' }, tremor: { intensidade: 'forte' } };
+const DURACAO_INICIAL = { velocidade: 3, remover: 1, zoom: 1, tremor: 0.6, flash: 0.4, escurecer: 0.8, desfoque: 0.6 };
+const PADRAO = { velocidade: { fator: 2 }, remover: {}, zoom: { intensidade: 'medio' }, tremor: { intensidade: 'forte' },
+  flash: {}, escurecer: {}, desfoque: {} };
 
 const arredondar = valor => Math.round(valor * 1000) / 1000;
 
@@ -51,11 +55,26 @@ export function problemaDosEfeitos(efeitos, inicio, fim) {
   return null;
 }
 
+const entre = valor => Math.min(1, Math.max(0, valor));
+/** Forma de uma transição no tempo ``t`` (0 a 1), como core/efeitos.filtro_transicoes. */
+function formaDaTransicao(e, t, inicio, fim) {
+  const d = e.fim - e.inicio;
+  if (e.tipo === 'flash') {
+    const pico = e.inicio + d * 0.2;
+    return Math.min(entre((t - e.inicio) / (pico - e.inicio)), entre((e.fim - t) / (e.fim - pico)));
+  }
+  if (e.inicio <= inicio + 0.05) return entre((e.fim - t) / d);   // começo do corte: sai do preto
+  if (e.fim >= fim - 0.05) return entre((t - e.inicio) / d);       // fim do corte: vai para o preto
+  const meio = (e.inicio + e.fim) / 2;
+  return Math.min(entre((t - e.inicio) / (meio - e.inicio)), entre((e.fim - t) / (e.fim - meio)));
+}
+
 /**
  * O que a prévia faz no tempo ``t`` do original: o ritmo do player, para onde pular (num pedaço
- * removido), o zoom da imagem e se ela treme.
+ * removido), o zoom da imagem, se ela treme, o brilho das transições (-1 preto a +1 branco) e o desfoque.
+ * ``inicio`` e ``fim`` do corte dizem se o Escurecer é fade de entrada, de saída ou um piscar no meio.
  */
-export function previaNoTempo(efeitos, t) {
+export function previaNoTempo(efeitos, t, inicio = -Infinity, fim = Infinity) {
   const dentro = e => t >= e.inicio && t < e.fim;
   const tempo = efeitos.find(e => TEMPO.includes(e.tipo) && dentro(e));
   const zoom = efeitos.filter(e => e.tipo === 'zoom' && dentro(e)).reduce((total, e) => total + ZOOM[e.intensidade] - 1, 1);
@@ -65,6 +84,15 @@ export function previaNoTempo(efeitos, t) {
     pularPara: tempo?.tipo === 'remover' ? tempo.fim : null,
     zoom,
     tremor: tremor ? tremor.intensidade : null,
+    brilho: Math.max(-1, Math.min(1, efeitos.filter(e => (e.tipo === 'flash' || e.tipo === 'escurecer') && dentro(e))
+      .reduce((total, e) => total + (e.tipo === 'flash' ? 1 : -1) * formaDaTransicao(e, t, inicio, fim), 0))),
+    desfoque: efeitos.filter(e => e.tipo === 'desfoque' && dentro(e)).reduce((total, e) => {
+      const d = e.fim - e.inicio;
+      return total + DESFOQUE.reduce((soma, [raio, parte]) => {
+        const sobra = d * (1 - parte) / 2;
+        return t >= e.inicio + sobra && t <= e.fim - sobra ? soma + raio : soma;
+      }, 0);
+    }, 0),
   };
 }
 
