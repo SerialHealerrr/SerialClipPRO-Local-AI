@@ -101,7 +101,7 @@ O Modo Estúdio define como a live na horizontal vira um corte vertical.
 
 **React:** para conteúdo de reação, em que você assiste a um vídeo com pessoas. Funciona como a Webcam + Conteúdo, e o conteúdo se centraliza, cena a cena, no rosto de quem está no vídeo. Em jogos, fique na Webcam + Conteúdo: retratos fixos da interface e cutscenes seriam confundidos com pessoas.
 
-![A mesma live de react nas duas abas: na Webcam + Conteúdo a pessoa do vídeo sai cortada; no React, centralizada](assets/readme/08_react_pt.webp)
+![Uma live de react com a pessoa do vídeo fora do centro e os dois cortes: na Webcam + Conteúdo o rosto dela sai cortado; no React, centralizado](assets/readme/08_react_pt.webp)
 
 A montagem também acompanha cada cena: com a webcam na tela, webcam + conteúdo; com a câmera em tela cheia, close no rosto; sem a webcam, só o conteúdo.
 
@@ -120,6 +120,12 @@ Os detalhes técnicos estão em [Estúdio e marca](#estúdio-e-marca).
 - **Texto para publicar:** título, descrição e hashtags sugeridos pela IA, na galeria.
 - **Ver em etapas:** um caminho guiado e opcional no Pipeline.
 - **Interface única:** a interface compacta, com a barra lateral, é a única; o layout antigo saiu.
+
+![Meus trechos com Juntar ligado: três trechos de dois episódios na lista e o corte final, um vídeo só](assets/readme/10_trechos_pt.webp)
+
+![Aba ③ Efeitos com rampa, glitch, zoom, congelar, flash e replay lento na linha do tempo, e o mesmo plano do corte final antes e durante o zoom](assets/readme/11_efeitos_pt.webp)
+
+![Corte com o título na tela e a janela Texto para publicar com título, descrição e hashtags sugeridos pela IA](assets/readme/12_publicar_pt.webp)
 
 Veja as [notas completas da 3.5.0](CHANGELOG.pt-BR.md#serial-clippro-350) ou o [histórico de todas as versões](CHANGELOG.pt-BR.md).
 

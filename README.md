@@ -101,7 +101,7 @@ Studio Mode sets how the horizontal stream becomes a vertical clip.
 
 **React:** for reaction content, where you watch a video with people in it. It works like Webcam + Content, and the content centers, scene by scene, on the face of whoever is in the video. For games, stay on Webcam + Content: fixed portraits in the interface and cutscenes would be mistaken for people.
 
-![The same react stream in both tabs: in Webcam + Content the person in the video is cut off; in React, centered](assets/readme/08_react_en.webp)
+![A react stream with the person in the video off center and the two clips: in Webcam + Content her face is cut off; in React, centered](assets/readme/08_react_en.webp)
 
 The layout also follows each scene: webcam on screen gives webcam + content, the camera full screen gives a close-up on the face, and without the webcam only the content stays.
 
@@ -120,6 +120,12 @@ The technical details are in [Studio and branding](#studio-and-branding).
 - **Text to post:** title, description and hashtags suggested by the AI, in the gallery.
 - **View in steps:** a guided, optional path in the Pipeline.
 - **Single interface:** the compact interface, with the sidebar, is the only one; the old layout is gone.
+
+![My segments with Join turned on: three segments from two episodes in the list and the final clip, a single video](assets/readme/10_trechos_en.webp)
+
+![The ③ Effects tab with speed ramp, glitch, zoom, freeze, flash and slow replay on the timeline, and the same shot of the final clip before and during the zoom](assets/readme/11_efeitos_en.webp)
+
+![A clip with the title on screen and the Text to post window with the title, description and hashtags suggested by the AI](assets/readme/12_publicar_en.webp)
 
 See the [full 3.5.0 release notes](CHANGELOG.md#serial-clippro-350) or the [complete version history](CHANGELOG.md).
 
