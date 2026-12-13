@@ -3,7 +3,9 @@ from core.textos import tr
 from fastapi import APIRouter, HTTPException, BackgroundTasks, Query
 from api.media import MediaResponse
 from pydantic import BaseModel, Field
-from core import review, registro
+from typing import Literal
+
+from core import efeitos, review, registro
 from core.erros import ErroFFmpeg
 from core.subtitles import LIMITE_TITULO
 from api.models import StudioConfigRequest
@@ -20,6 +22,14 @@ class Grupo(BaseModel):
     text: str = Field(min_length=1, max_length=500, pattern=r'^[^\r\n<>\{\}]+$')
 
 
+class Efeito(BaseModel):
+    tipo: Literal['velocidade', 'remover', 'zoom', 'tremor']
+    inicio: float = Field(ge=0, allow_inf_nan=False)
+    fim: float = Field(gt=0, allow_inf_nan=False)
+    fator: float | None = Field(default=None, allow_inf_nan=False)
+    intensidade: Literal['leve', 'medio', 'forte'] | None = None
+
+
 class Edicao(BaseModel):
     revisao: int = Field(ge=0)
     legendas: list[Grupo] = Field(max_length=1000)
@@ -31,6 +41,8 @@ class Edicao(BaseModel):
     titulo: str | None = Field(default=None, max_length=LIMITE_TITULO, pattern=r'^[^\r\n<>\{\}\\]*$')
     #: Altura (%) da legenda só neste corte; null volta ao padrão da Marca, ausente mantém a salva.
     altura_legenda: float | None = Field(default=None, ge=5, le=95, allow_inf_nan=False)
+    #: Efeitos da aba ③, com os tempos do original da base; ausente mantém os salvos.
+    efeitos: list[Efeito] | None = Field(default=None, max_length=60)
 
 
 @router.get('/status')
@@ -101,7 +113,9 @@ def executar(identificador, payload):
                        payload.enquadramento.model_dump() if payload.enquadramento else None,
                        inicio=payload.inicio, fim=payload.fim, titulo=payload.titulo,
                        altura_legenda=(payload.altura_legenda if 'altura_legenda' in payload.model_fields_set
-                                       else ...))
+                                       else ...),
+                       efeitos=([e.model_dump(exclude_none=True) for e in payload.efeitos]
+                                if payload.efeitos is not None else ...))
     except Exception as erro:
         if isinstance(erro, ErroFFmpeg):
             registro.erro('ffmpeg', f'Revisão: {erro}\n{erro.detalhe}')
@@ -117,7 +131,10 @@ def executar(identificador, payload):
 def aplicar(identificador: str, payload: Edicao, tasks: BackgroundTasks):
     base = dados(identificador)
     try:
-        review.limites(base, payload.inicio, payload.fim)
+        inicio, fim = review.limites(base, payload.inicio, payload.fim)
+        # Efeitos conferidos antes de começar: a frase do problema volta na hora, sem render.
+        lista = base.get('efeitos', []) if payload.efeitos is None else [e.model_dump(exclude_none=True) for e in payload.efeitos]
+        efeitos.validar(efeitos.ajustar(lista, inicio, fim), inicio, fim)
     except ValueError as erro:
         raise HTTPException(422, str(erro)) from erro
     if not reservar_manutencao():

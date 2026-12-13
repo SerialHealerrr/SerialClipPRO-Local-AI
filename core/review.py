@@ -16,6 +16,7 @@ from core.transcription import salvar_json
 from core.subtitles import grupos_para_revisao, palavras_da_frase, escrever_ass, filtro_legenda, linha_titulo, texto_titulo
 from core.composition import compor_video, posicao_da_legenda, modo_podcast, trechos_sem_divisao
 from core.planos import segmentos_do_corte
+from core import efeitos as efeitos_corte
 from core.branding import filtro_marca, config_legenda
 from core.execution import executar_comando, PipelineCancelado
 from core.encoders import renderizar, medir_volume, args_audio
@@ -237,7 +238,7 @@ def palavras_no_intervalo(grupos, inicio, fim):
 
 
 def aplicar(identificador, legendas, revisao, enquadramento=None, inicio=None, fim=None, titulo=None,
-            altura_legenda=...):
+            altura_legenda=..., efeitos=...):
     """Refaz o corte com as legendas revisadas.
 
     ``enquadramento`` (mesmo formato do studio-config) vale só para este corte:
@@ -245,10 +246,15 @@ def aplicar(identificador, legendas, revisao, enquadramento=None, inicio=None, f
     ``titulo``: o título deste corte (vazio = sem título); ausente mantém o salvo na base.
     ``altura_legenda``: altura (%) da legenda só neste corte, no lugar da posição da Marca do Canal;
     None volta ao padrão da Marca e ausente (``...``) mantém o salvo na base.
+    ``efeitos``: a lista da aba ③ (core/efeitos.py), com os tempos do original; ausente mantém a salva.
     """
     from core.pipeline import validar_video
     dados = carregar(identificador)
     inicio, fim = limites(dados, inicio, fim)
+    lista = dados.get('efeitos', []) if efeitos is ... else efeitos
+    lista = efeitos_corte.validar(efeitos_corte.ajustar(lista, inicio, fim), inicio, fim)
+    partes = efeitos_corte.pedacos(lista, inicio, fim)
+    duracao = efeitos_corte.duracao_final(partes)
     opcoes_legenda = config_legenda()
     config = {**enquadramento, 'enquadramento_feito': True} if enquadramento else dados['config']
     if dados['revisao'] != revisao:
@@ -270,7 +276,10 @@ def aplicar(identificador, legendas, revisao, enquadramento=None, inicio=None, f
         legendas = [{**g, 'palavras': palavras_da_frase(g, dados['legendas'])} for g in legendas]
         legenda = tmp / 'legenda.ass'
         fonte = base/'original.mp4'
-        if inicio > 0 or fim < dados['duracao']:
+        if efeitos_corte.tem_tempo(lista):
+            fonte = tmp/'selecao.mp4'
+            efeitos_corte.recortar(base/'original.mp4', fonte, partes, executar_comando)
+        elif inicio > 0 or fim < dados['duracao']:
             fonte = tmp/'selecao.mp4'
             recorte = executar_comando(['ffmpeg', '-y', '-ss', str(inicio), '-i', str(base/'original.mp4'),
                                          '-t', str(fim-inicio), '-c:v', 'libx264', '-preset', 'ultrafast',
@@ -278,17 +287,22 @@ def aplicar(identificador, legendas, revisao, enquadramento=None, inicio=None, f
                                         stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=300)
             if recorte.returncode:
                 raise ErroFFmpeg(tr('ffmpeg.revisao'), recorte.stderr)
-        segmentos = segmentos_do_corte(config, fonte, fim-inicio,
+        segmentos = segmentos_do_corte(config, fonte, duracao,
             lambda comando, binario=False: executar_comando(comando, stdout=subprocess.PIPE,
                                                             stderr=subprocess.PIPE, text=not binario),
             dados['largura'], dados['altura'])
         com_legenda = bool(legendas) and opcoes_legenda.get('mostrar_legenda', True)
-        linha = linha_titulo(titulo, fim - inicio, opcoes_legenda)
-        escrever_ass(legenda, palavras_no_intervalo(legendas, inicio, fim) if com_legenda else [],
+        linha = linha_titulo(titulo, duracao, opcoes_legenda)
+        palavras = (efeitos_corte.remapear_palavras(legendas, partes) if efeitos_corte.tem_tempo(lista)
+                    else palavras_no_intervalo(legendas, inicio, fim))
+        escrever_ass(legenda, palavras if com_legenda else [],
                      opcoes_legenda['estilo_legenda'],
                      centro=posicao_da_legenda(config, segmentos, posicao, altura), titulo=linha)
+        # Zoom e tremor entram antes da legenda: a imagem amplia e treme, o texto fica firme.
+        camera = efeitos_corte.filtro_camera(lista, partes)
         filtro, altura = compor_video(config, dados['largura'], dados['altura'],
-                                      filtro_legenda(legenda, opcoes_legenda) if com_legenda or linha else '', segmentos)
+                                      camera + (filtro_legenda(legenda, opcoes_legenda) if com_legenda or linha else ''),
+                                      segmentos)
         entradas = ['ffmpeg', '-y', '-i', str(fonte)]
         saida = '[v_final]'
         if dados['marca']:
@@ -312,5 +326,5 @@ def aplicar(identificador, legendas, revisao, enquadramento=None, inicio=None, f
         destino = Path(PASTA_DESTINO)/dados['nome']
         os.replace(video, destino)
         dados.update(legendas=legendas, config=config, revisao=revisao+1,
-                     inicio_corte=inicio, fim_corte=fim, titulo=titulo, altura_legenda=altura_legenda)
+                     inicio_corte=inicio, fim_corte=fim, titulo=titulo, altura_legenda=altura_legenda, efeitos=lista)
         salvar_json(base/'dados.json', dados)

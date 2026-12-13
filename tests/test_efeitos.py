@@ -1,0 +1,155 @@
+"""Efeitos da Revisão: velocidade, remover pedaço, zoom e tremor, com a legenda acompanhando o tempo."""
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
+from unittest import TestCase, skipUnless
+from unittest.mock import patch
+
+from core import efeitos, review
+from core.execution import Execucao
+from core.textos import tr
+
+
+def efeito(tipo, inicio, fim, **extra):
+    return {'tipo': tipo, 'inicio': inicio, 'fim': fim, **extra}
+
+
+class EfeitosTests(TestCase):
+    def setUp(self):
+        idioma = patch('core.interface.idioma', return_value='pt-BR')
+        idioma.start()
+        self.addCleanup(idioma.stop)
+
+    def test_pedacos_com_velocidade_e_remocao(self):
+        lista = [efeito('velocidade', 12, 16, fator=2.0), efeito('remover', 18, 19), efeito('zoom', 11, 13, intensidade='leve')]
+        partes = efeitos.pedacos(lista, 10, 20)
+        self.assertEqual(partes, [(10, 12, 1.0), (12, 16, 2.0), (16, 18, 1.0), (19, 20, 1.0)])
+        self.assertAlmostEqual(efeitos.duracao_final(partes), 2 + 2 + 2 + 1)
+        self.assertEqual(efeitos.pedacos([efeito('zoom', 11, 13, intensidade='leve')], 10, 20), [(10, 20, 1.0)])
+
+    def test_mapear_tempo_do_original_no_corte_final(self):
+        partes = [(10, 12, 1.0), (12, 16, 2.0), (16, 18, 1.0), (19, 20, 1.0)]
+        self.assertEqual(efeitos.mapear(11, partes), 1)
+        self.assertEqual(efeitos.mapear(14, partes), 3)
+        # Dentro do pedaço removido: o início vai para depois dele, o fim para antes.
+        self.assertEqual(efeitos.mapear(18.5, partes, 'inicio'), 6)
+        self.assertEqual(efeitos.mapear(18.5, partes, 'fim'), 6)
+        self.assertIsNone(efeitos.mapear(21, partes, 'inicio'))
+        self.assertEqual(efeitos.mapear(21, partes, 'fim'), 7)
+        self.assertIsNone(efeitos.mapear(9, partes, 'fim'))
+
+    def test_palavras_seguem_o_tempo_e_as_removidas_saem(self):
+        partes = [(10, 12, 1.0), (12, 16, 2.0), (17, 20, 1.0)]
+        grupos = [{'palavras': [dict(start=10.5, end=11, word='um'), dict(start=13, end=14, word='rápido'),
+                                dict(start=16.2, end=16.8, word='cortada'), dict(start=17.5, end=18, word='volta')]}]
+        self.assertEqual(efeitos.remapear_palavras(grupos, partes), [[
+            {'start': 0.5, 'end': 1.0, 'word': 'um'}, {'start': 2.5, 'end': 3.0, 'word': 'rápido'},
+            {'start': 4.5, 'end': 5.0, 'word': 'volta'}]])
+
+    def test_validar_recusa_o_que_nao_serve(self):
+        casos = [
+            ([efeito('velocidade', 11, 14, fator=7.0)], 'efeitos.invalido'),
+            ([efeito('zoom', 11, 14, intensidade='enorme')], 'efeitos.invalido'),
+            ([efeito('girar', 11, 14)], 'efeitos.invalido'),
+            ([efeito('zoom', 11, 11.1, intensidade='leve')], 'efeitos.curto'),
+            ([efeito('remover', 5, 12)], 'efeitos.fora_do_corte'),
+            ([efeito('velocidade', 11, 15, fator=2.0), efeito('remover', 14, 16)], 'efeitos.sobrepostos'),
+            ([efeito('remover', 10, 19.5)], 'efeitos.sem_sobra'),
+        ]
+        for lista, chave in casos:
+            with self.subTest(chave=chave), self.assertRaises(ValueError) as erro:
+                efeitos.validar(lista, 10, 20)
+            self.assertEqual(str(erro.exception), tr(chave, minimo='0,3', maximo=efeitos.MAXIMO))
+        # Zoom e tremor podem cair sobre trechos com velocidade; a lista volta em ordem.
+        ok = efeitos.validar([efeito('tremor', 15, 16, intensidade='forte'), efeito('velocidade', 11, 15, fator=2.0),
+                              efeito('zoom', 12, 13, intensidade='medio')], 10, 20)
+        self.assertEqual([e['tipo'] for e in ok], ['velocidade', 'zoom', 'tremor'])
+
+    def test_corte_encurtado_apara_os_efeitos_salvos(self):
+        lista = [efeito('zoom', 8, 12, intensidade='leve'), efeito('remover', 18, 25), efeito('tremor', 5, 9.9, intensidade='leve')]
+        self.assertEqual(efeitos.ajustar(lista, 10, 20), [efeito('zoom', 10, 12, intensidade='leve'), efeito('remover', 18, 20)])
+
+    def test_filtros_de_recorte_e_camera(self):
+        partes = [(10, 12, 1.0), (12, 16, 2.0), (17, 20, 1.0)]
+        recorte = efeitos.filtro_recorte(partes, '30')
+        self.assertIn('[0:v]trim=12.000:16.000,setpts=(PTS-STARTPTS)/2[v1]', recorte)
+        self.assertIn('atempo=2', recorte)
+        self.assertNotIn('atempo=1', recorte)
+        self.assertTrue(recorte.endswith('concat=n=3:v=1:a=1[vc][a];[vc]fps=30[v]'))
+        self.assertEqual(efeitos.filtro_camera([], partes), '')
+        camera = efeitos.filtro_camera([efeito('zoom', 13, 14, intensidade='forte'), efeito('tremor', 18, 19, intensidade='leve')], partes)
+        self.assertIn('between(t,2.500,3.000)', camera)   # 13-14 s, dentro do trecho em 2x que começa aos 12 s
+        self.assertIn('between(t,5.000,6.000)', camera)   # 18-19 s, depois de 1 s removido
+        self.assertTrue(camera.startswith(",scale=w='") and ',crop=1080:1920:' in camera)
+
+    def test_taxa_de_quadros(self):
+        class R:
+            def __init__(self, saida):
+                self.stdout = saida
+        self.assertEqual(efeitos.taxa_de_quadros('x', lambda _c: R('30000/1001\n')), '30000/1001')
+        self.assertEqual(efeitos.taxa_de_quadros('x', lambda _c: R('0/0\n')), '30')
+        self.assertEqual(efeitos.taxa_de_quadros('x', lambda _c: R('')), '30')
+
+
+@skipUnless(shutil.which('ffmpeg'), 'FFmpeg ausente')
+class EfeitosRenderRealTests(TestCase):
+    def test_aplicar_com_efeitos_muda_a_duracao_e_guarda_a_lista(self):
+        with tempfile.TemporaryDirectory() as pasta:
+            raiz = Path(pasta)
+            fonte = raiz/'fonte.mp4'
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc2=s=640x360:r=30:d=40',
+                            '-f', 'lavfi', '-i', 'sine=frequency=440:duration=40', '-c:v', 'libx264', '-preset', 'ultrafast',
+                            '-c:a', 'aac', '-shortest', str(fonte)], check=True, capture_output=True, timeout=60)
+            ampliado = raiz/'ampliado.mp4'
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(fonte), '-t', '35', '-c', 'copy', str(ampliado)],
+                           check=True, capture_output=True, timeout=30)
+            palavras = [dict(start=10.2, end=11, word='Centro.'), dict(start=17.2, end=17.8, word='Some.'),
+                        dict(start=19, end=19.6, word='Fim.')]
+            origem = dict(inicio=10., fim=20., a=0., b=35., ampliado=str(ampliado), duracao=40.,
+                          transcricao={'palavras': palavras}, termos='', idioma='pt')
+            corte = dict(trecho_path=str(fonte), duracao=10., palavras=[], reserva_origem=origem)
+            finais = raiz/'finais'
+            finais.mkdir()
+            with patch.object(review, 'ROOT', raiz/'bases'), patch.object(review, 'PASTA_DESTINO', str(finais)), \
+                    patch.object(review, 'config_legenda', return_value=dict(estilo_legenda='classico', posicao_legenda='embaixo')):
+                identificador = review.guardar(corte, 'corte.mp4', {}, None, 640, 360, 'sessao', execucao=Execucao())
+                dados = review.carregar(identificador)
+                legendas = [{k: g[k] for k in ('start', 'end', 'text')} for g in dados['legendas']]
+                lista = [efeito('velocidade', 11, 15, fator=2.0), efeito('remover', 17, 18),
+                         efeito('zoom', 12, 13, intensidade='forte'), efeito('tremor', 18.5, 19.5, intensidade='forte')]
+                review.aplicar(identificador, legendas, 0, efeitos=lista)
+                probe = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration:stream=width,height',
+                                        '-of', 'default=noprint_wrappers=1:nokey=1', str(finais/'corte.mp4')],
+                                       capture_output=True, text=True, check=True, timeout=20).stdout.split()
+                # 10-11 normal (1) + 11-15 em 2x (2) + 15-17 (2) + 17-18 removido + 18-20 (2) = 7 s.
+                self.assertAlmostEqual(float(probe[-1]), 7, delta=.2)
+                self.assertIn('1080', probe)
+                salvo = review.carregar(identificador)
+                self.assertEqual([e['tipo'] for e in salvo['efeitos']], ['velocidade', 'zoom', 'remover', 'tremor'])
+                # Aplicar de novo sem mandar efeitos (só a legenda): a lista salva continua valendo.
+                review.aplicar(identificador, legendas, 1)
+                self.assertEqual(len(review.carregar(identificador)['efeitos']), 4)
+                # Tirar todos os efeitos devolve o corte inteiro.
+                review.aplicar(identificador, legendas, 2, efeitos=[])
+                probe = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration',
+                                        '-of', 'default=noprint_wrappers=1:nokey=1', str(finais/'corte.mp4')],
+                                       capture_output=True, text=True, check=True, timeout=20).stdout
+                self.assertAlmostEqual(float(probe), 10, delta=.2)
+
+
+class EfeitosApiTests(TestCase):
+    def test_efeito_invalido_volta_na_hora_sem_render(self):
+        from fastapi import FastAPI
+        from fastapi.testclient import TestClient
+        from api import review as api_review
+        app = FastAPI()
+        app.include_router(api_review.router, prefix='/api')
+        base = {'duracao': 30.0, 'inicio_corte': 10.0, 'fim_corte': 20.0, 'efeitos': []}
+        with patch.object(api_review, 'dados', return_value=base), \
+                patch.object(api_review, 'reservar_manutencao') as reservar, patch('core.interface.idioma', return_value='pt-BR'):
+            resposta = TestClient(app).post('/api/revisao/clips/' + 'a' * 32, json={
+                'revisao': 0, 'legendas': [], 'efeitos': [efeito('remover', 10, 19.8)]})
+        self.assertEqual(resposta.status_code, 422)
+        self.assertEqual(resposta.json()['detail'], tr('efeitos.sem_sobra'))
+        reservar.assert_not_called()

@@ -248,6 +248,12 @@ TEXTOS = {
                            'Ollama is busy generating the clips. Ask for the text when it finishes.'),
     'publicacao.offline': ('O Ollama não respondeu. Abra o Ollama e tente de novo.', 'Ollama did not respond. Open Ollama and try again.'),
     'publicacao.falhou': ('A IA não conseguiu sugerir o texto agora. Tente de novo.', 'The AI could not suggest the text right now. Try again.'),
+    'efeitos.invalido': ('Um efeito veio num formato que o app não conhece. Remova-o e adicione de novo.', 'An effect came in a format the app does not know. Remove it and add it again.'),
+    'efeitos.curto': ('Cada efeito precisa de pelo menos {minimo} s.', 'Each effect needs at least {minimo} s.'),
+    'efeitos.fora_do_corte': ('Um efeito está fora do intervalo do corte.', 'An effect is outside the clip range.'),
+    'efeitos.sobrepostos': ('Velocidade e Remover pedaço não podem se sobrepor: ajuste os trechos.', 'Speed and Remove part cannot overlap: adjust the ranges.'),
+    'efeitos.sem_sobra': ('Com esses efeitos, quase nada do corte sobra. Remova menos.', 'With these effects, almost nothing of the clip is left. Remove less.'),
+    'efeitos.muitos': ('No máximo {maximo} efeitos por corte.', 'At most {maximo} effects per clip.'),
     'galeria.nao_encontrado': ('Corte não encontrado.', 'Clip not found.'),
 
     # --- Revisão ---
