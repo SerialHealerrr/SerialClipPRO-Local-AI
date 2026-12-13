@@ -46,7 +46,7 @@ const SECOES = [
       { chave: 'posicao', cor: 'text-lime-300 border-lime-400/40 bg-lime-400/10' },
       { chave: 'estilo', cor: 'text-fuchsia-300 border-fuchsia-400/40 bg-fuchsia-400/10' },
     ],
-    duvidas: ['coberta', 'semLegenda', 'jaGerados', 'fundo', 'podcast', 'semWebcam', 'desligar'],
+    duvidas: ['coberta', 'semLegenda', 'titulo', 'tituloDepois', 'jaGerados', 'fundo', 'podcast', 'semWebcam', 'desligar'],
   },
   {
     id: 'webcam',

@@ -919,8 +919,8 @@ export default {
     },
     marca: {
       menu: 'Marca do Canal',
-      imagem: 'Três partes da aba Marca do Canal: à esquerda, o envio do PNG, a opção Aplicar marca aos cortes, a posição e os controles de tamanho; no meio, a simulação com a interface do TikTok desenhada, a logo "@seucanal" na divisão entre webcam e conteúdo e a legenda arrastada para o meio, livre dos botões; à direita, o Estilo da legenda com a chave Legenda nos cortes, as posições, as cores, o tamanho em 70% e as fontes.',
-      resumo: 'Sua logo ou o endereço do canal em todos os cortes, e o estilo da legenda. Configure antes de iniciar a geração: tudo vale para os próximos cortes. É opcional; sem marca, os cortes saem sem logo.',
+      imagem: 'Três partes da aba Marca do Canal: à esquerda, o envio do PNG, a opção Aplicar marca aos cortes, a posição e os controles de tamanho; no meio, a simulação com a interface do TikTok desenhada, o título do corte no alto, a logo "@seucanal" na divisão entre webcam e conteúdo e a legenda arrastada para o meio, livre dos botões; à direita, o Estilo da legenda com as posições, as cores, o tamanho e as fontes, e o cartão Título no vídeo com a chave ligada, a cor e o tamanho.',
+      resumo: 'Sua logo ou o endereço do canal em todos os cortes, o estilo da legenda e o título no vídeo. Configure antes de iniciar a geração: tudo vale para os próximos cortes. É opcional; sem marca, os cortes saem sem logo.',
       etapas: {
         logo: {
           titulo: '① Envie a logo',
@@ -928,11 +928,11 @@ export default {
         },
         posicao: {
           titulo: '② Posicione',
-          texto: 'Marca: escolha Divisão, Manual ou Topo, ajuste a largura, arraste a logo na simulação e clique em Salvar marca. Legenda: arraste-a para cima ou para baixo na simulação; ela é salva ao soltar. Os botões Shorts, Reels e TikTok mostram o que cada app cobre.',
+          texto: 'Marca: escolha Divisão, Manual ou Topo, ajuste a largura, arraste a logo na simulação e clique em Salvar marca. Legenda e título: arraste cada um para cima ou para baixo na simulação; eles são salvos ao soltar. Os botões Shorts, Reels e TikTok mostram o que cada app cobre.',
         },
         estilo: {
-          titulo: '③ Estilo da legenda',
-          texto: 'Escolha a fonte, Clássico ou Destaque (a palavra falada fica maior), a cor e o tamanho, de 50% a 130%. A chave Legenda nos cortes desliga a legenda. Tudo é salvo na hora e vale para os próximos cortes e para a Revisão de Cortes.',
+          titulo: '③ Estilo da legenda e título',
+          texto: 'Escolha a fonte, Clássico ou Destaque (a palavra falada fica maior), a cor e o tamanho, de 50% a 130%. A chave Legenda nos cortes desliga a legenda. Em Título no vídeo, a chave Título nos cortes liga uma frase fixa durante o corte inteiro, com a fonte da legenda; escolha a cor e o tamanho. Tudo é salvo na hora e vale para os próximos cortes e para a Revisão de Cortes.',
         },
       },
       duvidas: {
@@ -959,6 +959,14 @@ export default {
         coberta: {
           pergunta: 'A legenda fica embaixo dos botões ou do nome do canal na plataforma.',
           resposta: 'Escolha a plataforma acima da simulação (Shorts, Reels ou TikTok) e arraste a legenda até a mensagem ficar verde. Se o aviso for a coluna de botões, diminuir o tamanho também resolve: abaixo de 100%, a legenda inteira fica mais estreita.',
+        },
+        titulo: {
+          pergunta: 'De onde vem o título do corte?',
+          resposta: 'A IA da curadoria sugere uma frase para cada corte. Ela só aparece no vídeo com a chave Título nos cortes ligada, em Título no vídeo (vem desligada). Para mudar ou apagar o título de um corte, use a aba ① Texto e título da Revisão de Cortes. Em Meus trechos não há IA: escreva o título lá.',
+        },
+        tituloDepois: {
+          pergunta: 'Liguei o título depois de gerar os cortes.',
+          resposta: 'Os cortes já feitos não mudam, mas a sugestão da IA fica guardada com cada um. Abra o corte na Revisão de Cortes: o título está em Título no vídeo, e ao aplicar ele entra no corte.',
         },
         semLegenda: {
           pergunta: 'Quero cortes sem legenda.',

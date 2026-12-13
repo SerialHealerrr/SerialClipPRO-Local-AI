@@ -919,8 +919,8 @@ export default {
     },
     marca: {
       menu: 'Channel Branding',
-      imagem: 'Three parts of the Channel Branding tab: on the left, the PNG upload, the Apply branding to clips option, the position and the size controls; in the middle, the simulation with the TikTok interface drawn, the "@seucanal" logo on the split between webcam and content and the subtitle dragged to the middle, clear of the buttons; on the right, Subtitle style with the Subtitles in clips switch, the positions, colors, size at 70% and the fonts.',
-      resumo: 'Your logo or channel handle on every clip, plus the subtitle style. Set it up before you start generating: everything applies to the next clips. It is optional; without branding, clips come out without a logo.',
+      imagem: 'Three parts of the Channel Branding tab: on the left, the PNG upload, the Apply branding to clips option, the position and the size controls; in the middle, the simulation with the TikTok interface drawn, the clip title near the top, the "@seucanal" logo on the split between webcam and content and the subtitle dragged to the middle, clear of the buttons; on the right, Subtitle style with the positions, colors, size and fonts, and the Title on video card with the switch on, the color and the size.',
+      resumo: 'Your logo or channel handle on every clip, the subtitle style and the title on the video. Set it up before you start generating: everything applies to the next clips. It is optional; without branding, clips come out without a logo.',
       etapas: {
         logo: {
           titulo: '① Upload the logo',
@@ -928,11 +928,11 @@ export default {
         },
         posicao: {
           titulo: '② Position',
-          texto: 'Logo: pick Between, Manual or Top, adjust the width, drag the logo in the simulation and click Save branding. Subtitle: drag it up or down in the simulation; it is saved when you let go. The Shorts, Reels and TikTok buttons show what each app covers.',
+          texto: 'Logo: pick Between, Manual or Top, adjust the width, drag the logo in the simulation and click Save branding. Subtitle and title: drag each one up or down in the simulation; they are saved when you let go. The Shorts, Reels and TikTok buttons show what each app covers.',
         },
         estilo: {
-          titulo: '③ Subtitle style',
-          texto: 'Pick the font, Classic or Highlight (the spoken word gets bigger), the color and the size, from 50% to 130%. The Subtitles in clips switch turns subtitles off. Everything is saved right away and applies to the next clips and to Clip Review.',
+          titulo: '③ Subtitle style and title',
+          texto: 'Pick the font, Classic or Highlight (the spoken word gets bigger), the color and the size, from 50% to 130%. The Subtitles in clips switch turns subtitles off. In Title on video, the Title in clips switch turns on a fixed line for the whole clip, in the subtitle font; pick its color and size. Everything is saved right away and applies to the next clips and to Clip Review.',
         },
       },
       duvidas: {
@@ -959,6 +959,14 @@ export default {
         coberta: {
           pergunta: 'The subtitle ends up under the platform buttons or channel name.',
           resposta: 'Pick the platform above the simulation (Shorts, Reels or TikTok) and drag the subtitle until the message turns green. If the warning is about the button column, a smaller size also fixes it: below 100%, the whole subtitle gets narrower.',
+        },
+        titulo: {
+          pergunta: 'Where does the clip title come from?',
+          resposta: 'The curation AI suggests a line for each clip. It only shows on the video with the Title in clips switch on, in Title on video (it starts off). To change or clear a clip\'s title, use the ① Text and title tab in Clip Review. My segments has no AI: write the title there.',
+        },
+        tituloDepois: {
+          pergunta: 'I turned the title on after making the clips.',
+          resposta: 'Clips already made don\'t change, but the AI suggestion is kept with each one. Open the clip in Clip Review: the title is in Title on video, and when you apply it goes into the clip.',
         },
         semLegenda: {
           pergunta: 'I want clips without subtitles.',
