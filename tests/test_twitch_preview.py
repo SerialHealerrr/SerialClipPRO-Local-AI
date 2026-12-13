@@ -37,7 +37,7 @@ class TwitchPreviewTests(unittest.TestCase):
                 self.assertEqual(inicios, ['3786.260', '9844.276', '15902.292', '21960.308', '28018.324', '34076.340'])
                 self.assertEqual(comando.count('-i'), 6)
                 self.assertEqual([comando[i + 1] for i, valor in enumerate(comando) if valor == '-t'], ['10'] * 6)
-                self.assertIn('[0:v:0][1:v:0][2:v:0][3:v:0][4:v:0][5:v:0]concat=n=6:v=1:a=0[v]', comando)
+                self.assertIn('[0:v:0][1:v:0][2:v:0][3:v:0][4:v:0][5:v:0]concat=n=6:v=1:a=0,format=yuv420p[v]', comando)
 
     def test_falha_na_metade_tenta_o_ponto_antigo(self):
         with tempfile.TemporaryDirectory() as pasta:

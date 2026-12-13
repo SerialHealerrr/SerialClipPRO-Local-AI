@@ -185,6 +185,9 @@ class ContextPipelineTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as pasta, patch.object(context_pipeline, 'REPORT_DIR', Path(pasta) / 'relatorios'), patch.object(context_pipeline, 'transcrever_completo', return_value=(dados, 'cache.json')), patch.object(context_pipeline, 'analisar_contexto', return_value=resultado), patch.object(context_pipeline, 'executar_comando', return_value=SimpleNamespace(returncode=0)) as comando:
             cortes = context_pipeline.preparar_cortes_contextuais('entrada', 'audio', 'video', pasta, 1, Execucao(), 0, '')
             self.assertIn('1:a:0', comando.call_args_list[0].args[0])
+            # Todo trecho extraído sai em 8 bits (core/cores.py): base da Revisão que o player e as placas aceitam.
+            extracao = comando.call_args_list[0].args[0]
+            self.assertEqual(extracao[extracao.index('-vf') + 1], 'format=yuv420p')
             self.assertEqual([p['start'] for p in cortes[0]['palavras']], [0, 2, 19])
             self.assertEqual(cortes[0]['palavras'][-1]['end'], 20)
             report = next((Path(pasta) / 'relatorios').glob('*.json'))

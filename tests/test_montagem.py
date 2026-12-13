@@ -51,10 +51,31 @@ class RegrasTests(TestCase):
             montagem.conferir_fins(trechos, 'C:/v/a.mp4', {f: f for f in duracoes})
 
     def test_filtro_normaliza_cada_pedaco_e_emenda(self):
-        filtro = montagem.filtro([(0, 0), (1, 2)], 1080, 1920, '30')
-        self.assertIn('[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,fps=30', filtro)
+        filtro = montagem.filtro([{'video': 0, 'audio': 0}, {'video': 1, 'audio': 2, 'cor': 'zscale=X,format=yuv420p'}],
+                                 1080, 1920, '30')
+        self.assertIn('[0:v]format=yuv420p,scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,'
+                      'setsar=1,fps=30', filtro)
+        # A cor (HDR de celular para SDR) vem antes de tudo, direto da entrada.
+        self.assertIn('[1:v]zscale=X,format=yuv420p,scale=', filtro)
         self.assertIn('[2:a]aresample=48000', filtro)
         self.assertTrue(filtro.endswith('[v0][a0][v1][a1]concat=n=2:v=1:a=1[v][a]'))
+
+    def test_outra_orientacao_entra_inteira_com_fundo_desfocado(self):
+        filtro = montagem.filtro([{'video': 0, 'audio': 0, 'inteiro': True}], 1080, 1920, '30')
+        self.assertIn('[0:v]format=yuv420p,split=2[f0][c0]', filtro)
+        self.assertIn('[f0]scale=270:480:force_original_aspect_ratio=increase,crop=270:480,boxblur=10:2', filtro)
+        self.assertIn('[c0]scale=1080:1920:force_original_aspect_ratio=decrease', filtro)
+        self.assertIn('[fd0][fr0]overlay=(W-w)/2:(H-h)/2,setsar=1,fps=30', filtro)
+        # Em pé com deitado é outra orientação; 16:9 com 16:10 não (só perde uma tira das bordas).
+        self.assertTrue(montagem.outra_orientacao((1920, 1080), 1080, 1920))
+        self.assertFalse(montagem.outra_orientacao((1920, 1200), 1920, 1080))
+        self.assertFalse(montagem.outra_orientacao((0, 0), 1080, 1920))
+
+    def test_tamanho_ate_1920_no_lado_maior(self):
+        self.assertEqual(montagem.tamanho(3840, 2160), (1920, 1080))
+        self.assertEqual(montagem.tamanho(2160, 3840), (1080, 1920))
+        self.assertEqual(montagem.tamanho(1080, 1920), (1080, 1920))
+        self.assertEqual(montagem.tamanho(641, 361), (640, 360))
 
 
 class PedidoTests(TestCase):
@@ -124,7 +145,7 @@ class MontagemRealTests(TestCase):
             self.assertEqual((fluxos['video']['width'], fluxos['video']['height'], fluxos['video']['avg_frame_rate']),
                              (640, 360, '30/1'))
             self.assertAlmostEqual(float(probe['format']['duration']), 8.0, delta=.15)
-            # O pedaço do celular em pé preenche o quadro (ampliado e cortado pelo centro), sem faixas pretas.
+            # O pedaço do celular em pé (outra orientação) entra inteiro, com o fundo desfocado: sem faixas pretas.
             quadro = subprocess.run(['ffmpeg', '-v', 'error', '-ss', '4.5', '-i', str(destino), '-frames:v', '1',
                                      '-vf', 'crop=20:360:0:0,scale=1:1', '-f', 'rawvideo', '-pix_fmt', 'gray', '-'],
                                     check=True, capture_output=True, timeout=20).stdout

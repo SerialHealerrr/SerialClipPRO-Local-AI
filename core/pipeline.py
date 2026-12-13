@@ -29,7 +29,7 @@ from core.curation_status import verificar_ollama, mensagem_conclusao
 from core.encoders import renderizar, medir_volume, args_audio
 from core.ia import modelo as modelo_ia
 from core.erros import ErroEsperado, ErroFFmpeg
-from core import registro
+from core import cores, registro
 from core.audio import medir_duracao
 from core.disco import conferir_espaco, eh_disco_cheio
 from core.energia import manter_acordado
@@ -550,13 +550,13 @@ DURACAO_PREVIEW = len(PONTOS_PREVIEW) * DURACAO_TRECHO_PREVIEW
 LIMITE_SEM_AVANCO_PREVIEW = 90
 
 
-def _comando_preview_trechos(fonte, duracao, saida):
+def _comando_preview_trechos(fonte, duracao, saida, filtro_cor=cores.OITO_BITS):
     """Um comando que corta os trechos nos pontos do VOD e junta só o vídeo (o editor roda mudo)."""
     comando = ["ffmpeg", "-y"]
     for ponto in PONTOS_PREVIEW:
         comando += ["-ss", f"{duracao * ponto:.3f}", "-t", str(DURACAO_TRECHO_PREVIEW), "-i", fonte]
     total = len(PONTOS_PREVIEW)
-    filtro = ''.join(f'[{i}:v:0]' for i in range(total)) + f'concat=n={total}:v=1:a=0[v]'
+    filtro = ''.join(f'[{i}:v:0]' for i in range(total)) + f'concat=n={total}:v=1:a=0,{filtro_cor}[v]'
     return comando + ["-filter_complex", filtro, "-map", "[v]", "-c:v", "libx264", "-preset", "ultrafast", saida]
 
 
@@ -584,13 +584,15 @@ def _gerar_preview(entrada, nome_arquivo, pasta_temp, ao_falhar=None):
                 video_corte_fonte = obter_url_direta_cdn(entrada)
         else:
             video_corte_fonte = arquivo_local(entrada)
+        # Celular em 10 bits ou HDR: a prévia sai em SDR de 8 bits, como os cortes (core/cores.py).
+        filtro_cor = cores.filtro_do_arquivo(video_corte_fonte) if origem == 'arquivo' else cores.OITO_BITS
 
         trecho_preview_mp4 = os.path.join(pasta_temp, nome_arquivo)
         registro.atividade('ffmpeg', f"[Preview Isolado] Extraindo {DURACAO_PREVIEW} segundos para: {nome_arquivo}...")
 
         cmd_preview = [
             "ffmpeg", "-y", "-ss", "00:01:00", "-i", video_corte_fonte,
-            "-t", str(DURACAO_PREVIEW), "-c:v", "libx264", "-preset", "ultrafast",
+            "-t", str(DURACAO_PREVIEW), "-vf", filtro_cor, "-c:v", "libx264", "-preset", "ultrafast",
             "-c:a", "aac", trecho_preview_mp4
         ]
             
@@ -610,7 +612,7 @@ def _gerar_preview(entrada, nome_arquivo, pasta_temp, ao_falhar=None):
         tentativas = []
         # Com duração conhecida e VOD longo o bastante, primeiro os trechos espalhados.
         if duracao and duracao >= 4 * DURACAO_PREVIEW:
-            tentativas.append(_comando_preview_trechos(video_corte_fonte, duracao, trecho_preview_mp4))
+            tentativas.append(_comando_preview_trechos(video_corte_fonte, duracao, trecho_preview_mp4, filtro_cor))
         for inicio in inicios:
             comando = list(cmd_preview)
             comando[3] = inicio

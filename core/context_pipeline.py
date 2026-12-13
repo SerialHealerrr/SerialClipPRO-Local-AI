@@ -12,7 +12,8 @@ from core.curation import analisar_contexto
 from core.hybrid import transcrever_hibrido, estender_bordas
 from core.curation_status import resumir_curadoria
 from core.erros import ErroFFmpeg
-from core import registro
+from core import cores, registro
+from core.plataformas import plataforma
 from core.review_margin import MARGEM as MARGEM_REVISAO
 
 REPORT_DIR = DATA_DIR / "relatorios_curadoria"
@@ -111,6 +112,9 @@ def preparar_cortes_contextuais(entrada, fonte_audio, fonte_video, pasta_temp, m
     try:
         # Sem trilha de áudio (só no modo manual chega aqui): o corte ganha uma faixa de silêncio.
         com_audio = modo != 'manual' or tem_trilha(fonte_audio, 'a', execucao)
+        # Vídeo do computador (celular): 10 bits e HDR viram SDR de 8 bits aqui, uma vez (core/cores.py).
+        # Links (Twitch, YouTube, Kick) já chegam em 8 bits: só o formato vai junto, sem medir pela rede.
+        filtro_cor = cores.filtro_do_arquivo(fonte_video) if plataforma(entrada) == 'arquivo' else cores.OITO_BITS
         if modo == 'manual':
             transcricao, resultado = trechos_manuais(trechos or [], fonte_audio, fonte_video, pasta_temp, execucao,
                                                      termos, idioma, com_audio)
@@ -173,7 +177,8 @@ def preparar_cortes_contextuais(entrada, fonte_audio, fonte_video, pasta_temp, m
                 elif fonte_audio != fonte_video:
                     cmd += ["-ss", antes, "-i", fonte_audio, "-map", "0:v:0", "-map", "1:a:0"]
                 # crf 18: este arquivo vira a base da Revisão, que é renderizada de novo a cada ajuste.
-                return cmd + ["-ss", f"{margem:.3f}", "-t", str(b-a), "-c:v", "libx264", "-preset", "ultrafast",
+                return cmd + ["-ss", f"{margem:.3f}", "-t", str(b-a), "-vf", filtro_cor,
+                              "-c:v", "libx264", "-preset", "ultrafast",
                               "-crf", "18", "-c:a", "aac", "-b:a", "192k", ampliado]
             cmd = montar_comando()
             marco_corte = time.monotonic()
