@@ -686,26 +686,26 @@ export default {
     },
     curadoria: {
       menu: 'Curation',
-      imagem: 'Three parts of the Pipeline screen: on the left, Settings with a pasted link and Hybrid mode; at the top, Monitoring with the AI analyzing a block; at the bottom, the gallery with two clips selected and the Export Selected | Open folder button.',
+      imagem: 'Three parts of the Pipeline screen: on the left, the panel with Hybrid mode at the top and a pasted YouTube link; at the top, Monitoring with the AI analyzing a block; at the bottom, the gallery with two clips selected and the Export Selected | Open folder button.',
       resumo: 'The main path through the app: you give it a VOD or a video from your computer, the AI listens to the speech, picks the best moments, and the app delivers vertical clips with subtitles. Everything runs on your computer, with the Ollama model you chose in First Steps.',
       etapas: {
         link: {
           titulo: '① Link and mode',
-          texto: 'Paste a Twitch, Kick or YouTube VOD link (or pick a file from your computer), set the clip limit and the selection mode. Advanced settings hold the spoken language, what to look for and game terms. If the stream has a webcam or is a podcast, set up Studio Mode first. Then Start Generation.',
+          texto: 'At the top of the Pipeline panel, pick the selection mode. Under File or Link, pick a video from your computer or paste a Twitch, Kick or YouTube VOD link, and set the clip limit. Advanced settings hold the spoken language, what to look for and game terms. If the stream has a webcam or is a podcast, set up Studio Mode first. Then Start Generation.',
         },
         curadoria: {
           titulo: '② The AI picks the moments',
-          texto: 'The app transcribes the speech, splits the stream into blocks and the AI scores each moment: interest, clarity and payoff. Each clip starts and ends at the pauses between sentences and runs 15 to 90 seconds; it only goes past that, up to 120, to finish the sentence in progress. Monitoring shows the current step, and Run and curation details lets you download the curation report.',
+          texto: 'The app transcribes the speech, splits the stream into blocks and the AI scores each moment: interest, clarity and payoff. Each clip starts and ends at the pauses between sentences and runs 15 to 90 seconds; it only goes past that, up to 120, to finish the sentence in progress. Monitoring shows the current step, and Run and curation details lets you download the report. If something gets stuck, Copy diagnostics gathers the information to ask for help.',
         },
         galeria: {
           titulo: '③ Gallery and export',
-          texto: 'Clips show up in the gallery with the AI\'s evaluation. Select them with the checkbox, Ctrl + click (one by one) or Shift + click (a range). Export Selected copies the files to the safe folder, and Open folder shows that folder in File Explorer. To fix a subtitle, use Clip Review.',
+          texto: 'Clips show up in the gallery with the AI\'s evaluation; Sort by score puts the best first. Select them with the checkbox, Ctrl + click (one by one) or Shift + click (a range). Export Selected copies the files to the safe folder, and Open folder shows that folder in File Explorer. Text to post suggests a title, description and hashtags; to fix a clip, use Clip Review.',
         },
       },
       duvidas: {
         modos: {
           pergunta: 'Which selection mode should I use?',
-          resposta: 'Hybrid fits almost everything, long VODs included: it maps the audio of the whole VOD and transcribes only the most promising samples. If the video fits the sample limit, it is transcribed whole, with no seams. Full context transcribes the whole VOD; the first run takes longer, and later runs reuse the transcript. Audio peaks goes straight to the loudest moments, like shouting and laughter. I mark the segments is for when you already know what you want, or the video has no speech to guide the AI (a tour, gameplay without commentary): you type the start and end of each segment, and each one becomes a clip, with no AI.',
+          resposta: 'Hybrid fits almost everything, long VODs included: it maps the audio of the whole VOD and transcribes only the most promising samples. If the video fits the sample limit, it is transcribed whole, with no seams. In-depth transcribes the whole VOD; the first run takes longer, and later runs reuse the transcript. Peaks goes straight to the loudest moments, like shouting and laughter. My segments is for when you already know what you want, or the video has no speech to guide the AI (a tour, gameplay without commentary): you mark each segment, with no AI, and can join them all into one clip. The My segments section explains it.',
         },
         demora: {
           pergunta: 'Why does a long VOD take so long?',
@@ -717,7 +717,7 @@ export default {
         },
         menosCortes: {
           pergunta: 'I asked for 20 clips and got fewer. Is that an error?',
-          resposta: 'No. The limit is a maximum: the app only delivers stretches that passed the evaluation and run 15 to 90 seconds (up to 120 when a sentence needs finishing). To widen the search, raise the sample limit in Advanced analysis or use Full context.',
+          resposta: 'No. The limit is a maximum: the app only delivers stretches that passed the evaluation and run 15 to 90 seconds (up to 120 when a sentence needs finishing). To widen the search, raise the sample limit in Advanced analysis or use In-depth mode.',
         },
         link: {
           pergunta: 'The link failed or extraction stopped halfway.',
@@ -1157,7 +1157,7 @@ export default {
     dicas: 'Useful tips',
     itensDicas: {
       hibrido: 'Use Hybrid mode for long VODs and large volumes of content.',
-      contexto: 'Full context mode is better for in-depth curation and narrative analysis.',
+      contexto: 'In-depth mode is better for thorough curation and narrative analysis.',
       parar: 'The Stop button ends processing safely and avoids pending steps.',
     },
   },

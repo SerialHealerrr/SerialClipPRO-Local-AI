@@ -686,26 +686,26 @@ export default {
     },
     curadoria: {
       menu: 'Curadoria',
-      imagem: 'Três partes da tela do Pipeline: à esquerda, as Configurações com um link colado e o modo Híbrido; em cima, o Monitoramento com a IA analisando um bloco; embaixo, a galeria com dois cortes marcados e o botão Exportar Selecionados | Abrir pasta.',
+      imagem: 'Três partes da tela do Pipeline: à esquerda, o painel com o modo Híbrido no topo e um link do YouTube colado; em cima, o Monitoramento com a IA analisando um bloco; embaixo, a galeria com dois cortes marcados e o botão Exportar Selecionados | Abrir pasta.',
       resumo: 'O caminho principal do app: você entrega uma VOD ou um vídeo do computador, a IA ouve as falas, escolhe os melhores momentos e o app entrega cortes verticais prontos, com legenda. Tudo roda no seu computador, com o modelo do Ollama que você escolheu em Primeiros Passos.',
       etapas: {
         link: {
           titulo: '① Link e modo',
-          texto: 'Cole o link de uma VOD da Twitch, Kick ou YouTube (ou escolha um arquivo do computador), defina o limite de cortes e o modo de seleção. Em Configurações avançadas ficam o idioma falado, o que procurar e termos do jogo. Se a live tem webcam ou é um podcast, ajuste o Modo Estúdio antes. Depois, Iniciar geração.',
+          texto: 'No topo do painel do Pipeline, escolha o modo de seleção. Em Arquivo ou Link, escolha um vídeo do computador ou cole o link de uma VOD da Twitch, Kick ou YouTube, e defina o limite de cortes. Em Configurações avançadas ficam o idioma falado, o que procurar e termos do jogo. Se a live tem webcam ou é um podcast, ajuste o Modo Estúdio antes. Depois, Iniciar geração.',
         },
         curadoria: {
           titulo: '② A IA escolhe os momentos',
-          texto: 'O app transcreve as falas, divide a live em blocos e a IA dá notas a cada momento: interesse, clareza e desfecho. Cada corte começa e termina nas pausas entre frases, com 15 a 90 segundos; passa disso, até 120, só para terminar a frase em andamento. O Monitoramento mostra a etapa atual, e em Detalhes da execução você baixa o relatório da curadoria.',
+          texto: 'O app transcreve as falas, divide a live em blocos e a IA dá notas a cada momento: interesse, clareza e desfecho. Cada corte começa e termina nas pausas entre frases, com 15 a 90 segundos; passa disso, até 120, só para terminar a frase em andamento. O Monitoramento mostra a etapa atual, e em Detalhes da execução e curadoria você baixa o relatório. Se algo travar, Copiar diagnóstico junta as informações para pedir ajuda.',
         },
         galeria: {
           titulo: '③ Galeria e exportação',
-          texto: 'Os cortes aparecem na galeria com a avaliação da IA. Marque pela caixinha, com Ctrl + clique (um a um) ou Shift + clique (um intervalo). Exportar Selecionados copia os arquivos para a pasta segura, e Abrir pasta mostra essa pasta no Explorador. Para corrigir uma legenda, use a Revisão de Cortes.',
+          texto: 'Os cortes aparecem na galeria com a avaliação da IA; Ordenar por nota põe os melhores primeiro. Marque pela caixinha, com Ctrl + clique (um a um) ou Shift + clique (um intervalo). Exportar Selecionados copia os arquivos para a pasta segura, e Abrir pasta mostra essa pasta no Explorador. Texto para publicar sugere título, descrição e hashtags; para corrigir um corte, use a Revisão de Cortes.',
         },
       },
       duvidas: {
         modos: {
           pergunta: 'Qual modo de seleção eu uso?',
-          resposta: 'Híbrido serve para quase tudo, inclusive VODs longas: ele mapeia o áudio da VOD inteira e transcreve só as amostras mais promissoras. Se o vídeo couber no limite de amostras, ele é transcrito inteiro, sem emendas. Contexto completo transcreve a VOD toda; a primeira vez demora mais, e as próximas reaproveitam a transcrição. Picos de áudio vai direto nos momentos mais altos, como gritos e risadas. Eu marco os trechos é para quando você já sabe o que quer, ou o vídeo não tem fala que guie a IA (um tour, um gameplay sem narração): você escreve o início e o fim de cada trecho, e cada um vira um corte, sem a IA.',
+          resposta: 'Híbrido serve para quase tudo, inclusive VODs longas: ele mapeia o áudio da VOD inteira e transcreve só as amostras mais promissoras. Se o vídeo couber no limite de amostras, ele é transcrito inteiro, sem emendas. Aprofundado transcreve a VOD toda; a primeira vez demora mais, e as próximas reaproveitam a transcrição. Picos vai direto nos momentos mais altos, como gritos e risadas. Meus trechos é para quando você já sabe o que quer, ou o vídeo não tem fala que guie a IA (um tour, um gameplay sem narração): você marca cada trecho, sem a IA, e pode juntar todos num corte só. A seção Meus trechos explica.',
         },
         demora: {
           pergunta: 'Por que uma VOD longa demora tanto?',
@@ -717,7 +717,7 @@ export default {
         },
         menosCortes: {
           pergunta: 'Pedi 20 cortes e vieram menos. É erro?',
-          resposta: 'Não. O limite é um máximo: o app só entrega os trechos que passaram na avaliação e têm entre 15 e 90 segundos (até 120 quando é preciso terminar uma frase). Para ampliar a busca, aumente o limite de amostras em Análise avançada ou use o Contexto completo.',
+          resposta: 'Não. O limite é um máximo: o app só entrega os trechos que passaram na avaliação e têm entre 15 e 90 segundos (até 120 quando é preciso terminar uma frase). Para ampliar a busca, aumente o limite de amostras em Análise avançada ou use o modo Aprofundado.',
         },
         link: {
           pergunta: 'O link deu erro ou a extração parou no meio.',
@@ -1157,7 +1157,7 @@ export default {
     dicas: 'Dicas úteis',
     itensDicas: {
       hibrido: 'Use o modo Híbrido para VODs longas e grandes volumes de conteúdo.',
-      contexto: 'O modo Contexto completo é melhor para curadoria aprofundada e análise narrativa.',
+      contexto: 'O modo Aprofundado é melhor para curadoria aprofundada e análise narrativa.',
       parar: 'O botão Parar encerra o processamento com segurança e evita etapas pendentes.',
     },
   },

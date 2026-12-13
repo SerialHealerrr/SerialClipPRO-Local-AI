@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/useI18n';
-import { version } from '../../../../version.json';
+import versoesDoGuia from 'virtual:guia-versoes';
 
 // Como usar: uma seção por recurso, com texto, imagem de exemplo e dúvidas comuns.
 // Novas seções entram em SECOES (no grupo certo) e ganham as chaves guia.<id>.* nos dicionários.
@@ -144,8 +144,9 @@ export function GuideTab({ secao }) {
     return () => window.removeEventListener('keydown', fechar);
   }, [ampliada]);
 
-  // A versão na URL faz quem atualizou o app buscar a imagem nova, mesmo com a antiga guardada no navegador.
-  const imagem = `/guia/${id}.${idioma}.png?v=${version}`;
+  // A impressão do conteúdo no endereço: imagem trocada, endereço novo, nunca a antiga guardada no navegador.
+  const arquivo = `${id}.${idioma}.png`;
+  const imagem = versoesDoGuia[arquivo] ? `/guia/${arquivo}?v=${versoesDoGuia[arquivo]}` : `/guia/${arquivo}`;
   // Seção nova cuja imagem ainda não foi gerada: um aviso no lugar, sem ícone de imagem quebrada.
   // Guarda qual imagem falhou: ao trocar de seção ou de idioma, a nova imagem é tentada sozinha.
   const [imagemQuebrada, setImagemQuebrada] = useState(null);
