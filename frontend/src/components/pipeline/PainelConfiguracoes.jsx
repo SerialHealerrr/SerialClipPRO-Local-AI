@@ -1,7 +1,7 @@
 import React from 'react';
 import { YouTubeIcon, TwitchIcon, KickIcon, FolderIcon, GlobeIcon, ClickCursorIcon } from '../icons/Icons';
 import { useDialog } from '../layout/useDialog';
-import { apiFetch } from '../../api';
+import { apiFetch, escolherVideo } from '../../api';
 import { useI18n } from '../../i18n/useI18n';
 import { IDIOMAS as IDIOMAS_INTERFACE, traduzir } from '../../i18n/traduzir';
 import { usePreferencia, so } from '../../preferencias';
@@ -75,10 +75,8 @@ export function PainelConfiguracoes({
     if (selecionandoArquivo) return;
     setSelecionandoArquivo(true);
     try {
-      const resultado = window.pywebview?.api?.selecionar_video
-        ? await window.pywebview.api.selecionar_video()
-        : await (await apiFetch('/selecionar-video', { method: 'POST' })).json();
-      if (resultado.caminho) setEntrada(resultado.caminho);
+      const caminho = await escolherVideo();
+      if (caminho) setEntrada(caminho);
     } catch (erro) {
       notify(t('pipeline.erroSelecionar', { erro: erro.message }));
     } finally {
@@ -203,6 +201,7 @@ export function PainelConfiguracoes({
   // os trechos ficam numa coluna própria do passo ③ (PipelineEmEtapas), não aqui.
   const quantidade = <>
         {marcaManual && parte === 'tudo' && <MeusTrechos entrada={entrada} modoInput={modoInput} trechos={manual.trechos} setTrechos={manual.setTrechos}
+          juntar={manual.juntar} setJuntar={manual.setJuntar} videos={manual.videos} setVideos={manual.setVideos}
           carregando={carregando} aberto={manual.aberto} setAberto={manual.setAberto} />}
         {/* O título fica só para leitores de tela e o "Até N cortes" vai ao lado da barra. */}
         {!marcaManual && <div className="flex flex-col gap-2 mb-4">

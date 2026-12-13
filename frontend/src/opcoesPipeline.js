@@ -10,6 +10,9 @@ export const TAMANHO_TEXTO = 500;
 // Trechos marcados à mão (Seleção dos cortes: Eu marco os trechos), como TrechoManual no backend.
 export const DURACAO_TRECHO = { minimo: 3, maximo: 180 };
 export const LIMITE_TRECHOS = 50;
+// Juntar os trechos num vídeo só (core/montagem.py): vídeos diferentes e duração total da montagem.
+export const LIMITE_VIDEOS_MONTAGEM = 5;
+export const DURACAO_MONTAGEM = 180;
 
 /** Segundos de um tempo digitado: "1:02:30", "62:30", "45" ou "45,5"; null se não é um tempo. */
 export function lerTempo(texto) {
@@ -40,12 +43,21 @@ export function problemaDoTrecho({ inicio, fim }) {
   return null;
 }
 
-/** Os trechos no formato do pedido ({inicio, fim} em segundos), ou o motivo de não poder iniciar:
- *  'semTrechos' (lista vazia) ou 'corrija' (algum com problema). */
-export function trechosDoPedido(trechos) {
+/** Soma dos trechos certos, em segundos: a duração da montagem quando eles são juntados. */
+export function duracaoDosTrechos(trechos) {
+  return trechos.filter(trecho => !problemaDoTrecho(trecho))
+    .reduce((total, { inicio, fim }) => total + lerTempo(fim) - lerTempo(inicio), 0);
+}
+
+/** Os trechos no formato do pedido ({inicio, fim} em segundos, e a fonte quando juntados), ou o motivo
+ *  de não poder iniciar: 'semTrechos' (lista vazia), 'corrija' (algum com problema), 'outroVideo'
+ *  (trecho de outro vídeo sem juntar) ou 'longaDemais' (montagem acima do limite). */
+export function trechosDoPedido(trechos, juntar = false) {
   if (!trechos.length) return { erro: 'semTrechos' };
   if (trechos.some(problemaDoTrecho)) return { erro: 'corrija' };
-  return { trechos: trechos.map(({ inicio, fim }) => ({ inicio: lerTempo(inicio), fim: lerTempo(fim) })) };
+  if (!juntar && trechos.some(trecho => trecho.fonte)) return { erro: 'outroVideo' };
+  if (juntar && duracaoDosTrechos(trechos) > DURACAO_MONTAGEM + .01) return { erro: 'longaDemais' };
+  return { trechos: trechos.map(({ inicio, fim, fonte }) => ({ inicio: lerTempo(inicio), fim: lerTempo(fim), ...(juntar && fonte && { fonte }) })) };
 }
 
 /** O link da VOD já no ponto do trecho, para conferir no navegador; null se a plataforma não aceita. */

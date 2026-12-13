@@ -33,3 +33,11 @@ export async function apiFetch(path, options) {
   }
   return response;
 }
+
+/** Abre a janela de escolher um vídeo do computador; devolve o caminho, ou null se a pessoa desistiu. */
+export async function escolherVideo() {
+  const resultado = window.pywebview?.api?.selecionar_video
+    ? await window.pywebview.api.selecionar_video()
+    : await (await apiFetch('/selecionar-video', { method: 'POST' })).json();
+  return resultado?.caminho || null;
+}

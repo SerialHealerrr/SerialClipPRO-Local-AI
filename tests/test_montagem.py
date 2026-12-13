@@ -38,6 +38,18 @@ class RegrasTests(TestCase):
         self.assertEqual(str(erro.exception), tr('montagem.longa_demais', maximo=3))
         montagem.conferir([{'inicio': 0, 'fim': 90}, {'inicio': 200, 'fim': 290}], 'x.mp4')
 
+    def test_trecho_alem_do_fim_do_proprio_video_e_recusado(self):
+        from core.erros import ErroEsperado
+        trechos = [{'inicio': 0, 'fim': 50}, {'inicio': 20, 'fim': 40, 'fonte': 'C:/v/b.mp4'}]
+        duracoes = {'C:/v/a.mp4': 600., 'C:/v/b.mp4': 30.}
+        with patch('core.audio.medir_duracao', side_effect=lambda caminho, execucao=None: duracoes[caminho]):
+            with self.assertRaises(ErroEsperado) as erro:
+                montagem.conferir_fins(trechos, 'C:/v/a.mp4', {f: f for f in duracoes})
+            self.assertIn('b.mp4', str(erro.exception))
+            self.assertIn('trecho(s) 2 ', str(erro.exception))
+            duracoes['C:/v/b.mp4'] = 40.
+            montagem.conferir_fins(trechos, 'C:/v/a.mp4', {f: f for f in duracoes})
+
     def test_filtro_normaliza_cada_pedaco_e_emenda(self):
         filtro = montagem.filtro([(0, 0), (1, 2)], 1080, 1920, '30')
         self.assertIn('[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,fps=30', filtro)

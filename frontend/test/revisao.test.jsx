@@ -255,6 +255,25 @@ describe('Revisão de Cortes: edição', () => {
     expect(painel.getByText('1,5 s / 30,0 s')).toBeTruthy();
   });
 
+  it('Efeitos: as emendas da montagem aparecem na linha do tempo', async () => {
+    backend({ corte: { ...CORTE, emendas: [10, 25, 30, 50] } });
+    const janela = await abrirCorte1();
+    fireEvent.click(within(janela).getByRole('tab', { name: /Efeitos/ }));
+    const painel = within(within(janela).getByRole('tabpanel'));
+    // Só as que caem dentro do corte (15 s a 45 s), na posição certa da faixa.
+    expect(painel.getAllByTestId('emenda').map(marca => marca.style.left)).toEqual(['33.3333%', '50%']);
+    expect(painel.getByText(/onde um trecho encontra o outro \(2\)/)).toBeTruthy();
+  });
+
+  it('Efeitos: sem montagem, nenhuma emenda nem legenda delas', async () => {
+    backend();
+    const janela = await abrirCorte1();
+    fireEvent.click(within(janela).getByRole('tab', { name: /Efeitos/ }));
+    const painel = within(within(janela).getByRole('tabpanel'));
+    expect(painel.queryAllByTestId('emenda')).toEqual([]);
+    expect(painel.queryByText(/onde um trecho encontra o outro/)).toBeNull();
+  });
+
   it('Efeitos: a biblioteca mostra a descrição do efeito sob o mouse', async () => {
     backend();
     const janela = await abrirCorte1();

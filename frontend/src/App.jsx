@@ -8,7 +8,7 @@ import { GalleryDialog } from './components/layout/GalleryDialog';
 import { Footer } from './components/layout/Footer';
 import { tamanho } from './tamanho';
 import { usePreferencia, so } from './preferencias';
-import { IDIOMAS_LIVE, LIMITE_AMOSTRAS, LIMITE_CORTES, MODOS_CURADORIA, ORIGENS, TAMANHO_TEXTO, trechosDoPedido } from './opcoesPipeline';
+import { DURACAO_MONTAGEM, IDIOMAS_LIVE, LIMITE_AMOSTRAS, LIMITE_CORTES, MODOS_CURADORIA, ORIGENS, TAMANHO_TEXTO, trechosDoPedido } from './opcoesPipeline';
 import { useEstadoOllama } from './useEstadoOllama';
 import { PipelineTab } from './components/tabs/PipelineTab';
 import { StepsTab } from './components/tabs/StepsTab';
@@ -73,14 +73,18 @@ function App() {
   const [ordenarPorNota, setOrdenarPorNota] = usePreferencia('clippro_ordenar_nota', false, so.booleano);
   const [detalhesClips, setDetalhesClips] = useState({});
   // Trechos marcados à mão: valem para o vídeo em que foram marcados (trocar o vídeo começa uma lista nova).
-  const [trechosDe, setTrechosDe] = useState({ entrada: '', lista: [] });
+  // Com "Juntar os trechos num vídeo só", outros vídeos do computador entram na mesma lista (videos).
+  const [trechosDe, setTrechosDe] = useState({ entrada: '', lista: [], juntar: false, videos: [] });
   const [trechosAbertos, setTrechosAbertos] = useState(false);
+  const doVideo = trechosDe.entrada === entrada ? trechosDe : { lista: [], juntar: false, videos: [] };
+  const mudarTrechos = (campo, mudar) => setTrechosDe(atual => {
+    const valendo = atual.entrada === entrada ? atual : { entrada, lista: [], juntar: false, videos: [] };
+    return { ...valendo, [campo]: typeof mudar === 'function' ? mudar(valendo[campo]) : mudar };
+  });
   const manual = {
-    trechos: trechosDe.entrada === entrada ? trechosDe.lista : [],
-    setTrechos: mudar => setTrechosDe(atual => {
-      const lista = atual.entrada === entrada ? atual.lista : [];
-      return { entrada, lista: typeof mudar === 'function' ? mudar(lista) : mudar };
-    }),
+    trechos: doVideo.lista, setTrechos: mudar => mudarTrechos('lista', mudar),
+    juntar: doVideo.juntar, setJuntar: mudar => mudarTrechos('juntar', mudar),
+    videos: doVideo.videos, setVideos: mudar => mudarTrechos('videos', mudar),
     aberto: trechosAbertos, setAberto: setTrechosAbertos,
   };
   const executandoRef = useRef(false);
@@ -183,9 +187,9 @@ function App() {
       return;
     }
     // Modo manual: sem trecho, ou com algum por arrumar, abre a lista em vez de iniciar.
-    const pedidoManual = modoCuradoria === 'manual' ? trechosDoPedido(manual.trechos) : null;
+    const pedidoManual = modoCuradoria === 'manual' ? trechosDoPedido(manual.trechos, manual.juntar) : null;
     if (pedidoManual?.erro) {
-      notify(t(`pipeline.manual.${pedidoManual.erro}`));
+      notify(t(`pipeline.manual.${pedidoManual.erro}`, { maximo: DURACAO_MONTAGEM / 60 }));
       setTrechosAbertos(true);
       return;
     }
@@ -197,7 +201,7 @@ function App() {
         body: JSON.stringify({ entrada, max_cortes: Number(maxCortes), ignorar_inicio_segundos: Number(ignorarInicio),
           modo_curadoria: modoCuradoria, termos_jogo: termosJogo, limite_amostras: Number(limiteAmostras),
           idioma, foco,
-          ...(pedidoManual && { trechos: pedidoManual.trechos }) })
+          ...(pedidoManual && { trechos: pedidoManual.trechos, juntar: manual.juntar }) })
       });
       executandoRef.current = true;
     } catch (e) {

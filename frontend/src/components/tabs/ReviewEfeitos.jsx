@@ -65,6 +65,7 @@ export function ReviewEfeitos({ corte, mediaUrl, efeitos, onChange, visivel }) {
   const previa = previaNoTempo(efeitos, agora, inicio, fim);
   const problema = problemaDosEfeitos(ajustarEfeitos(efeitos, inicio, fim), inicio, fim);
   const selecionado = ativo !== null && ativo < efeitos.length ? efeitos[ativo] : null;
+  const emendas = (corte.emendas || []).filter(emenda => emenda > inicio && emenda < fim);
 
   // Onda do áudio: pedida quando a aba abre pela primeira vez; sem ela, a faixa só fica sem o desenho.
   useEffect(() => {
@@ -184,9 +185,15 @@ export function ReviewEfeitos({ corte, mediaUrl, efeitos, onChange, visivel }) {
         {faixa(CAMERA, t('revisao.efeitos.faixaImagem'))}
         {faixa(TRANSICAO, t('revisao.efeitos.faixaTransicao'))}
         <div ref={trilho} aria-hidden="true" data-testid="trilho-efeitos" className="pointer-events-none absolute inset-y-0 left-[5rem] right-0">
+          {/* Montagem (Juntar os trechos): onde um trecho encontra o outro, bom lugar para uma transição. */}
+          {emendas.map(emenda => <div key={emenda} data-testid="emenda" className="absolute inset-y-0 border-l-2 border-dashed border-amber-200/80"
+            style={{ left: `${(emenda - inicio) / duracao * 100}%` }} />)}
           <div className="absolute inset-y-0 w-0.5 bg-lime-300 shadow-[0_0_6px_#bef264]" style={{ left: `${(agora - inicio) / duracao * 100}%` }} />
         </div>
       </div>
+
+      {emendas.length > 0 && <p className="flex items-center gap-2 text-[11px] text-slate-400">
+        <span aria-hidden="true" className="h-3 border-l-2 border-dashed border-amber-200/80" />{t('revisao.efeitos.emendas', { total: emendas.length })}</p>}
 
       {problema && <p role="alert" className="rounded-lg border border-amber-500/50 bg-amber-950/30 px-3 py-2 text-xs text-amber-200">
         {t(`revisao.efeitos.problemas.${problema.chave}`)}</p>}

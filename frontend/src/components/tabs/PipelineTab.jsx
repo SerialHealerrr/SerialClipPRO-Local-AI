@@ -124,7 +124,8 @@ export function PipelineTab({
       analise: <div className={`grid items-start gap-4 ${marcaManual ? 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]' : 'mx-auto w-full max-w-3xl'}`}>
         <PainelConfiguracoes {...propsConfiguracoes} parte="analise" />
         {marcaManual && <MeusTrechos embutido visivel={etapa === 'analise'} entrada={entrada} modoInput={modoInput}
-          trechos={manual.trechos} setTrechos={manual.setTrechos} carregando={carregando} />}
+          trechos={manual.trechos} setTrechos={manual.setTrechos} carregando={carregando}
+          juntar={manual.juntar} setJuntar={manual.setJuntar} videos={manual.videos} setVideos={manual.setVideos} />}
       </div>,
       momentos: <>
         <div className="grid items-start gap-4 md:grid-cols-2">

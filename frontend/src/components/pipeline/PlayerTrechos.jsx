@@ -8,7 +8,9 @@ const botao = 'rounded-lg border px-3 py-1.5 text-xs font-bold focus-visible:out
 /** Player do vídeo do computador no Eu marco os trechos: o original inteiro, com a linha do tempo dos
  *  trechos embaixo. Pause no ponto e use Início aqui / Fim aqui no trecho selecionado, ou clique na barra
  *  para pular. Um formato que o player não abre só esconde o player: os tempos digitados continuam valendo. */
-export function PlayerTrechos({ entrada, trechos, ativo, setAtivo, marcar, novoTrecho, ref }) {
+/** ``trechos`` traz null no lugar dos trechos de outro vídeo (Juntar): a barra pula, e os números seguem
+ *  os da lista. ``abrirEm`` é o ponto onde o vídeo abre (o trecho clicado em Ver). */
+export function PlayerTrechos({ entrada, trechos, ativo, setAtivo, marcar, novoTrecho, abrirEm = null, ref }) {
   const { t } = useI18n();
   const video = useRef(null);
   const barra = useRef(null);
@@ -40,14 +42,17 @@ export function PlayerTrechos({ entrada, trechos, ativo, setAtivo, marcar, novoT
     const caixa = barra.current.getBoundingClientRect();
     irPara((evento.clientX - caixa.left) / caixa.width * duracao);
   };
-  const temAtivo = ativo !== null && ativo < trechos.length;
+  const temAtivo = ativo !== null && Boolean(trechos[ativo]);
   const fimNovo = Math.min(agora + 30, duracao || agora + 30);
 
   if (erro) return <p role="alert" className="mt-4 rounded-lg border border-amber-500/50 bg-amber-950/20 p-3 text-sm text-amber-200">{erro}</p>;
   return <div className="mt-4 flex flex-col gap-2 rounded-xl border border-purple-700/60 bg-[#090612] p-3">
     {!url && <p className="py-6 text-center text-sm text-slate-400">{t('pipeline.manual.player.carregando')}</p>}
     {url && <video ref={video} src={url} controls preload="metadata" aria-label={t('pipeline.manual.player.video')}
-      onLoadedMetadata={e => setDuracao(Number.isFinite(e.currentTarget.duration) ? e.currentTarget.duration : 0)}
+      onLoadedMetadata={e => {
+        setDuracao(Number.isFinite(e.currentTarget.duration) ? e.currentTarget.duration : 0);
+        if (abrirEm) e.currentTarget.currentTime = abrirEm;
+      }}
       onTimeUpdate={e => setAgora(e.currentTarget.currentTime)} onSeeked={e => setAgora(e.currentTarget.currentTime)}
       onError={() => setErro(t('pipeline.manual.player.formato'))}
       className="max-h-[40vh] w-full rounded-lg bg-black" />}
@@ -58,6 +63,7 @@ export function PlayerTrechos({ entrada, trechos, ativo, setAtivo, marcar, novoT
         onPointerMove={e => { if (e.buttons === 1) pularPelaBarra(e); }}
         className="relative h-9 cursor-pointer touch-none overflow-hidden rounded-lg border border-purple-800/70 bg-[#151024]">
         {trechos.map((trecho, i) => {
+          if (!trecho) return null;
           const inicio = lerTempo(trecho.inicio);
           const fim = lerTempo(trecho.fim);
           if (inicio === null || fim === null || fim <= inicio || inicio >= duracao) return null;

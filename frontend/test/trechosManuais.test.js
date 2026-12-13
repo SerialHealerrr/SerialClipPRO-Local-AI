@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatarTempo, lerTempo, linkNoTempo, problemaDoTrecho, trechosDoPedido } from '../src/opcoesPipeline';
+import { duracaoDosTrechos, formatarTempo, lerTempo, linkNoTempo, problemaDoTrecho, trechosDoPedido } from '../src/opcoesPipeline';
 
 // "Eu marco os trechos": os tempos digitados, as regras de cada trecho e o pedido do Iniciar.
 
@@ -27,6 +27,17 @@ describe('Trechos manuais', () => {
     expect(trechosDoPedido([])).toEqual({ erro: 'semTrechos' });
     expect(trechosDoPedido([{ inicio: '1:00', fim: '1:30' }, { inicio: '2:00', fim: '1:00' }])).toEqual({ erro: 'corrija' });
     expect(trechosDoPedido([{ inicio: '1:02:30', fim: '1:03:10' }])).toEqual({ trechos: [{ inicio: 3750, fim: 3790 }] });
+  });
+
+  it('juntar: o pedido leva a fonte de cada trecho, na ordem da lista, e confere o total', () => {
+    const lista = [{ inicio: '2:00', fim: '2:10' }, { inicio: '0:05', fim: '0:20', fonte: 'C:/v/b.mp4' }];
+    expect(duracaoDosTrechos([...lista, { inicio: '5:00', fim: '4:00' }])).toBe(25);
+    expect(trechosDoPedido(lista, true)).toEqual({ trechos: [{ inicio: 120, fim: 130 }, { inicio: 5, fim: 20, fonte: 'C:/v/b.mp4' }] });
+    // Trecho de outro vídeo sem juntar não sai; montagem acima de 3 min também não.
+    expect(trechosDoPedido(lista)).toEqual({ erro: 'outroVideo' });
+    expect(trechosDoPedido([{ inicio: '0:00', fim: '2:00' }, { inicio: '3:00', fim: '4:30' }], true)).toEqual({ erro: 'longaDemais' });
+    expect(trechosDoPedido([{ inicio: '0:00', fim: '2:00' }, { inicio: '3:00', fim: '4:30' }])).toEqual(
+      { trechos: [{ inicio: 0, fim: 120 }, { inicio: 180, fim: 270 }] });
   });
 
   it('o link abre a VOD no ponto do trecho, no formato de cada plataforma', () => {
