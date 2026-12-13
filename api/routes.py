@@ -200,11 +200,11 @@ def _analise_da_midia(registro, arquivo):
             return registro['resultado']
         rodar = lambda comando, binario=False: executar_comando(  # noqa: E731
             comando, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=not binario, timeout=300)
+        from core.pipeline import ENTRADAS_DIMENSOES, dimensoes_exibidas
         sonda = rodar(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries',
-                       'stream=width,height:format=duration', '-of', 'json', str(arquivo)])
+                       f'{ENTRADAS_DIMENSOES}:format=duration', '-of', 'json', str(arquivo)])
         info = json.loads(sonda.stdout or '{}')
-        fluxo = (info.get('streams') or [{}])[0]
-        largura, altura = int(fluxo.get('width') or 0), int(fluxo.get('height') or 0)
+        largura, altura = dimensoes_exibidas((info.get('streams') or [{}])[0])
         duracao = float((info.get('format') or {}).get('duration') or 0)
         memo = {}
         trocas_tela = planos.trocas(arquivo, rodar)

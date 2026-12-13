@@ -165,18 +165,39 @@ def preparar_origem_youtube(entrada: str, pasta_temp: str, execucao=None):
             raise ErroEsperado(tr('link.youtube_falhou', erro=str(e)), categoria='fonte') from e
         raise RuntimeError(tr('link.youtube_falhou', erro=str(e))) from e
 
+#: O que o ffprobe precisa mostrar para ``dimensoes_exibidas``: tamanho e rotação (a marca nova e a antiga).
+ENTRADAS_DIMENSOES = 'stream=width,height:stream_side_data=rotation:stream_tags=rotate'
+
+
+def dimensoes_exibidas(fluxo):
+    """(largura, altura) do vídeo como o FFmpeg entrega os quadros, a partir do fluxo do ffprobe.
+
+    Celular gravado em pé costuma guardar o arquivo deitado (1920x1080) com uma marca de rotação de 90°;
+    o FFmpeg gira na decodificação e os quadros chegam 1080x1920. Sem considerar a marca, o Estúdio monta
+    o enquadramento para a orientação errada.
+    """
+    largura, altura = int(fluxo.get('width') or 0), int(fluxo.get('height') or 0)
+    rotacao = next((d.get('rotation') for d in fluxo.get('side_data_list') or [] if 'rotation' in d),
+                   (fluxo.get('tags') or {}).get('rotate', 0))
+    try:
+        girado = round(float(rotacao)) % 180 == 90
+    except (TypeError, ValueError):
+        girado = False
+    return (altura, largura) if girado else (largura, altura)
+
+
 def obter_dimensoes_video(caminho_ou_url, execucao=None):
-    """Obtém largura e altura reais do vídeo usando ffprobe."""
+    """Largura e altura do vídeo como os quadros chegam ao FFmpeg (já com a rotação do celular)."""
     try:
         cmd = [
             "ffprobe", "-v", "error", "-select_streams", "v:0",
-            "-show_entries", "stream=width,height", "-of", "json", caminho_ou_url
+            "-show_entries", ENTRADAS_DIMENSOES, "-of", "json", caminho_ou_url
         ]
         res = executar_comando(cmd, execucao=execucao, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=8)
         if res.returncode == 0:
-            data = json.loads(res.stdout)
-            stream = data["streams"][0]
-            return int(stream["width"]), int(stream["height"])
+            largura, altura = dimensoes_exibidas(json.loads(res.stdout)["streams"][0])
+            if largura and altura:
+                return largura, altura
     except Exception as e:
         if execucao:
             execucao.verificar()
