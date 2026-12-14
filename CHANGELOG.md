@@ -4,6 +4,15 @@
 
 Release notes, newest first. Entries describe each release; for current features and usage instructions, see the [English README](README.md).
 
+## Serial ClipPRO 3.5.1
+
+- **Effect shorter than 0.3 s:** the **Starts here** and **Ends here** buttons could leave an effect at 0 s, or with its start after its end, and the block looked bigger than it was. **Apply** then refused with "Each effect needs at least 0.3 s.", without showing which one. Now the buttons stop at the 0.3 s minimum, a short effect shows in amber, the block has its real size and an effect of exactly 0.3 s no longer disappears from the timeline. Reported by a user.
+- **Clip Editing on its own page:** effects left Clip Review and got their own page in the sidebar. Review keeps ① **Text and title** and ② **Framing**. In the gallery, each clip has **Review** and **Edit**, which open the right page with that clip.
+- **Drag the effect edges:** on the timeline, drag the start or end of a block, with the same rule as the buttons: at least 0.3 s, inside the clip, and stopping at the edge of another effect that changes timing.
+- **Mode carousel:** Clip selection is now a carousel above the Pipeline Settings, with arrows and keyboard. The mode's color tints the panel, the page and **Start**.
+- **Details:** the effects library hint no longer pushes the buttons around on hover, and the Apply confirmation uses a decimal comma in Portuguese.
+- **How to Use:** a new Clip Editing section and new images for the Interface, Curation and Clip Review.
+
 ## Serial ClipPRO 3.5.0
 
 - **My segments (new mode, no AI):** when you already know what you want, mark the segments while watching the video in a player with a timeline (**Start here**, **New segment here**) or type the times. Each segment, from 3 seconds to 3 minutes, becomes a clip. Ollama does not even need to be open, and a video with no audio is accepted. If the video's format does not open in the player, **Prepare a copy for the player** makes a light copy to watch and mark.

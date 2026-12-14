@@ -4,6 +4,15 @@
 
 Notas das versões, da mais recente para a mais antiga. As entradas descrevem cada lançamento; para conhecer os recursos atuais e as instruções de uso, veja o [README em português](README.pt-BR.md).
 
+## Serial ClipPRO 3.5.1
+
+- **Efeito com menos de 0,3 s:** os botões **Começa aqui** e **Termina aqui** podiam deixar um efeito com 0 s, ou com o começo depois do fim, e o bloco aparecia maior do que era. O **Aplicar** recusava com "Cada efeito precisa de pelo menos 0,3 s.", sem mostrar qual. Agora os botões param no mínimo de 0,3 s, um efeito curto aparece em âmbar, o bloco tem o tamanho real e um efeito de exatos 0,3 s não some mais da linha do tempo. Relatado por um usuário.
+- **Edição de Cortes numa página própria:** os efeitos saíram da Revisão de Cortes e ganharam uma página na barra lateral. A Revisão fica com ① **Texto e título** e ② **Enquadramento**. Na galeria, cada corte tem **Revisar** e **Editar**, que abrem a página certa já com o corte.
+- **Arrastar as bordas dos efeitos:** na linha do tempo, arraste o começo ou o fim de um bloco, com a mesma regra dos botões: pelo menos 0,3 s, dentro do corte, e parando na borda de outro efeito que mexe no tempo.
+- **Carrossel de modos:** a Seleção dos cortes virou um carrossel acima das Configurações do Pipeline, com setas e teclado. A cor do modo tinge o painel, a página e o **Iniciar**.
+- **Detalhes:** a dica da biblioteca de efeitos não empurra mais os botões ao passar o mouse, e a confirmação do Aplicar usa vírgula decimal em português.
+- **Como Usar:** seção nova da Edição de Cortes e imagens novas da Interface, Curadoria e Revisão de Cortes.
+
 ## Serial ClipPRO 3.5.0
 
 - **Meus trechos (novo modo, sem IA):** quando você já sabe o que quer, marque os trechos assistindo ao vídeo num player com linha do tempo (**Início aqui**, **Novo trecho aqui**) ou digite os tempos. Cada trecho, de 3 segundos a 3 minutos, vira um corte. O Ollama nem precisa estar aberto, e um vídeo sem áudio é aceito. Se o formato do vídeo não abrir no player, **Preparar cópia para o player** cria uma cópia leve para assistir e marcar.
