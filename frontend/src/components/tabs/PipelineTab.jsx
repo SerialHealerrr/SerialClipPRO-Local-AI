@@ -7,6 +7,7 @@ import { PainelConfiguracoes } from '../pipeline/PainelConfiguracoes';
 import { PainelMonitoramento } from '../pipeline/PainelMonitoramento';
 import { GaleriaCortes } from '../pipeline/GaleriaCortes';
 import { MeusTrechos } from '../pipeline/MeusTrechos';
+import { CarrosselModos } from '../pipeline/CarrosselModos';
 import { PipelineEmEtapas, ResumoEtapas } from '../pipeline/PipelineEmEtapas';
 import { useI18n } from '../../i18n/useI18n';
 import { usePreferencia, so } from '../../preferencias';
@@ -144,16 +145,20 @@ export function PipelineTab({
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Quem prefere ir passo a passo volta às etapas por aqui. */}
-      <button type="button" onClick={() => setVisao('etapas')} title={t('pipeline.etapas.dicaVerEtapas')}
-        className="-mb-3 self-end rounded-full border border-cyan-400/70 bg-cyan-950/30 px-3 py-1 text-xs font-bold text-cyan-200 hover:bg-cyan-900/50 hover:text-white focus-visible:outline-2 focus-visible:outline-cyan-400">
-        {t('pipeline.etapas.verEtapas')}
-      </button>
       {/* Três colunas: Configurações, Monitoramento e Estúdio (o Hardware & Pastas fica em Primeiros Passos). */}
       <div ref={gradeRef} className={`grid grid-cols-1 md:grid-cols-2 gap-3 items-start ${estudioHorizontal
         ? 'xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]'
         : 'xl:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)_minmax(0,1.6fr)]'}`}>
-        
+
+        {/* Primeira linha: o carrossel de modos sobre a coluna das Configurações e, do outro lado, o Ver em
+            etapas. Ela desce as três colunas por igual, sem esticar o card nem o Modo Estúdio. */}
+        <CarrosselModos modoCuradoria={modoCuradoria} setModoCuradoria={setModoCuradoria} carregando={carregando} />
+        {/* Quem prefere ir passo a passo volta às etapas por aqui. */}
+        <button type="button" onClick={() => setVisao('etapas')} title={t('pipeline.etapas.dicaVerEtapas')}
+          className="max-md:order-first justify-self-end self-start md:col-start-2 xl:col-start-3 rounded-full border border-cyan-400/70 bg-cyan-950/30 px-3 py-1 text-xs font-bold text-cyan-200 hover:bg-cyan-900/50 hover:text-white focus-visible:outline-2 focus-visible:outline-cyan-400">
+          {t('pipeline.etapas.verEtapas')}
+        </button>
+
         {/* 1. CONFIGURAÇÕES */}
         <PainelConfiguracoes {...propsConfiguracoes} />
 

@@ -69,7 +69,7 @@ Prefere ir passo a passo? **Ver em etapas**, no topo do Pipeline, abre um caminh
 - Gera cortes verticais 9:16 com legendas animadas e **título no vídeo** sugerido pela IA.
 - Coloca **a sua própria marca d'água** em cada corte. O app não coloca nenhuma marca dele.
 - Galeria com a nota da IA e o **Texto para publicar** (título, descrição e hashtags sugeridos).
-- Revisão de cada corte: texto, enquadramento e **efeitos**.
+- Revisão de cada corte (texto e enquadramento) e **Edição** com efeitos.
 - Interface em português ou inglês.
 
 A IA ajuda na seleção. Revise os cortes e as legendas antes de publicar.
@@ -120,11 +120,11 @@ Na aba **Marca do Canal**:
 
 ## Revisão e efeitos
 
-Cada corte abre num editor com três abas: **① Texto e título** (corrigir legendas, mudar início e fim), **② Enquadramento** (só daquele corte) e **③ Efeitos** (velocidade, rampa, remover pedaço, replay, congelar, zoom, tremor, glitch e transições).
+Na **Revisão de Cortes**, cada corte abre em duas abas: **① Texto e título** (corrigir legendas, mudar início e fim) e **② Enquadramento** (só daquele corte). Na **Edição de Cortes** ficam os efeitos: velocidade, rampa, remover pedaço, replay, congelar, zoom, tremor, glitch e transições. Os cards da galeria têm atalhos para as duas.
 
 ![Editor da Revisão de Cortes com a barra de início e fim do corte e a legenda da fala atual](assets/readme/06_legendas_pt.webp)
 
-![Aba ③ Efeitos com rampa, glitch, zoom, congelar, flash e replay lento na linha do tempo, e o mesmo plano do corte final antes e durante o zoom](assets/readme/11_efeitos_pt.webp)
+![Edição de Cortes com rampa, glitch, zoom, congelar, flash e replay lento na linha do tempo, e o mesmo plano do corte final antes e durante o zoom](assets/readme/11_efeitos_pt.webp)
 
 **Meus trechos** com **Juntar** monta um corte só com trechos de vários vídeos, e o **Texto para publicar** sugere título, descrição e hashtags no idioma da live.
 

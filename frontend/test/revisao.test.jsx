@@ -7,7 +7,7 @@ import { renderizar, simularNavegador } from './telas';
 // Revisão de Cortes: abrir um corte, corrigir legendas, limites e enquadramento, e reaplicar.
 
 const CLIPS = [
-  { nome: 'corte_20261207_101500_ab12_1.mp4', id: 'c1', origens: ['salvo', 'exportado'] },
+  { nome: 'corte_20261207_101500_ab12_1.mp4', id: 'c1', efeitos: 2, origens: ['salvo', 'exportado'] },
   { nome: 'corte_20261207_101500_ab12_2.mp4', id: null, origens: ['salvo'] },
   { nome: 'corte_20261201_090000_cd34_5.mp4', id: 'c5', origens: ['exportado'] },
 ];
@@ -47,6 +47,14 @@ async function abrirCorte1(opcoes) {
   renderizar(<ReviewTab />, opcoes);
   fireEvent.click(await screen.findByRole('button', { name: 'Revisar corte de corte_20261207_101500_ab12_1.mp4' }));
   return screen.findByRole('dialog');
+}
+
+// A Edição de Cortes: o mesmo corte, só com os efeitos.
+async function editarCorte1(opcoes) {
+  renderizar(<ReviewTab modo="edicao" />, opcoes);
+  fireEvent.click(await screen.findByRole('button', { name: 'Editar corte de corte_20261207_101500_ab12_1.mp4' }));
+  const janela = await screen.findByRole('dialog');
+  return { janela, painel: within(within(janela).getByRole('region', { name: 'Efeitos' })) };
 }
 
 describe('Revisão de Cortes: lista', () => {
@@ -89,6 +97,35 @@ describe('Revisão de Cortes: lista', () => {
   });
 });
 
+describe('Revisão e Edição: cards e pedidos da galeria', () => {
+  it('o card de um corte com efeitos mostra quantos ele tem', async () => {
+    backend();
+    renderizar(<ReviewTab modo="edicao" />);
+    expect(await screen.findByText('2 efeito(s)')).toBeTruthy();
+    expect(screen.getAllByText(/efeito\(s\)/)).toHaveLength(1);
+  });
+
+  it('Editar na galeria abre a Edição já com o corte', async () => {
+    backend();
+    renderizar(<ReviewTab modo="edicao" abrirCorte={{ nome: 'corte_20261207_101500_ab12_1.mp4', pagina: 'edicao', vez: 1 }} />);
+    const janela = await screen.findByRole('dialog');
+    expect(await within(janela).findByRole('heading', { name: 'Editar Corte' })).toBeTruthy();
+  });
+
+  it('um pedido feito para a outra página não abre nada', async () => {
+    backend();
+    renderizar(<ReviewTab abrirCorte={{ nome: 'corte_20261207_101500_ab12_1.mp4', pagina: 'edicao', vez: 1 }} />);
+    expect(await screen.findByText('Corte #1')).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: /Corte$/ })).toBeNull();
+  });
+
+  it('pedir um corte sem base de revisão explica por que não abre', async () => {
+    backend();
+    renderizar(<ReviewTab abrirCorte={{ nome: 'corte_20261207_101500_ab12_2.mp4', pagina: 'revisao', vez: 1 }} />);
+    expect(await screen.findByText(/foi feito antes da revisão existir/)).toBeTruthy();
+  });
+});
+
 describe('Revisão de Cortes: edição', () => {
   it('abre o corte com as legendas e a aparência atual da Marca', async () => {
     backend();
@@ -114,7 +151,7 @@ describe('Revisão de Cortes: edição', () => {
     fireEvent.click(within(janela).getByRole('button', { name: /Adicionar legenda no tempo atual/ }));
     fireEvent.click(within(janela).getByRole('button', { name: 'Aplicar Correções' }));
     await waitFor(() => expect(aplicados).toHaveLength(1));
-    expect(ask.mock.calls[0][0]).toContain('Intervalo: 15.00–45.00 s · Duração: 30.00 s');
+    expect(ask.mock.calls[0][0]).toContain('Intervalo: 15,00–45,00 s · Duração: 30,00 s');
     expect(ask.mock.calls[0][0]).toContain('Fonte: Anton');
     // A quebra de linha vira espaço; a nova legenda entra no tempo atual, em ordem.
     expect(aplicados[0].legendas.map(l => l.text)).toEqual(['Olha isso aqui', 'Nova legenda']);
@@ -200,26 +237,36 @@ describe('Revisão de Cortes: edição', () => {
     expect(aplicados[0].enquadramento.modo_estudio_ativo).toBe(true);
   });
 
-  it('o editor abre na etapa Texto; as setas passam por Enquadramento e Efeitos', async () => {
+  it('a Revisão abre na etapa Texto; as setas passam por Enquadramento e voltam, sem os efeitos', async () => {
     backend();
     const janela = await abrirCorte1();
-    const [texto, enquadramento, efeitos] = within(janela).getAllByRole('tab');
+    expect(within(janela).getByRole('heading', { name: 'Revisar Corte' })).toBeTruthy();
+    const abas = within(janela).getAllByRole('tab');
+    expect(abas.map(aba => aba.textContent)).toEqual(['①Texto e título', '②Enquadramento']);
+    const [texto, enquadramento] = abas;
     expect(texto.getAttribute('aria-selected')).toBe('true');
     expect(within(janela).getByRole('tabpanel').id).toBe('etapa-texto');
     fireEvent.click(enquadramento);
     expect(within(janela).getByRole('tabpanel').id).toBe('etapa-enquadramento');
     fireEvent.keyDown(enquadramento, { key: 'ArrowRight' });
-    expect(efeitos.getAttribute('aria-selected')).toBe('true');
-    expect(within(janela).getByRole('tabpanel').id).toBe('etapa-efeitos');
-    fireEvent.keyDown(efeitos, { key: 'ArrowRight' });
     expect(texto.getAttribute('aria-selected')).toBe('true');
+    expect(within(janela).queryByRole('region', { name: 'Efeitos' })).toBeNull();
+  });
+
+  it('a Edição abre direto nos efeitos, sem abas, e mostra o intervalo que a Revisão deixou', async () => {
+    backend();
+    const { janela, painel } = await editarCorte1();
+    expect(within(janela).getByRole('heading', { name: 'Editar Corte' })).toBeTruthy();
+    expect(within(janela).queryAllByRole('tab')).toEqual([]);
+    expect(within(janela).getByText(/Usando o corte revisado: 15,0 s → 45,0 s \(30,0 s\)/)).toBeTruthy();
+    expect(painel.getByText(/Nenhum efeito ainda/)).toBeTruthy();
+    // Legendas e enquadramento são da Revisão.
+    expect(within(janela).queryByRole('textbox', { name: 'Texto da legenda 1' })).toBeNull();
   });
 
   it('Efeitos: a biblioteca põe o efeito no ponto do vídeo, o bloco ajusta e o Aplicar leva a lista', async () => {
     const { aplicados } = backend();
-    const janela = await abrirCorte1();
-    fireEvent.click(within(janela).getByRole('tab', { name: /Efeitos/ }));
-    const painel = within(within(janela).getByRole('tabpanel'));
+    const { janela, painel } = await editarCorte1();
     expect(painel.getByText(/Nenhum efeito ainda/)).toBeTruthy();
     fireEvent.click(painel.getByRole('button', { name: /^Velocidade/ }));
     // Entrou no começo do corte (15 s do original), com 3 s e 2x; o bloco já vem selecionado.
@@ -230,8 +277,7 @@ describe('Revisão de Cortes: edição', () => {
     fireEvent.click(painel.getByRole('button', { name: /^Flash/ }));
     // A onda do áudio aparece no fundo da faixa Áudio e tempo.
     expect(await screen.findByTestId('onda-audio')).toBeTruthy();
-    expect(within(janela).getByRole('tab', { name: /Efeitos/ }).textContent).toContain('3');
-    fireEvent.click(within(janela).getByRole('button', { name: 'Aplicar Correções' }));
+    fireEvent.click(within(janela).getByRole('button', { name: 'Aplicar Edição' }));
     await waitFor(() => expect(aplicados).toHaveLength(1));
     expect(aplicados[0].efeitos).toEqual([
       { tipo: 'velocidade', inicio: 15, fim: 18, fator: 4 },
@@ -242,9 +288,7 @@ describe('Revisão de Cortes: edição', () => {
 
   it('Efeitos: Rampa de velocidade, Replay lento, congelar e zoom num canto vão com as opções no Aplicar', async () => {
     const { aplicados } = backend();
-    const janela = await abrirCorte1();
-    fireEvent.click(within(janela).getByRole('tab', { name: /Efeitos/ }));
-    const painel = within(within(janela).getByRole('tabpanel'));
+    const { janela, painel } = await editarCorte1();
     const irPara = segundos => {
       painel.getByTestId('linha-efeitos').getBoundingClientRect = () => ({ left: 0, width: 900, top: 0, height: 100 });
       painel.getByTestId('trilho-efeitos').getBoundingClientRect = () => ({ left: 0, width: 900, top: 0, height: 100 });
@@ -268,7 +312,7 @@ describe('Revisão de Cortes: edição', () => {
     fireEvent.click(painel.getByRole('radio', { name: 'Em cima, à direita' }));
     irPara(25);
     fireEvent.click(painel.getByRole('button', { name: /^Glitch/ }));
-    fireEvent.click(within(janela).getByRole('button', { name: 'Aplicar Correções' }));
+    fireEvent.click(within(janela).getByRole('button', { name: 'Aplicar Edição' }));
     await waitFor(() => expect(aplicados).toHaveLength(1));
     expect(aplicados[0].efeitos).toEqual([
       { tipo: 'velocidade', inicio: 15, fim: 18, fator: 2, rampa: true },
@@ -281,9 +325,7 @@ describe('Revisão de Cortes: edição', () => {
 
   it('Efeitos: o clique na linha do tempo vale pela área das faixas, sem a coluna dos nomes', async () => {
     backend();
-    const janela = await abrirCorte1();
-    fireEvent.click(within(janela).getByRole('tab', { name: /Efeitos/ }));
-    const painel = within(within(janela).getByRole('tabpanel'));
+    const { painel } = await editarCorte1();
     // Linha inteira de 0 a 900 px; as faixas começam em 100 px (depois dos nomes) e têm 800 px.
     painel.getByTestId('linha-efeitos').getBoundingClientRect = () => ({ left: 0, width: 900, top: 0, height: 100 });
     painel.getByTestId('trilho-efeitos').getBoundingClientRect = () => ({ left: 100, width: 800, top: 0, height: 100 });
@@ -296,9 +338,7 @@ describe('Revisão de Cortes: edição', () => {
 
   it('Efeitos: as emendas da montagem aparecem na linha do tempo', async () => {
     backend({ corte: { ...CORTE, emendas: [10, 25, 30, 50] } });
-    const janela = await abrirCorte1();
-    fireEvent.click(within(janela).getByRole('tab', { name: /Efeitos/ }));
-    const painel = within(within(janela).getByRole('tabpanel'));
+    const { painel } = await editarCorte1();
     // Só as que caem dentro do corte (15 s a 45 s), na posição certa da faixa.
     expect(painel.getAllByTestId('emenda').map(marca => marca.style.left)).toEqual(['33.3333%', '50%']);
     expect(painel.getByText(/onde um trecho encontra o outro \(2\)/)).toBeTruthy();
@@ -306,18 +346,14 @@ describe('Revisão de Cortes: edição', () => {
 
   it('Efeitos: sem montagem, nenhuma emenda nem legenda delas', async () => {
     backend();
-    const janela = await abrirCorte1();
-    fireEvent.click(within(janela).getByRole('tab', { name: /Efeitos/ }));
-    const painel = within(within(janela).getByRole('tabpanel'));
+    const { painel } = await editarCorte1();
     expect(painel.queryAllByTestId('emenda')).toEqual([]);
     expect(painel.queryByText(/onde um trecho encontra o outro/)).toBeNull();
   });
 
   it('Efeitos: a biblioteca mostra a descrição do efeito sob o mouse', async () => {
     backend();
-    const janela = await abrirCorte1();
-    fireEvent.click(within(janela).getByRole('tab', { name: /Efeitos/ }));
-    const painel = within(within(janela).getByRole('tabpanel'));
+    const { painel } = await editarCorte1();
     const dica = painel.getByTestId('dica-biblioteca');
     expect(dica.textContent).toMatch(/onde o vídeo está parado/);
     fireEvent.mouseEnter(painel.getByRole('button', { name: /Remover pedaço/ }));
@@ -329,30 +365,45 @@ describe('Revisão de Cortes: edição', () => {
   it('Efeitos: com Velocidade e Remover sobrepostos, o Aplicar não sai e mostra o problema', async () => {
     const { aplicados } = backend({ corte: { ...CORTE, efeitos: [
       { tipo: 'velocidade', inicio: 16, fim: 20, fator: 2 }, { tipo: 'remover', inicio: 19, fim: 21 }] } });
-    const janela = await abrirCorte1();
-    fireEvent.click(within(janela).getByRole('button', { name: 'Aplicar Correções' }));
-    await waitFor(() => expect(within(janela).getByRole('tab', { name: /Efeitos/ }).getAttribute('aria-selected')).toBe('true'));
-    expect(within(janela).getAllByText(/estão sobrepostos/).length).toBeGreaterThan(0);
+    const { janela, painel } = await editarCorte1();
+    fireEvent.click(within(janela).getByRole('button', { name: 'Aplicar Edição' }));
+    await waitFor(() => expect(within(janela).getAllByText(/estão sobrepostos/).length).toBeGreaterThan(0));
     expect(aplicados).toHaveLength(0);
     // Excluir o bloco resolve.
-    const painel = within(within(janela).getByRole('tabpanel'));
     fireEvent.click(painel.getByRole('button', { name: /Remover pedaço, de/ }));
     fireEvent.click(painel.getByRole('button', { name: 'Excluir efeito' }));
-    fireEvent.click(within(janela).getByRole('button', { name: 'Aplicar Correções' }));
+    fireEvent.click(within(janela).getByRole('button', { name: 'Aplicar Edição' }));
     await waitFor(() => expect(aplicados).toHaveLength(1));
     expect(aplicados[0].efeitos).toEqual([{ tipo: 'velocidade', inicio: 16, fim: 20, fator: 2 }]);
   });
 
-  it('Efeitos fora do intervalo atual ficam guardados: vão inteiros no Aplicar e não contam no selo', async () => {
+  it('na Revisão, um problema nos efeitos não deixa aplicar e diz para ajustar na Edição', async () => {
+    const { aplicados } = backend({ corte: { ...CORTE, efeitos: [
+      { tipo: 'velocidade', inicio: 16, fim: 20, fator: 2 }, { tipo: 'remover', inicio: 19, fim: 21 }] } });
+    const janela = await abrirCorte1();
+    fireEvent.click(within(janela).getByRole('button', { name: 'Aplicar Correções' }));
+    expect(await within(janela).findByText(/estão sobrepostos.*Ajuste os efeitos na Edição de Cortes\./)).toBeTruthy();
+    expect(aplicados).toHaveLength(0);
+  });
+
+  it('Efeitos fora do intervalo atual ficam guardados: vão inteiros nos dois Aplicar e não contam', async () => {
     // O corte foi encurtado para 15–45 s depois de um zoom em 50 s: o zoom volta se o corte aumentar.
     const foraDoCorte = { tipo: 'zoom', inicio: 50, fim: 51, intensidade: 'leve' };
     const dentro = { tipo: 'flash', inicio: 20, fim: 20.4 };
     const { aplicados } = backend({ corte: { ...CORTE, efeitos: [dentro, foraDoCorte] } });
-    const janela = await abrirCorte1();
-    expect(within(janela).getByRole('tab', { name: /Efeitos/ }).textContent).toContain('1');
-    fireEvent.click(within(janela).getByRole('button', { name: 'Aplicar Correções' }));
+    // A Revisão avisa só do que vale no corte e manda a lista inteira, sem mexer nela.
+    const revisao = await abrirCorte1();
+    expect(within(revisao).getByText('Este corte tem 1 efeito(s). Eles continuam como estão; para mexer neles, use a Edição de Cortes.')).toBeTruthy();
+    fireEvent.click(within(revisao).getByRole('button', { name: 'Aplicar Correções' }));
     await waitFor(() => expect(aplicados).toHaveLength(1));
     expect(aplicados[0].efeitos).toEqual([dentro, foraDoCorte]);
+    cleanup();
+    // A Edição conta o que ficou de fora.
+    const { janela } = await editarCorte1();
+    expect(within(janela).getByText(/1 efeito\(s\) ficaram fora desse intervalo/)).toBeTruthy();
+    fireEvent.click(within(janela).getByRole('button', { name: 'Aplicar Edição' }));
+    await waitFor(() => expect(aplicados).toHaveLength(2));
+    expect(aplicados[1].efeitos).toEqual([dentro, foraDoCorte]);
   });
 
   it('Voltar sem mudança fecha direto, sem perguntar', async () => {

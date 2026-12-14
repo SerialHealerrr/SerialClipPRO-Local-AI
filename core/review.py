@@ -104,13 +104,15 @@ def listar():
     for arquivo in ROOT.glob('*/dados.json'):
         try:
             dados = carregar(arquivo.parent.name)
-            bases[dados['nome']] = dados['id']
+            # Quantos efeitos o corte tem (o selo nos cards da Revisão e da Edição).
+            bases[dados['nome']] = (dados['id'], len(dados.get('efeitos') or []))
         except (OSError, ValueError, KeyError):
             continue
     videos = {}
     for origem, diretorio in [('salvo', PASTA_DESTINO), ('exportado', PASTA_EXPORTADOS)]:
         for arquivo in Path(diretorio).glob('*.mp4'):
-            item = videos.setdefault(arquivo.name, dict(nome=arquivo.name, id=bases.get(arquivo.name), origens=[]))
+            identificador, efeitos = bases.get(arquivo.name, (None, 0))
+            item = videos.setdefault(arquivo.name, dict(nome=arquivo.name, id=identificador, efeitos=efeitos, origens=[]))
             item['origens'].append(origem)
     return sorted(videos.values(), key=lambda item: chave_corte(item['nome']))
 

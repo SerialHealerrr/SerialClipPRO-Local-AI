@@ -5,6 +5,7 @@ import { CirculoNota } from '../layout/CirculoNota';
 import { useDialog } from '../layout/useDialog';
 import { useI18n } from '../../i18n/useI18n';
 import { TextoPublicacao } from './TextoPublicacao';
+import { NavIcon } from '../icons/Icons';
 
 // Um corte da galeria: avaliação e nota da IA, o vídeo, a seleção e o botão Baixar.
 export function CartaoCorte({ vidUrl, detalhesClips, selecionados, cliqueNoCorte, semSelecionarTexto, marcarCorte }) {
@@ -72,6 +73,17 @@ export function CartaoCorte({ vidUrl, detalhesClips, selecionados, cliqueNoCorte
         </a>
       </div>
       <p className="text-[10px] text-slate-400">{clipIdentity(vidUrl, t).sessao}</p>
+      {/* Atalhos para a Revisão e a Edição, já com este corte aberto. */}
+      <div className="grid grid-cols-2 gap-1.5">
+        {[['revisao', 'revisarCurto', 'border-purple-400/50 bg-purple-800/70 hover:bg-purple-600'],
+          ['edicao', 'editarCurto', 'border-cyan-400/50 bg-gradient-to-r from-cyan-800 to-blue-800 hover:brightness-125']].map(([pagina, rotulo, cor]) => (
+          <button key={pagina} type="button" aria-label={t(`${pagina}.abrirDe`, { nome: vidUrl.split('/').pop() })}
+            onClick={() => window.dispatchEvent(new CustomEvent('clippro:abrir-corte', { detail: { pagina, nome: vidUrl.split('/').pop() } }))}
+            className={`flex items-center justify-center gap-1.5 rounded-md border px-2 py-1 text-[11px] font-semibold text-slate-100 transition focus-visible:outline-2 focus-visible:outline-cyan-400 ${cor}`}>
+            <NavIcon nome={pagina} className="h-3.5 w-3.5 shrink-0" />{t(`pipeline.${rotulo}`)}
+          </button>
+        ))}
+      </div>
       <TextoPublicacao nome={vidUrl.split('/').pop()} rotulo={`${clipIdentity(vidUrl, t).titulo} · ${clipIdentity(vidUrl, t).sessao}`} />
     </div>
   );

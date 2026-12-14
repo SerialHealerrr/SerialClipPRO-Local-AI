@@ -11,6 +11,7 @@ import { usePreferencia, so } from './preferencias';
 import { DURACAO_MONTAGEM, IDIOMAS_LIVE, LIMITE_AMOSTRAS, LIMITE_CORTES, MODOS_CURADORIA, ORIGENS, TAMANHO_TEXTO, trechosDoPedido } from './opcoesPipeline';
 import { useEstadoOllama } from './useEstadoOllama';
 import { PipelineTab } from './components/tabs/PipelineTab';
+import { tomDaPagina } from './components/pipeline/coresModo';
 import { StepsTab } from './components/tabs/StepsTab';
 import { SocialTab } from './components/tabs/SocialTab';
 import { BrandTab } from './components/tabs/BrandTab';
@@ -108,6 +109,17 @@ function App() {
     const abrir = (evento) => { setAbaAtiva('comoUsar'); setSecaoGuia({ id: evento.detail, vez: Date.now() }); };
     window.addEventListener('clippro:como-usar', abrir);
     return () => window.removeEventListener('clippro:como-usar', abrir);
+  }, []);
+  // Revisar ou Editar num card da galeria: vai para a página e abre aquele corte.
+  const [corteParaAbrir, setCorteParaAbrir] = useState(null);
+  useEffect(() => {
+    const abrir = ({ detail }) => {
+      if (!['revisao', 'edicao'].includes(detail?.pagina)) return;
+      setCorteParaAbrir({ nome: detail.nome, pagina: detail.pagina, vez: Date.now() });
+      setAbaAtiva(detail.pagina);
+    };
+    window.addEventListener('clippro:abrir-corte', abrir);
+    return () => window.removeEventListener('clippro:abrir-corte', abrir);
   }, []);
 
   const [dialog, setDialog] = useState(null);
@@ -320,7 +332,10 @@ function App() {
       {abaAtiva === 'passos' && <StepsTab statusInfo={statusInfo} estadoOllama={estadoOllama} />}
       {abaAtiva === 'social' && <SocialTab />}
       {abaAtiva === 'marca' && <BrandTab />}
-      {abaAtiva === 'revisao' && <ReviewTab detalhesClips={detalhesClips} ordenarPorNota={ordenarPorNota} />}
+      {/* Revisão e Edição usam o mesmo componente; a key monta cada uma do zero (e de novo a cada
+          pedido da galeria), sem levar o corte aberto de uma para a outra. */}
+      {['revisao', 'edicao'].includes(abaAtiva) && <ReviewTab key={`${abaAtiva}-${corteParaAbrir?.vez ?? 0}`} modo={abaAtiva}
+        abrirCorte={corteParaAbrir} detalhesClips={detalhesClips} ordenarPorNota={ordenarPorNota} />}
       {abaAtiva === 'copyright' && <CopyrightTab />}
       {abaAtiva === 'comoUsar' && <GuideTab key={secaoGuia?.vez} secao={secaoGuia} />}
       {abaAtiva === 'novidades' && <NovidadesTab />}
@@ -333,8 +348,10 @@ function App() {
     <div className="flex h-screen flex-col overflow-hidden bg-[#05070b] font-sans text-slate-100 selection:bg-[#9333ea] selection:text-white">
       <BarraSuperior estadoOllama={estadoOllama} abrirHardware={() => setAbaAtiva('passos')} />
       <div className="flex min-h-0 flex-1">
-        <BarraLateral abaAtiva={abaAtiva} setAbaAtiva={setAbaAtiva} limparCache={limparCache} descartavel={descartavel} disco={disco} />
-        <main className="flex min-w-0 flex-1 flex-col overflow-y-auto px-6 py-5">
+        <BarraLateral abaAtiva={abaAtiva} setAbaAtiva={id => { setCorteParaAbrir(null); setAbaAtiva(id); }} limparCache={limparCache} descartavel={descartavel} disco={disco} />
+        {/* No Pipeline, o tom da página acompanha a cor do modo escolhido no carrossel. */}
+        <main className="flex min-w-0 flex-1 flex-col overflow-y-auto px-6 py-5"
+          style={abaAtiva === 'pipeline' ? { backgroundImage: tomDaPagina(modoCuradoria) } : undefined}>
           {/* Toda página abre com o mesmo título (TituloCompacto). O Pipeline não tem um
               próprio; as outras abas o desenham elas mesmas, com o Como Funciona de cada uma. */}
           {PAGINAS_SEM_TITULO.includes(abaAtiva) && (

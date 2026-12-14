@@ -1,3 +1,4 @@
+import json
 import shutil
 import subprocess
 import tempfile
@@ -55,6 +56,17 @@ class ReviewTests(TestCase):
         self.assertEqual(exportado.read_bytes(), b'exportado')
         self.assertEqual(review.listar()[0]['id'], a)
         self.assertFalse(review.pasta(b).exists())
+
+    def test_listar_conta_os_efeitos_de_cada_corte(self):
+        # O selo "N efeito(s)" dos cards da Revisão e da Edição vem desta contagem.
+        a = self.guardar()
+        (Path(review.PASTA_DESTINO)/'corte.mp4').write_bytes(b'final')
+        self.assertEqual(review.listar()[0]['efeitos'], 0)
+        arquivo = review.pasta(a)/'dados.json'
+        dados = json.loads(arquivo.read_text(encoding='utf-8'))
+        dados['efeitos'] = [{'tipo': 'flash', 'inicio': 1, 'fim': 1.4}, {'tipo': 'zoom', 'inicio': 2, 'fim': 3}]
+        arquivo.write_text(json.dumps(dados), encoding='utf-8')
+        self.assertEqual(review.listar()[0]['efeitos'], 2)
 
     def test_limpar_cache_so_remove_o_descartavel(self):
         so_exportado = self.guardar('exportado.mp4')

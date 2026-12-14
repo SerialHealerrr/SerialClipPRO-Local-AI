@@ -115,6 +115,21 @@ describe('Pipeline: galeria de cortes', () => {
     expect(screen.getByRole('button', { name: 'Ordenar por nota' }).getAttribute('aria-pressed')).toBe('true');
   });
 
+  it('Revisar e Editar no card pedem a página certa com aquele corte, sem marcar a seleção', () => {
+    const pedidos = [];
+    const ouvir = evento => pedidos.push(evento.detail);
+    window.addEventListener('clippro:abrir-corte', ouvir);
+    try {
+      renderizar(<Galeria />);
+      const segundo = cartoes()[1];
+      const nome = CORTES[1].split('/').pop();
+      fireEvent.click(within(segundo).getByRole('button', { name: `Editar corte de ${nome}` }));
+      fireEvent.click(within(segundo).getByRole('button', { name: `Revisar corte de ${nome}` }));
+      expect(pedidos).toEqual([{ pagina: 'edicao', nome }, { pagina: 'revisao', nome }]);
+      expect(contador()).toBe('0 de 4 selecionados');
+    } finally { window.removeEventListener('clippro:abrir-corte', ouvir); }
+  });
+
   it('a caixa marca o corte e o contador acompanha', () => {
     renderizar(<Galeria />);
     fireEvent.click(screen.getAllByRole('checkbox')[2]);

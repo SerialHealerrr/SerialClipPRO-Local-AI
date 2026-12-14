@@ -112,6 +112,7 @@ export default {
     itens: {
       pipeline: 'Pipeline & Clips',
       revisao: 'Clip Review',
+      edicao: 'Clip Editing',
       marca: 'Channel Branding',
       social: 'Social • Publish',
       copyright: 'Copyrights & Channels',
@@ -200,15 +201,18 @@ export default {
     limiteCortes: 'Maximum Number of Clips',
     ateCortes: 'Up to {total} clips',
     selecaoCortes: 'Clip selection',
+    modoAnterior: 'Previous mode',
+    modoSeguinte: 'Next mode',
     modosCurtos: { hibrido: 'Hybrid', contexto: 'In-depth', picos: 'Peaks', manual: 'My segments' },
     dicaContexto: 'Analyzes the speech of the whole VOD. The first run may take longer.',
     dicaManual: 'You choose the segments and each one becomes a clip. The AI does not run; any speech becomes subtitles.',
     manual: {
-      resumo: '{total} segment(s) ready to become clips',
+      resumo: '{total} segments ready',
+      resumoUm: '1 segment ready',
       resumoProblema: '{total} to fix',
       marcar: 'Mark segments',
       editar: 'View and edit segments',
-      dicaCard: 'Type the start and end of each segment, from a file or a link. With a video from your computer, you can mark while watching.',
+      dicaCard: 'Each segment becomes a clip, without AI. With a video from your computer, you can mark while watching.',
       titulo: 'My segments',
       explicacao: 'Type where each segment starts and ends, in video time (e.g. 1:02:30 or 62:30). Each segment becomes a clip, from {minimo} s up to {maximo} min. Speech in the segment becomes subtitles; with no speech, the clip has no subtitles.',
       vazio: 'No segments yet. Click "Add segment" to start.',
@@ -383,6 +387,8 @@ export default {
     downloadConcluido: 'Download complete',
     erroSalvarVideo: 'Could not save the video',
     baixar: 'Download',
+    revisarCurto: 'Review',
+    editarCurto: 'Edit',
     galeriaVazia: 'No clips generated in this session yet. Start the pipeline above!',
   },
   estudio: {
@@ -509,7 +515,7 @@ export default {
     limitesInvalidos: 'Choose a start before the end, within the available video.',
     intervaloResumo: 'Range: {inicio}–{fim} s · Duration: {duracao} s',
     titulo: 'Clip Review',
-    descricao: 'Optional: fix the text and timing, then reapply them to the original clip. Older videos without a review base remain available in the gallery.',
+    descricao: 'Optional: fix the text, the title, the start and end and the framing, then reapply them to the original clip. Effects are in Clip Editing.',
     reaplicando: 'Reapplying layout and subtitles. Wait before starting another pipeline.',
     concluida: 'Review complete. Check the updated video in the gallery. To update an export, export it again.',
     naoConcluida: 'Review not completed: {erro}',
@@ -530,14 +536,17 @@ export default {
     exibir: 'Show:',
     filtroSalvos: 'Saved — same order as the gallery',
     filtroExportados: 'Only in Exports',
-    revisarDe: 'Review clip of {nome}',
+    abrirDe: 'Review clip of {nome}',
     origens: {
       salvo: 'saved',
       exportado: 'exported',
     },
-    revisar: 'Review clip',
+    abrir: 'Review clip',
     semBase: 'Base unavailable',
-    editar: 'Edit Clip',
+    semBaseCorte: 'This clip was made before review existed and has no base to review or edit. It stays in the gallery and can be exported.',
+    janela: 'Review Clip',
+    temEfeitos: 'This clip has {total} effect(s). They stay as they are; to change them, use Clip Editing.',
+    efeitosNaEdicao: 'Adjust the effects in Clip Editing.',
     voltar: 'Back',
     fechar: 'Close',
     aparenciaTitulo: 'Subtitle appearance when reapplying',
@@ -648,6 +657,19 @@ export default {
     adicionar: 'Add subtitle at current time',
     aplicar: 'Apply Corrections',
   },
+  edicao: {
+    titulo: 'Clip Editing',
+    descricao: 'Optional: finish the clip with speed, replay, freeze, impact zoom, shake and transitions. Editing uses the clip as Review left it.',
+    abrir: 'Edit clip',
+    abrirDe: 'Edit clip of {nome}',
+    janela: 'Edit Clip',
+    aplicar: 'Apply Edits',
+    aplicarTitulo: 'Apply edits',
+    aplicarPergunta: 'Render this clip again with the effects and the current look set in Channel Branding? The saved video will be replaced; exported copies stay the same.',
+    intervalo: 'Using the reviewed clip: {inicio} s → {fim} s ({duracao} s). To change the start and end, use Clip Review.',
+    foraDoIntervalo: '{total} effect(s) fell outside this range and come back if the clip grows.',
+    comEfeitos: '{total} effect(s)',
+  },
   guia: {
     titulo: 'How to use Serial ClipPRO',
     subtitulo: 'Each feature explained in more detail, with an example and the most common questions.',
@@ -660,12 +682,12 @@ export default {
     imagemEmBreve: 'Example image coming soon.',
     interface: {
       menu: 'The interface',
-      imagem: 'The app on the Pipeline & Clips page: on the left, the sidebar with Work and Help; at the top, the version, the AI status, the language and notifications; in the middle, Settings, Monitoring and Studio Mode side by side, with the Gallery below.',
+      imagem: 'The app on the Pipeline & Clips page: on the left, the sidebar with Work and Help; at the top, the version, the AI status, the language and notifications; in the middle, the mode carousel above Settings, Monitoring and Studio Mode side by side, with the Gallery below.',
       resumo: 'Each page fits on one screen, with no scrolling. The sidebar on the left has every page; the top bar shows the app status. In the Pipeline and in Clip Review, everything sits side by side, with Studio Mode laid out horizontally.',
       etapas: {
         barra: {
           titulo: '① The sidebar',
-          texto: 'Work has Pipeline & Clips, Clip Review, Channel Branding, Social • Publish and Copyrights & Channels; Help has First Steps, How to Use and What\'s New. At the bottom: Report a problem, Support the project and Clear cache. The Collapse button leaves only the icons, which still navigate directly.',
+          texto: 'Work has Pipeline & Clips, Clip Review, Clip Editing, Channel Branding, Social • Publish and Copyrights & Channels; Help has First Steps, How to Use and What\'s New. At the bottom: Report a problem, Support the project and Clear cache. The Collapse button leaves only the icons, which still navigate directly.',
         },
         topo: {
           titulo: '② The top bar',
@@ -709,12 +731,12 @@ export default {
     },
     curadoria: {
       menu: 'Curation',
-      imagem: 'Three parts of the Pipeline screen: on the left, the panel with Hybrid mode at the top and a pasted YouTube link; at the top, Monitoring with the AI analyzing a block; at the bottom, the gallery with two clips selected and the Export Selected | Open folder button.',
+      imagem: 'Three parts of the Pipeline screen: on the left, the carousel with Hybrid mode and the panel with a pasted YouTube link; at the top, Monitoring with the AI analyzing a block; at the bottom, the gallery with two clips selected, the Review and Edit buttons on each card and the Export Selected | Open folder button.',
       resumo: 'The main path through the app: you give it a VOD or a video from your computer, the AI listens to the speech, picks the best moments, and the app delivers vertical clips with subtitles. Everything runs on your computer, with the Ollama model you chose in First Steps.',
       etapas: {
         link: {
           titulo: '① Link and mode',
-          texto: 'At the top of the Pipeline panel, pick the selection mode. Under File or Link, pick a video from your computer or paste a Twitch, Kick or YouTube VOD link, and set the clip limit. Advanced settings hold the spoken language, what to look for and game terms. If the stream has a webcam or is a podcast, set up Studio Mode first. Then Start Generation.',
+          texto: 'In the carousel above the Pipeline panel, pick the selection mode with the arrows or by clicking its name; the panel and Start colors follow the mode. Under File or Link, pick a video from your computer or paste a Twitch, Kick or YouTube VOD link, and set the clip limit. Advanced settings hold the spoken language, what to look for and game terms. If the stream has a webcam or is a podcast, set up Studio Mode first. Then Start Generation.',
         },
         curadoria: {
           titulo: '② The AI picks the moments',
@@ -893,12 +915,12 @@ export default {
     },
     trechos: {
       menu: 'My segments',
-      imagem: 'Three parts of the My segments window: the player with the timeline and the marked segments; the Join the segments into one video switch turned on, with two videos, the list order and the montage length; and the Effects tab timeline with the dashed joins.',
+      imagem: 'Three parts of the My segments window: the player with the timeline and the marked segments; the Join the segments into one video switch turned on, with two videos, the list order and the montage length; and the Clip Editing timeline with the dashed joins.',
       resumo: 'For when you already know which moments you want, or the video has no speech to guide the AI (a filmed walkthrough, gameplay without commentary). You mark where each segment starts and ends, and each one becomes a vertical clip with subtitles from the speech, without the AI. If you want, you join the segments, from one or more videos, into a single clip.',
       etapas: {
         marcar: {
           titulo: '① Mark the segments',
-          texto: 'In Clip selection, choose My segments and click Mark segments. With a video from your computer, watch it in the player: pause at the right spot and use New segment here, Start here and End here. You can also type the times (1:02:30, 62:30 or 45), with a file or a link. Each segment is 3 s to 3 min.',
+          texto: 'In the carousel above the panel, choose My segments and click Mark segments. With a video from your computer, watch it in the player: pause at the right spot and use New segment here, Start here and End here. You can also type the times (1:02:30, 62:30 or 45), with a file or a link. Each segment is 3 s to 3 min.',
         },
         juntar: {
           titulo: '② If you want, join them into one video',
@@ -906,7 +928,7 @@ export default {
         },
         gerar: {
           titulo: '③ Generate and review',
-          texto: 'Click Done and then Start Generation. Without joining, each segment becomes a clip; joined, you get a single clip. In Clip Review, the ③ Effects tab shows the joins as dashed lines: good spots for a transition.',
+          texto: 'Click Done and then Start Generation. Without joining, each segment becomes a clip; joined, you get a single clip. In Clip Editing, the timeline shows the joins as dashed lines: good spots for a transition.',
         },
       },
       duvidas: {
@@ -1044,8 +1066,8 @@ export default {
     },
     revisao: {
       menu: 'Clip Review',
-      imagem: 'The three tabs of the clip editor: ① Text and title, with the subtitles, the title and the vertical preview with the start and end bar; ② Framing, with the people areas in Podcast; ③ Effects, with a zoom and a flash on the timeline and the library beside it; and the Apply review confirmation.',
-      resumo: 'Adjust each clip after it is done, in three tabs: the text and timing, the framing and the effects. When you apply, the app renders only that clip again, with the saved branding and the current subtitle settings.',
+      imagem: 'The two tabs of the clip editor: ① Text and title, with the subtitles, the title and the vertical preview with the start and end bar; ② Framing, with the people areas in Podcast; and ③ the Apply review confirmation, next to the Review shortcut on the gallery card.',
+      resumo: 'Fix what the app generated in each clip, in two tabs: the text, title and timing, and the framing. When you apply, the app renders only that clip again, with the saved branding and the current subtitle settings. Effects are in Clip Editing.',
       etapas: {
         texto: {
           titulo: '① Text and title',
@@ -1055,9 +1077,9 @@ export default {
           titulo: '② Framing',
           texto: 'Adjusts the webcam or the people in this clip only, for example when the webcam moved mid-stream. Pick the layout, move the areas in the preview or turn the webcam off in this clip. The Studio Mode default doesn\'t change, and Undo changes goes back to the original.',
         },
-        efeitos: {
-          titulo: '③ Effects and apply',
-          texto: 'Pause the video at the spot and pick an effect in the library: speed, speed ramp, remove part, replay (normal or slow), freeze, zoom (at the center or a corner), shake or a transition. The block shows on the timeline; click it to adjust its start, end and options, or delete it. At the end, Apply Corrections renders the clip again and replaces the saved video.',
+        aplicar: {
+          titulo: '③ Apply',
+          texto: 'Apply Corrections renders the clip again and replaces the saved video. The effects the clip already had stay as they were. To go straight to a clip, use Review on its card, in the Pipeline gallery.',
         },
       },
       duvidas: {
@@ -1081,17 +1103,50 @@ export default {
           pergunta: 'How do I change the clip title?',
           resposta: 'In the ① Text and title tab, under Title on video. The curation AI suggests one; clear it for the clip to have no title. The title only shows if it is turned on in Channel Branding, where its height, color and size are set too.',
         },
-        previa: {
-          pergunta: 'Is the effects preview the same as the final clip?',
-          resposta: 'It is a quick preview on the original landscape video, so you can see the moment and the effect. The vertical framing, the subtitles and the exact result come out when you apply.',
-        },
-        emendas: {
-          pergunta: 'What are the dashed lines in the Effects tab?',
-          resposta: 'They show in clips made with Join the segments into one video, in My segments: they mark where one segment meets the next. They are good spots for a transition, like Flash or Blur.',
-        },
         espera: {
           pergunta: 'Can I generate other clips while the review renders?',
           resposta: 'Wait for it to finish: the review uses the same processing as the pipeline. When it is done, a notice shows up in the tab and the updated clip is already in the gallery. Closing the editor without applying discards the changes.',
+        },
+      },
+    },
+    edicao: {
+      menu: 'Clip Editing',
+      imagem: 'Clip Editing: ① the clip card in the gallery, with the Edit button; ② the editor with the reviewed range at the top, the timeline with a speed ramp, slow replay, zoom and flash, and the effects library beside it; ③ the Apply edits confirmation.',
+      resumo: 'Finish each clip with speed, replay, freeze, impact zoom, shake and transitions. Editing uses the clip as Review left it; when you apply, the app renders only that clip again.',
+      etapas: {
+        abrir: {
+          titulo: '① Open the clip',
+          texto: 'In the sidebar, under Clip Editing, click Edit clip. Or, in the Pipeline gallery, click Edit on the clip card: the page opens with it already. The top shows the range Review left.',
+        },
+        efeitos: {
+          titulo: '② Add the effects',
+          texto: 'Pause the video at the spot and pick an effect in the library: speed, speed ramp, remove part, replay (normal or slow), freeze, zoom (at the center or a corner), shake or a transition. The block shows on the timeline; click it to adjust its start, end and options, or delete it.',
+        },
+        aplicar: {
+          titulo: '③ Apply',
+          texto: 'Apply Edits renders the clip again with the effects and replaces the saved video. The text, title, timing and framing fixes made in Review still apply.',
+        },
+      },
+      duvidas: {
+        ordem: {
+          pergunta: 'Do I need to review before editing?',
+          resposta: 'No, but it is the smoothest path: fix the text and the start and end in Review, then add the effects. Each page applies its own part, and one does not undo the other.',
+        },
+        intervalo: {
+          pergunta: 'I changed the start and end in Review. What happens to the effects?',
+          resposta: 'They stay where they were in the video. Those that fall outside the new range do not disappear: they are kept, the top of Clip Editing says how many there are, and they come back if the clip grows again.',
+        },
+        previa: {
+          pergunta: 'Is the effects preview the same as the final clip?',
+          resposta: 'It is a quick preview, on the original landscape video, so you can see the moment and the effect. The vertical framing, the subtitles and the exact result come out on Apply.',
+        },
+        emendas: {
+          pergunta: 'What are the dashed lines on the timeline?',
+          resposta: 'They show in clips made with Join the segments into one video, in My segments: they mark where one segment meets the next. They are good spots for a transition, like Flash or Blur.',
+        },
+        exportado: {
+          pergunta: 'I edited the clip, but the exported file is still the same.',
+          resposta: 'Editing replaces only the video saved in the gallery; exported copies do not change, so nothing is overwritten without you knowing. After applying, select the clip in the gallery and export it again.',
         },
       },
     },

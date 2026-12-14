@@ -208,14 +208,18 @@ export function MeusTrechos({ entrada, modoInput, trechos, setTrechos, carregand
     <div className="mt-3">{contagem}</div>
   </section>;
   return <>
-    <div className="mb-4 flex flex-col gap-2 rounded-lg border border-cyan-500/30 bg-cyan-950/10 p-3">
-      <p className="text-sm text-slate-300">{t('pipeline.manual.resumo', { total: certos })}
-        {comProblema > 0 && <span className="text-amber-300"> · {t('pipeline.manual.resumoProblema', { total: comProblema })}</span>}</p>
-      <button type="button" onClick={() => setAberto(true)} disabled={carregando}
-        className="w-fit rounded-lg border border-cyan-400/60 bg-cyan-950 px-3 py-2 text-xs font-bold text-cyan-200 hover:bg-cyan-900 focus-visible:outline-2 focus-visible:outline-cyan-400 disabled:opacity-50">
-        {t(trechos.length ? 'pipeline.manual.editar' : 'pipeline.manual.marcar')}
-      </button>
-      <span className="text-xs text-slate-400">{t('pipeline.manual.dicaCard')}</span>
+    {/* Compacto: o botão e a contagem numa linha, a dica (que também explica o modo) embaixo, para o card
+        não crescer além do Modo Estúdio. */}
+    <div className="mb-3 flex flex-col gap-2 rounded-lg border border-cyan-500/30 bg-cyan-950/10 p-3">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <button type="button" onClick={() => setAberto(true)} disabled={carregando}
+          className="shrink-0 rounded-lg border border-cyan-400/60 bg-cyan-950 px-3 py-2 text-xs font-bold text-cyan-200 hover:bg-cyan-900 focus-visible:outline-2 focus-visible:outline-cyan-400 disabled:opacity-50">
+          {t(trechos.length ? 'pipeline.manual.editar' : 'pipeline.manual.marcar')}
+        </button>
+        <p className="text-sm font-semibold text-slate-200">{certos === 1 ? t('pipeline.manual.resumoUm') : t('pipeline.manual.resumo', { total: certos })}
+          {comProblema > 0 && <span className="font-normal text-amber-300"> · {t('pipeline.manual.resumoProblema', { total: comProblema })}</span>}</p>
+      </div>
+      <span className="text-xs leading-snug text-slate-400">{t('pipeline.manual.dicaCard')}</span>
     </div>
     <dialog ref={janela} onCancel={e => { e.preventDefault(); setAberto(false); }} aria-labelledby="titulo-meus-trechos"
       className="m-auto w-[96vw] max-w-4xl max-h-[92vh] overflow-y-auto rounded-2xl border border-purple-500 bg-[#0e0a1a] p-4 text-white shadow-2xl shadow-purple-950/60 backdrop:bg-black/80 sm:p-6">

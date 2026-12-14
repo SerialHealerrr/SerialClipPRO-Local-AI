@@ -1,10 +1,10 @@
 import React, { useId } from 'react';
 
-function PlatformSvg({ className, metallic, children, stroked = false }) {
+function PlatformSvg({ className, metallic, children, stroked = false, espessura = 1.8, viewBox = '0 0 24 24' }) {
   const id = useId();
   const color = metallic ? `url(#${id})` : 'currentColor';
-  return <svg className={className} viewBox="0 0 24 24" style={{ '--icon-fill': color }} fill={stroked ? 'none' : color}
-    stroke={stroked ? color : undefined} strokeWidth={stroked ? 1.8 : undefined} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+  return <svg className={className} viewBox={viewBox} style={{ '--icon-fill': color }} fill={stroked ? 'none' : color}
+    stroke={stroked ? color : undefined} strokeWidth={stroked ? espessura : undefined} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
     {metallic && <defs><linearGradient id={id} x1="0" y1="0" x2="0.8" y2="1">
       <stop offset="0" stopColor="#64748b" />
       <stop offset="0.25" stopColor="#e2e8f0" />
@@ -96,6 +96,9 @@ export function BiliBiliIcon({ className = 'w-5 h-5' }) {
 const ICONES_NAVEGACAO = {
   pipeline: <path fillRule="evenodd" d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm6 4.5v7l6-3.5-6-3.5Z" />,
   revisao: <path d="M15.2 3.6a2 2 0 0 1 2.8 0l2.4 2.4a2 2 0 0 1 0 2.8L9 20.2 3 21l.8-6L15.2 3.6Z" />,
+  // Edição de Cortes: a claquete.
+  edicao: <><path d="M3 10.5h18V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8.5Z" />
+    <path d="M2.6 6.2 18.4 2l.9 3.4L3.5 9.6l-.9-3.4Zm4 .9 2.3-.6 1.6 2.3-2.3.6-1.6-2.3Zm5.1-1.4 2.3-.6 1.6 2.3-2.3.6-1.6-2.3Z" fillRule="evenodd" /></>,
   marca: <path fillRule="evenodd" d="M12 2a10 10 0 0 0 0 20c1.4 0 2-1 2-2 0-1.4-1.2-1.6-1.2-2.8 0-1 .8-1.7 1.8-1.7H17a5 5 0 0 0 5-5C22 6 17.5 2 12 2Zm-5 11a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm3-4.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z" />,
   social: <path d="M2.5 11.2 20.6 3.4a.8.8 0 0 1 1 1L13.8 22.5a.8.8 0 0 1-1.5-.1l-2.2-7.7-7.6-2a.8.8 0 0 1 0-1.5Z" />,
   copyright: <path fillRule="evenodd" d="M12 2 20 5v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5l8-3Zm2.6 7.6a3.4 3.4 0 1 0 0 4.8l-1.2-1.1a1.8 1.8 0 1 1 0-2.6l1.2-1.1Z" />,
@@ -143,4 +146,23 @@ const ICONES_NAVEGACAO = {
 
 export function NavIcon({ nome, className = 'h-[18px] w-[18px] shrink-0', metallic = true }) {
   return <PlatformSvg className={className} metallic={metallic}>{ICONES_NAVEGACAO[nome]}</PlatformSvg>;
+}
+
+// Modos da Seleção dos cortes, no carrossel do Pipeline: o ativo na cor do modo, os vizinhos metálicos.
+const ICONES_MODO = {
+  hibrido: <><circle cx="9" cy="12" r="5.5" /><circle cx="15" cy="12" r="5.5" /></>,
+  contexto: <><path d="M12 3 3 7.5l9 4.5 9-4.5z" /><path d="m3 12 9 4.5 9-4.5" /><path d="m3 16.5 9 4.5 9-4.5" /></>,
+  picos: <path d="M2 12h3l2-5 3 12 3-16 3 13 2-4h4" />,
+  manual: <><circle cx="6" cy="6" r="3" /><circle cx="6" cy="18" r="3" /><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12" /></>,
+};
+
+export function ModoIcon({ modo, className = 'h-8 w-8', metallic = true }) {
+  return <PlatformSvg className={className} metallic={metallic} stroked>{ICONES_MODO[modo]}</PlatformSvg>;
+}
+
+/** Chevron metálico, sem círculo em volta (setas do carrossel). */
+export function SetaIcon({ direcao = 'direita', className = 'h-full w-full' }) {
+  return <PlatformSvg className={className} metallic stroked espessura={2.6} viewBox="0 0 16 24">
+    <path d={direcao === 'esquerda' ? 'M11 3 3 12l8 9' : 'M5 3l8 9-8 9'} />
+  </PlatformSvg>;
 }

@@ -36,10 +36,10 @@ const edicao = corte => JSON.stringify([corte.legendas, corte.inicio_corte, cort
 const LIMITE_TITULO = 70;
 const limparTitulo = texto => texto.replace(/[\r\n<>{}\\]+/g, ' ').replace(/ {2,}/g, ' ').slice(0, LIMITE_TITULO);
 
-/** Abas das etapas do corte: ① Texto, ② Enquadramento e ③ Efeitos. */
-function EtapasCorte({ etapa, onEtapa, enquadramentoAlterado, totalEfeitos }) {
+/** Abas das etapas do corte na Revisão: ① Texto e ② Enquadramento. Os efeitos têm a página Edição de Cortes. */
+function EtapasCorte({ etapa, onEtapa, enquadramentoAlterado }) {
   const { t } = useI18n();
-  const etapas = [['texto', '①'], ['enquadramento', '②'], ['efeitos', '③']];
+  const etapas = [['texto', '①'], ['enquadramento', '②']];
   function teclado(event) {
     const ativas = etapas.map(([id]) => id);
     const passo = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
@@ -50,7 +50,7 @@ function EtapasCorte({ etapa, onEtapa, enquadramentoAlterado, totalEfeitos }) {
     document.getElementById(`aba-etapa-${proxima}`)?.focus();
   }
   return <div role="tablist" aria-label={t('revisao.etapas.titulo')} onKeyDown={teclado}
-    className="mb-3 grid grid-cols-3 gap-1 rounded-xl border border-purple-800/60 bg-[#05070b]/80 p-1">
+    className="mb-3 grid grid-cols-2 gap-1 rounded-xl border border-purple-800/60 bg-[#05070b]/80 p-1">
     {etapas.map(([id, numero]) => {
       const ativa = etapa === id;
       return <button key={id} id={`aba-etapa-${id}`} type="button" role="tab" aria-selected={ativa}
@@ -61,13 +61,22 @@ function EtapasCorte({ etapa, onEtapa, enquadramentoAlterado, totalEfeitos }) {
           : 'text-slate-400 hover:bg-[#0e0a1a] hover:text-slate-200'}`}>
         <span aria-hidden="true">{numero}</span>{t(`revisao.etapas.${id}`)}
         {id === 'enquadramento' && enquadramentoAlterado && <span className="text-[10px] font-normal text-cyan-300">· {t('revisao.enquadramentoAlterado')}</span>}
-        {id === 'efeitos' && totalEfeitos > 0 && <span className="rounded-full bg-cyan-500/30 px-1.5 text-[10px] font-bold text-cyan-100">{totalEfeitos}</span>}
       </button>;
     })}
   </div>;
 }
 
-export function ReviewTab({ detalhesClips = {}, ordenarPorNota = false }) {
+/**
+ * Revisão de Cortes e Edição de Cortes: a mesma lista e o mesmo editor, cada página com a sua parte.
+ * A Revisão corrige o que o app gerou (texto, título, início e fim, enquadramento); a Edição dá o
+ * acabamento com os efeitos, sobre o intervalo que a Revisão deixou. Os dois Aplicar mandam o corte
+ * inteiro, então o que a outra página fez continua valendo.
+ * ``abrirCorte`` ({ nome, vez }) abre um corte pedido de fora, pelos botões da galeria do Pipeline.
+ */
+export function ReviewTab({ detalhesClips = {}, ordenarPorNota = false, modo = 'revisao', abrirCorte = null }) {
+  const naEdicao = modo === 'edicao';
+  // Textos próprios de cada página: título, descrição, botões e a janela do editor.
+  const pagina = naEdicao ? 'edicao' : 'revisao';
   const [clips, setClips] = useState([]);
   const [corte, setCorte] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -79,8 +88,9 @@ export function ReviewTab({ detalhesClips = {}, ordenarPorNota = false }) {
   // Enquadramento individual do corte aberto; só vai no pedido se for alterado.
   const [enquadramento, setEnquadramento] = useState(null);
   const [enquadramentoAlterado, setEnquadramentoAlterado] = useState(false);
-  // Etapa do editor: ① Texto (legendas e título), ② Enquadramento ou ③ Efeitos.
-  const [etapa, setEtapa] = useState('texto');
+  // Etapa do editor: na Revisão, ① Texto (legendas e título) ou ② Enquadramento; na Edição, só os Efeitos.
+  const etapaInicial = naEdicao ? 'efeitos' : 'texto';
+  const [etapa, setEtapa] = useState(etapaInicial);
   const [erroOriginal, setErroOriginal] = useState(false);
   const [aparencia, setAparencia] = useState(null);
   // Tela larga: o editor ocupa a tela, sem rolar, e o enquadramento usa o Estúdio na
@@ -97,12 +107,27 @@ export function ReviewTab({ detalhesClips = {}, ordenarPorNota = false }) {
   const estavaExecutando = useRef(false);
   const { ask } = useDialog();
   const { t } = useI18n();
+  // Números com o separador decimal do idioma (vírgula em português) nos textos para a pessoa.
+  const decimal = (valor, casas) => valor.toFixed(casas).replace('.', t('revisao.efeitos.decimal'));
   const tAtual = useTAtual();
+  // Corte pedido pela galeria do Pipeline: abre assim que a lista chega, uma vez só (cada pedido
+  // monta a página de novo, pela key no App).
+  const pedido = useRef(abrirCorte?.pagina === modo ? abrirCorte : null);
   async function carregar() {
-    try { setClips(await (await apiFetch('/revisao/clips')).json()); }
-    catch (e) { setMessage(e.message); }
+    try {
+      const lista = await (await apiFetch('/revisao/clips')).json();
+      setClips(lista);
+      const nome = pedido.current?.nome;
+      if (nome) {
+        pedido.current = null;
+        const corteDaGaleria = lista.find(c => c.nome === nome);
+        if (corteDaGaleria?.id) abrir(corteDaGaleria.id);
+        else setMessage(t('revisao.semBaseCorte'));
+      }
+    } catch (e) { setMessage(e.message); }
   }
-  useEffect(() => { const timer = setTimeout(carregar, 0); return () => clearTimeout(timer); }, []);
+  // Só ao montar: o Atualizar lista chama de novo, e o pedido da galeria vale uma vez por montagem.
+  useEffect(() => { const timer = setTimeout(carregar, 0); return () => clearTimeout(timer); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (corte && !modal.current.open) modal.current.showModal();
     if (!corte && modal.current.open) modal.current.close();
@@ -141,7 +166,7 @@ export function ReviewTab({ detalhesClips = {}, ordenarPorNota = false }) {
       setCorte(aberto);
       comoAbriu.current = edicao(aberto);
       setEnquadramento(configParaEnquadramento(dados.config));
-      setEnquadramentoAlterado(false); setErroOriginal(false); setEtapa('texto');
+      setEnquadramentoAlterado(false); setErroOriginal(false); setEtapa(etapaInicial);
       setTime(dados.inicio_corte ?? 0); setMessage('');
       setAparencia(null); setErroAparencia(false);
       try { await lerAparencia(); }
@@ -151,7 +176,7 @@ export function ReviewTab({ detalhesClips = {}, ordenarPorNota = false }) {
   // Só pergunta antes de fechar quando há algo a perder: legendas, limites ou enquadramento mudados.
   const alterado = () => Boolean(corte) && (enquadramentoAlterado || edicao(corte) !== comoAbriu.current);
   async function fechar() {
-    if (!alterado() || await ask(t('revisao.fecharPergunta'), t('revisao.titulo'))) {
+    if (!alterado() || await ask(t('revisao.fecharPergunta'), t(`${pagina}.titulo`))) {
       player.current?.pause(); modal.current?.close(); setCorte(null);
       return true;
     }
@@ -170,12 +195,17 @@ export function ReviewTab({ detalhesClips = {}, ordenarPorNota = false }) {
       }
       const efeitos = ajustarEfeitos(corte.efeitos, corte.inicio_corte, corte.fim_corte);
       const problema = problemaNoIntervalo(corte.efeitos, corte.inicio_corte, corte.fim_corte);
-      if (problema) { setEtapa('efeitos'); setMessage(t(`revisao.efeitos.problemas.${problema.chave}`)); return; }
+      // Na Revisão não há a linha dos efeitos: a frase diz onde resolver.
+      if (problema) {
+        const frase = t(`revisao.efeitos.problemas.${problema.chave}`);
+        setMessage(naEdicao ? frase : `${frase} ${t('revisao.efeitosNaEdicao')}`); return;
+      }
       const duracaoFinal = duracaoComEfeitos(efeitos, corte.inicio_corte, corte.fim_corte);
       // Reconsulta antes de confirmar: não usa um resumo que ficou antigo durante a edição.
       const atualizada = await lerAparencia();
-      const pergunta = enquadramentoAlterado ? 'revisao.aplicarPerguntaEnquadramento' : 'revisao.aplicarPergunta';
-      if (!await ask(`${t(pergunta)}\n\n${t('revisao.intervaloResumo', { inicio: corte.inicio_corte.toFixed(2), fim: corte.fim_corte.toFixed(2), duracao: (corte.fim_corte-corte.inicio_corte).toFixed(2) })}${efeitos.length ? `\n${t('revisao.efeitos.resumo', { total: efeitos.length, duracao: duracaoFinal.toFixed(1) })}` : ''}\n\n${resumoLegenda(atualizada, t)}${corte.altura_legenda == null ? '' : `\n${t('revisao.legendaNesteCorteResumo', { altura: Math.round(corte.altura_legenda) })}`}`, t('revisao.aplicarTitulo'))) return;
+      const pergunta = naEdicao ? 'edicao.aplicarPergunta'
+        : enquadramentoAlterado ? 'revisao.aplicarPerguntaEnquadramento' : 'revisao.aplicarPergunta';
+      if (!await ask(`${t(pergunta)}\n\n${t('revisao.intervaloResumo', { inicio: decimal(corte.inicio_corte, 2), fim: decimal(corte.fim_corte, 2), duracao: decimal(corte.fim_corte - corte.inicio_corte, 2) })}${efeitos.length ? `\n${t('revisao.efeitos.resumo', { total: efeitos.length, duracao: decimal(duracaoFinal, 1) })}` : ''}\n\n${resumoLegenda(atualizada, t)}${corte.altura_legenda == null ? '' : `\n${t('revisao.legendaNesteCorteResumo', { altura: Math.round(corte.altura_legenda) })}`}`, t(`${pagina}.aplicarTitulo`))) return;
       player.current?.pause();
       await apiFetch(`/revisao/clips/${corte.id}`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ revisao: corte.revisao, legendas: corte.legendas, inicio: corte.inicio_corte, fim: corte.fim_corte,
@@ -187,11 +217,14 @@ export function ReviewTab({ detalhesClips = {}, ordenarPorNota = false }) {
   }
   const atual = corte?.legendas.find(g => time >= g.start && time < g.end);
   return <>
-  <TituloCompacto titulo={t('revisao.titulo')} subtitulo={t('revisao.descricao')} secao="revisao" />
-  <section className="rounded-2xl border border-purple-700/60 bg-gradient-to-br from-purple-950/30 via-[#0a0712] to-cyan-950/20 p-6">
+  <TituloCompacto titulo={t(`${pagina}.titulo`)} subtitulo={t(`${pagina}.descricao`)} secao={pagina} />
+  {/* Sem card de fundo, como as outras páginas: só os cards dos cortes. A Edição tem o ciano e o azul
+      dela nos botões e na janela, para não se confundir com a Revisão. */}
+  <section>
     {/* Uma linha só: atualizar à esquerda e o filtro à direita (o Como Funciona fica no título). */}
     <div className={`mb-4 grid grid-cols-[1fr_auto_1fr] items-center gap-3`}>
-      <button onClick={carregar} className="justify-self-start rounded-lg border border-purple-400/60 bg-gradient-to-r from-purple-600 to-cyan-700 px-3 py-1.5 text-sm font-bold hover:brightness-110 focus-visible:outline-2 focus-visible:outline-cyan-400">{t('revisao.atualizarLista')}</button>
+      <button onClick={carregar} className={`justify-self-start rounded-lg border px-3 py-1.5 text-sm font-bold hover:brightness-110 focus-visible:outline-2 focus-visible:outline-cyan-400 ${naEdicao
+        ? 'border-cyan-400/60 bg-gradient-to-r from-cyan-700 to-blue-700' : 'border-purple-400/60 bg-gradient-to-r from-purple-600 to-cyan-700'}`}>{t('revisao.atualizarLista')}</button>
       <span />
       <label className="flex items-center gap-2 justify-self-end text-sm">{t('revisao.exibir')} <select value={origem} onChange={e => setOrigem(e.target.value)} className="bg-[#0e0a1a] border border-purple-900 rounded p-1.5">
         <option value="salvos">{t('revisao.filtroSalvos')}</option>
@@ -208,8 +241,8 @@ export function ReviewTab({ detalhesClips = {}, ordenarPorNota = false }) {
         const lista = clips.filter(c => origem === 'salvos' ? c.origens.includes('salvo') : !c.origens.includes('salvo'));
         return origem === 'salvos' && ordenarPorNota ? ordenarPelaNota(lista, c => detalhesClips[`/videos/${c.nome}`]) : lista;
       })().map(c => <article key={c.nome} data-renderizando={(c.id && c.id === renderizando) || undefined}
-        className={`overflow-hidden rounded-xl border border-[#1f1633] bg-[#0e0a1a] transition-colors hover:border-purple-500/60 ${c.id && c.id === renderizando ? 'corte-renderizando' : ''}`}>
-        <button disabled={!c.id || busy} onClick={() => abrir(c.id)} aria-label={t('revisao.revisarDe', { nome: c.nome })} className="block w-full focus-visible:outline-2 focus-visible:outline-cyan-400 focus-visible:outline-offset-[-2px]">
+        className={`overflow-hidden rounded-xl border border-[#1f1633] bg-[#0e0a1a] transition-colors ${naEdicao ? 'hover:border-cyan-500/60' : 'hover:border-purple-500/60'} ${c.id && c.id === renderizando ? 'corte-renderizando' : ''}`}>
+        <button disabled={!c.id || busy} onClick={() => abrir(c.id)} aria-label={t(`${pagina}.abrirDe`, { nome: c.nome })} className="block w-full focus-visible:outline-2 focus-visible:outline-cyan-400 focus-visible:outline-offset-[-2px]">
           <ClipThumbnail src={`${MEDIA_BASE_URL}/${c.origens.includes('salvo') ? 'videos' : 'exportados'}/${encodeURIComponent(c.nome)}`} />
         </button>
         <div className="p-3">
@@ -219,15 +252,17 @@ export function ReviewTab({ detalhesClips = {}, ordenarPorNota = false }) {
           </div>
           <p className="text-[10px] text-slate-400">{clipIdentity(c.nome, t).sessao}</p>
           <p className="mt-1 truncate text-[10px] text-slate-400" title={c.nome}>{c.nome}</p>
-          <p className="text-xs text-slate-400 my-2">{c.origens.map(o => t(`revisao.origens.${o}`)).join(' • ')}</p>
+          <p className="text-xs text-slate-400 my-2">{c.origens.map(o => t(`revisao.origens.${o}`)).join(' • ')}
+            {c.efeitos > 0 && <span className="ml-2 rounded-full bg-cyan-500/20 px-1.5 py-px text-[10px] font-bold text-cyan-200">{t('edicao.comEfeitos', { total: c.efeitos })}</span>}</p>
           {c.id && c.id === renderizando && <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-cyan-300">
             <span aria-hidden="true" className="h-2 w-2 animate-pulse rounded-full bg-cyan-300 motion-reduce:animate-none" />{t('revisao.renderizandoEste')}</p>}
-          <button disabled={!c.id || busy} onClick={() => abrir(c.id)} className="w-full bg-purple-700 hover:bg-purple-600 rounded-lg px-2 py-2 text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed">{c.id ? t('revisao.revisar') : t('revisao.semBase')}</button>
+          <button disabled={!c.id || busy} onClick={() => abrir(c.id)} className={`w-full rounded-lg px-2 py-2 text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed ${naEdicao
+            ? 'bg-gradient-to-r from-cyan-700 to-blue-700 hover:brightness-110' : 'bg-purple-700 hover:bg-purple-600'}`}>{c.id ? t(`${pagina}.abrir`) : t('revisao.semBase')}</button>
         </div>
       </article>)}
     </div>
     <dialog ref={modal} onCancel={e => { e.preventDefault(); fechar(); }} aria-labelledby="titulo-revisao"
-      className={`m-auto overflow-y-auto rounded-2xl ${horizontal ? 'h-[96vh] max-h-[96vh] w-[98vw] max-w-none flex-col open:flex' : 'w-[97vw] max-w-[1440px] max-h-[95vh]'} border border-purple-500 bg-[#0e0a1a] text-white p-4 sm:p-6 shadow-2xl shadow-purple-950/60 backdrop:bg-black/80`}>
+      className={`m-auto overflow-y-auto rounded-2xl ${horizontal ? 'h-[96vh] max-h-[96vh] w-[98vw] max-w-none flex-col open:flex' : 'w-[97vw] max-w-[1440px] max-h-[95vh]'} border ${naEdicao ? 'border-cyan-500 shadow-cyan-950/60' : 'border-purple-500 shadow-purple-950/60'} bg-[#0e0a1a] text-white p-4 sm:p-6 shadow-2xl backdrop:bg-black/80`}>
       {corte && <>
         <div className="sticky -top-4 sm:-top-6 z-30 -mx-4 sm:-mx-6 -mt-4 sm:-mt-6 px-4 sm:px-6 pt-3 sm:pt-4 grid grid-cols-[1fr_auto_1fr] items-center gap-2 mb-5 border-b border-purple-800/60 bg-[#0e0a1a] pb-3">
           {/* Voltar à esquerda: fecha o editor (pergunta só se houver mudança não aplicada). */}
@@ -237,19 +272,34 @@ export function ReviewTab({ detalhesClips = {}, ordenarPorNota = false }) {
             {t('revisao.voltar')}
           </button>
           <div className="flex flex-col items-center gap-1">
-            <h3 id="titulo-revisao" className="text-base sm:text-lg font-bold leading-tight">{t('revisao.editar')}</h3>
-            <button type="button" onClick={async () => { if (await fechar()) window.dispatchEvent(new CustomEvent('clippro:como-usar', { detail: 'revisao' })); }} className="rounded-full border border-cyan-400/50 px-2.5 py-0.5 text-[11px] font-bold text-cyan-300 hover:bg-cyan-950/40">? {t('estudio.comoFuncionaPodcast')}</button>
+            <h3 id="titulo-revisao" className="text-base sm:text-lg font-bold leading-tight">{t(`${pagina}.janela`)}</h3>
+            <button type="button" onClick={async () => { if (await fechar()) window.dispatchEvent(new CustomEvent('clippro:como-usar', { detail: pagina })); }} className="rounded-full border border-cyan-400/50 px-2.5 py-0.5 text-[11px] font-bold text-cyan-300 hover:bg-cyan-950/40">? {t('estudio.comoFuncionaPodcast')}</button>
           </div>
           <div className="flex items-center justify-end gap-2">
-            <button disabled={busy} onClick={aplicar} className="rounded-lg border border-purple-400/60 bg-purple-600 hover:bg-purple-500 px-3 py-2 text-xs sm:text-sm font-bold focus-visible:outline-2 focus-visible:outline-cyan-400 disabled:opacity-40">{t('revisao.aplicar')}</button>
+            <button disabled={busy} onClick={aplicar} className={`rounded-lg border px-3 py-2 text-xs sm:text-sm font-bold focus-visible:outline-2 focus-visible:outline-cyan-400 disabled:opacity-40 ${naEdicao
+              ? 'border-cyan-300/60 bg-gradient-to-r from-cyan-600 to-blue-600 hover:brightness-110' : 'border-purple-400/60 bg-purple-600 hover:bg-purple-500'}`}>{t(`${pagina}.aplicar`)}</button>
           </div>
         </div>
         <p role="status" className="text-cyan-300">{message}</p>
-        {/* Etapas do corte no topo: o vídeo e os limites ficam sempre à vista; embaixo troca só o painel.
-            Os dois painéis continuam montados (escondidos), para não perder o que foi mexido. */}
-        <EtapasCorte etapa={etapa} onEtapa={proxima => { if (proxima !== 'texto') player.current?.pause(); setEtapa(proxima); }}
-          enquadramentoAlterado={enquadramentoAlterado} totalEfeitos={ajustarEfeitos(corte.efeitos, corte.inicio_corte, corte.fim_corte).length} />
+        {naEdicao ? (() => {
+          // A Edição trabalha sobre o intervalo que a Revisão deixou; mudar o início e o fim é lá.
+          const vale = ajustarEfeitos(corte.efeitos, corte.inicio_corte, corte.fim_corte).length;
+          return <p className="mb-3 rounded-lg border border-cyan-400/35 bg-cyan-950/40 px-3 py-2 text-xs text-cyan-100">
+            {t('edicao.intervalo', { inicio: decimal(corte.inicio_corte, 1), fim: decimal(corte.fim_corte, 1),
+              duracao: decimal(corte.fim_corte - corte.inicio_corte, 1) })}
+            {vale !== corte.efeitos.length && <> {t('edicao.foraDoIntervalo', { total: corte.efeitos.length - vale })}</>}
+          </p>;
+        })() : <>
+          {/* Etapas do corte no topo: o vídeo e os limites ficam sempre à vista; embaixo troca só o painel.
+              Os dois painéis continuam montados (escondidos), para não perder o que foi mexido. */}
+          <EtapasCorte etapa={etapa} onEtapa={proxima => { if (proxima !== 'texto') player.current?.pause(); setEtapa(proxima); }}
+            enquadramentoAlterado={enquadramentoAlterado} />
+          {/* Os efeitos que o corte já tem continuam; quem mexe neles é a Edição de Cortes. */}
+          {ajustarEfeitos(corte.efeitos, corte.inicio_corte, corte.fim_corte).length > 0 &&
+            <p className="mb-3 text-xs text-cyan-200">{t('revisao.temEfeitos', { total: ajustarEfeitos(corte.efeitos, corte.inicio_corte, corte.fim_corte).length })}</p>}
+        </>}
         <div className="flex flex-col gap-3">
+          {!naEdicao && <>
           {/* Etapa Texto e título: um card só, com o título, a prévia vertical (o player do editor) e as legendas. */}
           <div id="etapa-texto" role="tabpanel" aria-labelledby="aba-etapa-texto" hidden={etapa !== 'texto'} className="min-w-0">
           <ReviewCutRange corte={corte} mediaUrl={`${API_BASE_URL}/revisao/clips/${corte.id}/original`}
@@ -368,11 +418,12 @@ export function ReviewTab({ detalhesClips = {}, ordenarPorNota = false }) {
               </section>
             </div>
           )}
-          {/* Etapa Efeitos: player com a prévia instantânea, linha do tempo e biblioteca. */}
-          <div id="etapa-efeitos" role="tabpanel" aria-labelledby="aba-etapa-efeitos" hidden={etapa !== 'efeitos'} className="min-w-0">
-            <ReviewEfeitos corte={corte} mediaUrl={`${API_BASE_URL}/revisao/clips/${corte.id}/original`} visivel={etapa === 'efeitos'}
+          </>}
+          {/* Edição: player com a prévia instantânea, linha do tempo e biblioteca. */}
+          {naEdicao && <section id="etapa-efeitos" aria-label={t('revisao.etapas.efeitos')} className="min-w-0">
+            <ReviewEfeitos corte={corte} mediaUrl={`${API_BASE_URL}/revisao/clips/${corte.id}/original`} visivel
               efeitos={corte.efeitos} onChange={efeitos => setCorte(prev => ({ ...prev, efeitos }))} />
-          </div>
+          </section>}
         </div>
       </>}
     </dialog>

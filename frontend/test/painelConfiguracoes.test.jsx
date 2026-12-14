@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { PainelConfiguracoes } from '../src/components/pipeline/PainelConfiguracoes';
+import { CarrosselModos } from '../src/components/pipeline/CarrosselModos';
 import { I18nContext } from '../src/i18n/useI18n';
 import { DialogContext } from '../src/components/layout/useDialog';
 import { traduzir } from '../src/i18n/traduzir';
@@ -27,6 +28,8 @@ function Painel({ notify = vi.fn(), iniciar = vi.fn(), carregando = false, inici
   return (
     <I18nContext.Provider value={{ idioma: 'pt-BR', setIdioma: vi.fn(), t }}>
       <DialogContext.Provider value={{ notify, ask: vi.fn() }}>
+        {/* Como no PipelineTab: o carrossel de modos fica acima do card. */}
+        <CarrosselModos modoCuradoria={modoCuradoria} setModoCuradoria={setModoCuradoria} carregando={carregando} />
         <PainelConfiguracoes
           modoInput={modoInput} setModoInput={setModoInput} entrada={entrada} setEntrada={setEntrada}
           carregandoPreview={false} maxCortes={maxCortes} setMaxCortes={setMaxCortes}
@@ -123,9 +126,40 @@ describe('Configurações do Pipeline: modo de análise e avançadas', () => {
   it('cada modo mostra só as opções dele', () => {
     render(<Painel />);
     expect(screen.getByText('Análise avançada')).toBeTruthy();
-    fireEvent.change(screen.getByRole('combobox', { name: /Seleção dos cortes|Seleção de cortes/i }), { target: { value: 'contexto' } });
+    fireEvent.click(screen.getByRole('radio', { name: 'Aprofundado' }));
     expect(screen.queryByText('Análise avançada')).toBeNull();
     expect(screen.getByText(/Analisa as falas de toda a VOD/)).toBeTruthy();
+  });
+
+  it('o carrossel dá a volta: as setas e o teclado trocam o modo, e a dica do card acompanha', () => {
+    render(<Painel />);
+    const grupo = screen.getByRole('radiogroup', { name: 'Seleção dos cortes' });
+    const ativo = () => screen.getAllByRole('radio').find(r => r.getAttribute('aria-checked') === 'true').textContent;
+    expect(ativo()).toBe('Híbrido');
+    fireEvent.click(screen.getByRole('button', { name: 'Modo anterior' }));
+    expect(ativo()).toBe('Meus trechos');
+    expect(screen.getByRole('button', { name: 'Marcar trechos' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Modo anterior' }));
+    expect(ativo()).toBe('Picos');
+    fireEvent.keyDown(grupo, { key: 'ArrowRight' });
+    fireEvent.keyDown(grupo, { key: 'ArrowRight' });
+    expect(ativo()).toBe('Híbrido');
+    fireEvent.click(screen.getByRole('button', { name: 'Próximo modo' }));
+    expect(ativo()).toBe('Aprofundado');
+    // Só o ativo entra no Tab; os outros ficam a uma seta de distância.
+    expect(screen.getAllByRole('radio').filter(r => r.tabIndex === 0)).toHaveLength(1);
+  });
+
+  it('a cor do modo vai para o card e o Iniciar; gerando, o carrossel não troca o modo', () => {
+    const { rerender } = render(<Painel />);
+    const iniciar = screen.getByRole('button', { name: /Iniciar geração/i });
+    const cores = () => iniciar.closest('[style]').style.getPropertyValue('--cor');
+    expect(cores()).toBe('#e879f9');
+    fireEvent.click(screen.getByRole('radio', { name: 'Picos' }));
+    expect(cores()).toBe('#a3e635');
+    rerender(<Painel carregando />);
+    expect(screen.getByRole('button', { name: 'Próximo modo' }).disabled).toBe(true);
+    expect(screen.getAllByRole('radio').every(r => r.disabled)).toBe(true);
   });
 
   it('o título das avançadas resume o que está fora do padrão', () => {
@@ -149,7 +183,7 @@ describe('Configurações do Pipeline: Eu marco os trechos', () => {
     render(<Painel inicial={{ modoCuradoria: 'manual' }} />);
     expect(screen.queryByRole('slider', { name: /Limite de cortes/ })).toBeNull();
     expect(screen.queryByText('O que procurar')).toBeNull();
-    expect(screen.getByText('0 trecho(s) pronto(s) para virar corte')).toBeTruthy();
+    expect(screen.getByText('0 trechos prontos')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Marcar trechos' })).toBeTruthy();
   });
 
@@ -174,7 +208,7 @@ describe('Configurações do Pipeline: Eu marco os trechos', () => {
     // O próximo começa onde este termina.
     fireEvent.click(screen.getByRole('button', { name: '+ Adicionar trecho' }));
     expect(screen.getByRole('textbox', { name: 'Início do trecho 2' }).value).toBe('1:03:10');
-    expect(screen.getByText('2 trecho(s) pronto(s) para virar corte')).toBeTruthy();
+    expect(screen.getByText('2 trechos prontos')).toBeTruthy();
     fireEvent.click(screen.getAllByRole('button', { name: 'Excluir' })[1]);
     expect(screen.getAllByTestId('trecho-manual')).toHaveLength(1);
     fireEvent.click(screen.getByRole('button', { name: 'Pronto' }));

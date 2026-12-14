@@ -96,9 +96,20 @@ const SECOES = [
     etapas: [
       { chave: 'texto', cor: 'text-cyan-300 border-cyan-400/40 bg-cyan-400/10' },
       { chave: 'enquadramento', cor: 'text-lime-300 border-lime-400/40 bg-lime-400/10' },
-      { chave: 'efeitos', cor: 'text-fuchsia-300 border-fuchsia-400/40 bg-fuchsia-400/10' },
+      { chave: 'aplicar', cor: 'text-fuchsia-300 border-fuchsia-400/40 bg-fuchsia-400/10' },
     ],
-    duvidas: ['exportado', 'semBase', 'tempos', 'limites', 'titulo', 'previa', 'emendas', 'espera'],
+    duvidas: ['exportado', 'semBase', 'tempos', 'limites', 'titulo', 'espera'],
+  },
+  {
+    // Edição de Cortes: os efeitos, sobre o corte como a Revisão deixou.
+    id: 'edicao',
+    grupo: 'depois',
+    etapas: [
+      { chave: 'abrir', cor: 'text-cyan-300 border-cyan-400/40 bg-cyan-400/10' },
+      { chave: 'efeitos', cor: 'text-lime-300 border-lime-400/40 bg-lime-400/10' },
+      { chave: 'aplicar', cor: 'text-fuchsia-300 border-fuchsia-400/40 bg-fuchsia-400/10' },
+    ],
+    duvidas: ['ordem', 'intervalo', 'previa', 'emendas', 'exportado'],
   },
   {
     id: 'publicar',

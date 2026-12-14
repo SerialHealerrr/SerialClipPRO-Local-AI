@@ -69,7 +69,7 @@ Prefer to go step by step? **View in steps**, at the top of the Pipeline, opens 
 - Creates vertical 9:16 clips with animated subtitles and a **title on video** suggested by the AI.
 - Puts **your own watermark** on every clip. The app adds no mark of its own.
 - Gallery with the AI score and **Text to post** (suggested title, description and hashtags).
-- Review of each clip: text, framing and **effects**.
+- Review of each clip (text and framing) and **Editing** with effects.
 - Interface in English or Portuguese.
 
 The AI helps with the selection. Review the clips and subtitles before posting.
@@ -120,11 +120,11 @@ In the **Channel Branding** tab:
 
 ## Review and effects
 
-Each clip opens in an editor with three tabs: **① Text and title** (fix subtitles, change start and end), **② Framing** (for that clip only) and **③ Effects** (speed, speed ramp, remove part, replay, freeze, zoom, shake, glitch and transitions).
+In **Clip Review**, each clip opens in two tabs: **① Text and title** (fix subtitles, change start and end) and **② Framing** (for that clip only). **Clip Editing** holds the effects: speed, speed ramp, remove part, replay, freeze, zoom, shake, glitch and transitions. The gallery cards have shortcuts to both.
 
 ![Clip Review editor with the clip start and end bar and the subtitle for the current line](assets/readme/06_legendas_en.webp)
 
-![The ③ Effects tab with speed ramp, glitch, zoom, freeze, flash and slow replay on the timeline, and the same shot of the final clip before and during the zoom](assets/readme/11_efeitos_en.webp)
+![Clip Editing with speed ramp, glitch, zoom, freeze, flash and slow replay on the timeline, and the same shot of the final clip before and during the zoom](assets/readme/11_efeitos_en.webp)
 
 **My segments** with **Join** builds a single clip from segments of several videos, and **Text to post** suggests a title, description and hashtags in the stream's language.
 

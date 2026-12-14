@@ -112,6 +112,7 @@ export default {
     itens: {
       pipeline: 'Pipeline & Cortes',
       revisao: 'Revisão de Cortes',
+      edicao: 'Edição de Cortes',
       marca: 'Marca do Canal',
       social: 'Social • Publicar',
       copyright: 'Copyrights & Canais',
@@ -200,15 +201,18 @@ export default {
     limiteCortes: 'Limite Máximo de Cortes Gerados',
     ateCortes: 'Até {total} cortes',
     selecaoCortes: 'Seleção dos cortes',
+    modoAnterior: 'Modo anterior',
+    modoSeguinte: 'Próximo modo',
     modosCurtos: { hibrido: 'Híbrido', contexto: 'Aprofundado', picos: 'Picos', manual: 'Meus trechos' },
     dicaContexto: 'Analisa as falas de toda a VOD. A primeira execução pode demorar mais.',
     dicaManual: 'Você escolhe os trechos e cada um vira um corte. A IA não roda; se houver fala, ela vira legenda.',
     manual: {
-      resumo: '{total} trecho(s) pronto(s) para virar corte',
+      resumo: '{total} trechos prontos',
+      resumoUm: '1 trecho pronto',
       resumoProblema: '{total} para arrumar',
       marcar: 'Marcar trechos',
       editar: 'Ver e editar os trechos',
-      dicaCard: 'Escreva o início e o fim de cada trecho, com arquivo ou link. Com um vídeo do computador, dá para marcar assistindo.',
+      dicaCard: 'Cada trecho vira um corte, sem IA. Com um vídeo do computador, dá para marcar assistindo.',
       titulo: 'Meus trechos',
       explicacao: 'Escreva onde cada trecho começa e termina, no tempo do vídeo (ex.: 1:02:30 ou 62:30). Cada trecho vira um corte, de {minimo} s até {maximo} min. A fala do trecho vira legenda; sem fala, o corte sai sem legenda.',
       vazio: 'Nenhum trecho ainda. Clique em "Adicionar trecho" para começar.',
@@ -383,6 +387,8 @@ export default {
     downloadConcluido: 'Download concluído',
     erroSalvarVideo: 'Não foi possível salvar o vídeo',
     baixar: 'Baixar',
+    revisarCurto: 'Revisar',
+    editarCurto: 'Editar',
     galeriaVazia: 'Nenhum corte gerado nesta sessão ainda. Inicie o pipeline acima!',
   },
   estudio: {
@@ -509,7 +515,7 @@ export default {
     limitesInvalidos: 'Escolha um início menor que o fim, dentro do vídeo disponível.',
     intervaloResumo: 'Intervalo: {inicio}–{fim} s · Duração: {duracao} s',
     titulo: 'Revisão de Cortes',
-    descricao: 'Opcional: corrija o texto e os tempos, depois reaplique ao corte original. Vídeos antigos sem base de revisão continuam disponíveis na galeria.',
+    descricao: 'Opcional: corrija o texto, o título, o início e o fim e o enquadramento, depois reaplique ao corte original. Os efeitos ficam na Edição de Cortes.',
     reaplicando: 'Reaplicando composição e legendas. Aguarde para iniciar outro pipeline.',
     concluida: 'Revisão concluída. Confira o vídeo atualizado na galeria. Para atualizar uma exportação, exporte novamente.',
     naoConcluida: 'Revisão não concluída: {erro}',
@@ -530,14 +536,17 @@ export default {
     exibir: 'Exibir:',
     filtroSalvos: 'Salvos — mesma ordem da galeria',
     filtroExportados: 'Somente em Exportados',
-    revisarDe: 'Revisar corte de {nome}',
+    abrirDe: 'Revisar corte de {nome}',
     origens: {
       salvo: 'salvo',
       exportado: 'exportado',
     },
-    revisar: 'Revisar corte',
+    abrir: 'Revisar corte',
     semBase: 'Base indisponível',
-    editar: 'Editar Corte',
+    semBaseCorte: 'Este corte foi feito antes da revisão existir e não tem a base para revisar ou editar. Ele continua na galeria e pode ser exportado.',
+    janela: 'Revisar Corte',
+    temEfeitos: 'Este corte tem {total} efeito(s). Eles continuam como estão; para mexer neles, use a Edição de Cortes.',
+    efeitosNaEdicao: 'Ajuste os efeitos na Edição de Cortes.',
     voltar: 'Voltar',
     fechar: 'Fechar',
     aparenciaTitulo: 'Aparência da legenda ao reaplicar',
@@ -648,6 +657,19 @@ export default {
     adicionar: 'Adicionar legenda no tempo atual',
     aplicar: 'Aplicar Correções',
   },
+  edicao: {
+    titulo: 'Edição de Cortes',
+    descricao: 'Opcional: dê o acabamento com velocidade, replay, congelar, zoom de impacto, tremor e transições. A edição usa o corte como a Revisão deixou.',
+    abrir: 'Editar corte',
+    abrirDe: 'Editar corte de {nome}',
+    janela: 'Editar Corte',
+    aplicar: 'Aplicar Edição',
+    aplicarTitulo: 'Aplicar edição',
+    aplicarPergunta: 'Gerar novamente este corte com os efeitos e a aparência atual definida em Marca do Canal? O vídeo salvo será substituído; cópias exportadas permanecem iguais.',
+    intervalo: 'Usando o corte revisado: {inicio} s → {fim} s ({duracao} s). Para mudar o início e o fim, use a Revisão de Cortes.',
+    foraDoIntervalo: '{total} efeito(s) ficaram fora desse intervalo e voltam se o corte aumentar.',
+    comEfeitos: '{total} efeito(s)',
+  },
   guia: {
     titulo: 'Como usar o Serial ClipPRO',
     subtitulo: 'Cada recurso explicado com mais calma, com exemplo e as dúvidas mais comuns.',
@@ -660,12 +682,12 @@ export default {
     imagemEmBreve: 'Imagem de exemplo em breve.',
     interface: {
       menu: 'A interface',
-      imagem: 'O app na página Pipeline & Cortes: à esquerda, a barra lateral com Trabalho e Ajuda; no topo, a versão, o estado da IA, o idioma e as notificações; no meio, as Configurações, o Monitoramento e o Modo Estúdio lado a lado, e a Galeria embaixo.',
+      imagem: 'O app na página Pipeline & Cortes: à esquerda, a barra lateral com Trabalho e Ajuda; no topo, a versão, o estado da IA, o idioma e as notificações; no meio, o carrossel de modos sobre as Configurações, o Monitoramento e o Modo Estúdio lado a lado, e a Galeria embaixo.',
       resumo: 'Cada página cabe numa tela, sem rolar. À esquerda fica a barra lateral com todas as páginas; no topo, o estado do app. No Pipeline e na Revisão de Cortes, tudo fica lado a lado, com o Modo Estúdio na horizontal.',
       etapas: {
         barra: {
           titulo: '① A barra lateral',
-          texto: 'Em Trabalho ficam Pipeline & Cortes, Revisão de Cortes, Marca do Canal, Social • Publicar e Copyrights & Canais; em Ajuda, Primeiros Passos, Como Usar e Novidades. Embaixo, Relatar um problema, Apoiar o projeto e Limpar cache. O botão Recolher deixa só os ícones, que continuam navegando direto.',
+          texto: 'Em Trabalho ficam Pipeline & Cortes, Revisão de Cortes, Edição de Cortes, Marca do Canal, Social • Publicar e Copyrights & Canais; em Ajuda, Primeiros Passos, Como Usar e Novidades. Embaixo, Relatar um problema, Apoiar o projeto e Limpar cache. O botão Recolher deixa só os ícones, que continuam navegando direto.',
         },
         topo: {
           titulo: '② O topo',
@@ -709,12 +731,12 @@ export default {
     },
     curadoria: {
       menu: 'Curadoria',
-      imagem: 'Três partes da tela do Pipeline: à esquerda, o painel com o modo Híbrido no topo e um link do YouTube colado; em cima, o Monitoramento com a IA analisando um bloco; embaixo, a galeria com dois cortes marcados e o botão Exportar Selecionados | Abrir pasta.',
+      imagem: 'Três partes da tela do Pipeline: à esquerda, o carrossel com o modo Híbrido e o painel com um link do YouTube colado; em cima, o Monitoramento com a IA analisando um bloco; embaixo, a galeria com dois cortes marcados, os botões Revisar e Editar em cada card e o botão Exportar Selecionados | Abrir pasta.',
       resumo: 'O caminho principal do app: você entrega uma VOD ou um vídeo do computador, a IA ouve as falas, escolhe os melhores momentos e o app entrega cortes verticais prontos, com legenda. Tudo roda no seu computador, com o modelo do Ollama que você escolheu em Primeiros Passos.',
       etapas: {
         link: {
           titulo: '① Link e modo',
-          texto: 'No topo do painel do Pipeline, escolha o modo de seleção. Em Arquivo ou Link, escolha um vídeo do computador ou cole o link de uma VOD da Twitch, Kick ou YouTube, e defina o limite de cortes. Em Configurações avançadas ficam o idioma falado, o que procurar e termos do jogo. Se a live tem webcam ou é um podcast, ajuste o Modo Estúdio antes. Depois, Iniciar geração.',
+          texto: 'No carrossel acima do painel do Pipeline, escolha o modo de seleção pelas setas ou clicando no nome; a cor do painel e do Iniciar acompanha o modo. Em Arquivo ou Link, escolha um vídeo do computador ou cole o link de uma VOD da Twitch, Kick ou YouTube, e defina o limite de cortes. Em Configurações avançadas ficam o idioma falado, o que procurar e termos do jogo. Se a live tem webcam ou é um podcast, ajuste o Modo Estúdio antes. Depois, Iniciar geração.',
         },
         curadoria: {
           titulo: '② A IA escolhe os momentos',
@@ -893,12 +915,12 @@ export default {
     },
     trechos: {
       menu: 'Meus trechos',
-      imagem: 'Três partes da janela Meus trechos: o player com a linha do tempo e os trechos marcados; a chave Juntar os trechos num vídeo só ligada, com dois vídeos, a ordem da lista e a duração da montagem; e a linha do tempo da aba Efeitos com as emendas tracejadas.',
+      imagem: 'Três partes da janela Meus trechos: o player com a linha do tempo e os trechos marcados; a chave Juntar os trechos num vídeo só ligada, com dois vídeos, a ordem da lista e a duração da montagem; e a linha do tempo da Edição de Cortes com as emendas tracejadas.',
       resumo: 'Para quando você já sabe quais momentos quer, ou o vídeo não tem fala que guie a IA (um passeio filmado, um gameplay sem narração). Você marca o início e o fim de cada trecho e cada um vira um corte vertical, com a legenda da fala, sem passar pela IA. Se quiser, junta os trechos, de um ou mais vídeos, num corte só.',
       etapas: {
         marcar: {
           titulo: '① Marque os trechos',
-          texto: 'Em Seleção dos cortes, escolha Meus trechos e clique em Marcar trechos. Com um vídeo do computador, assista no player: pause no ponto certo e use Novo trecho aqui, Início aqui e Fim aqui. Também dá para digitar os tempos (1:02:30, 62:30 ou 45), com arquivo ou link. Cada trecho tem de 3 s a 3 min.',
+          texto: 'No carrossel acima do painel, escolha Meus trechos e clique em Marcar trechos. Com um vídeo do computador, assista no player: pause no ponto certo e use Novo trecho aqui, Início aqui e Fim aqui. Também dá para digitar os tempos (1:02:30, 62:30 ou 45), com arquivo ou link. Cada trecho tem de 3 s a 3 min.',
         },
         juntar: {
           titulo: '② Se quiser, junte num vídeo só',
@@ -906,7 +928,7 @@ export default {
         },
         gerar: {
           titulo: '③ Gere e revise',
-          texto: 'Clique em Pronto e depois em Iniciar geração. Sem juntar, cada trecho vira um corte; juntando, sai um corte só. Na Revisão de Cortes, a aba ③ Efeitos mostra as emendas como linhas tracejadas: bons lugares para uma transição.',
+          texto: 'Clique em Pronto e depois em Iniciar geração. Sem juntar, cada trecho vira um corte; juntando, sai um corte só. Na Edição de Cortes, a linha do tempo mostra as emendas como linhas tracejadas: bons lugares para uma transição.',
         },
       },
       duvidas: {
@@ -1044,8 +1066,8 @@ export default {
     },
     revisao: {
       menu: 'Revisão de Cortes',
-      imagem: 'As três abas do editor de um corte: ① Texto e título, com as legendas, o título e a prévia vertical com a barra do início e do fim; ② Enquadramento, com as áreas das pessoas no Podcast; ③ Efeitos, com um zoom e um flash na linha do tempo e a biblioteca ao lado; e a confirmação de Aplicar revisão.',
-      resumo: 'Ajuste cada corte depois de pronto, em três abas: o texto e os tempos, o enquadramento e os efeitos. Ao aplicar, o app gera de novo só esse corte, com a marca salva e as escolhas atuais de legenda.',
+      imagem: 'As duas abas do editor de um corte: ① Texto e título, com as legendas, o título e a prévia vertical com a barra do início e do fim; ② Enquadramento, com as áreas das pessoas no Podcast; e ③ a confirmação de Aplicar revisão, ao lado do atalho Revisar no card da galeria.',
+      resumo: 'Corrija o que o app gerou em cada corte, em duas abas: o texto, o título e os tempos, e o enquadramento. Ao aplicar, o app gera de novo só esse corte, com a marca salva e as escolhas atuais de legenda. Os efeitos ficam na Edição de Cortes.',
       etapas: {
         texto: {
           titulo: '① Texto e título',
@@ -1055,9 +1077,9 @@ export default {
           titulo: '② Enquadramento',
           texto: 'Ajusta a webcam ou as pessoas só neste corte, por exemplo quando a webcam mudou de lugar no meio da live. Escolha o layout, mova as áreas na prévia ou desligue a webcam neste corte. O padrão do Modo Estúdio não muda, e Desfazer ajustes volta ao original.',
         },
-        efeitos: {
-          titulo: '③ Efeitos e aplicar',
-          texto: 'Pare o vídeo no ponto e escolha um efeito na biblioteca: velocidade, rampa de velocidade, remover pedaço, replay (normal ou lento), congelar, zoom (no centro ou num canto), tremor ou uma transição. O bloco aparece na linha do tempo; clique nele para ajustar o começo, o fim e as opções, ou excluir. No fim, Aplicar Correções gera o corte de novo e substitui o vídeo salvo.',
+        aplicar: {
+          titulo: '③ Aplicar',
+          texto: 'Aplicar Correções gera o corte de novo e substitui o vídeo salvo. Os efeitos que o corte já tinha continuam como estavam. Para chegar direto a um corte, use Revisar no card dele, na galeria do Pipeline.',
         },
       },
       duvidas: {
@@ -1081,17 +1103,50 @@ export default {
           pergunta: 'Como mudo o título do corte?',
           resposta: 'Na aba ① Texto e título, em Título no vídeo. A IA da curadoria sugere um; apague para o corte sair sem título. O título só aparece se estiver ligado na Marca do Canal, onde também ficam a altura, a cor e o tamanho.',
         },
+        espera: {
+          pergunta: 'Posso gerar outros cortes enquanto a revisão renderiza?',
+          resposta: 'Espere terminar: a revisão usa o mesmo processamento do pipeline. Ao concluir, o aviso aparece na aba e o corte atualizado já está na galeria. Fechar o editor sem aplicar descarta as alterações.',
+        },
+      },
+    },
+    edicao: {
+      menu: 'Edição de Cortes',
+      imagem: 'Edição de Cortes: ① o card do corte na galeria, com o botão Editar; ② o editor com o intervalo revisado no topo, a linha do tempo com rampa, replay lento, zoom e flash, e a biblioteca de efeitos ao lado; ③ a confirmação de Aplicar edição.',
+      resumo: 'Dê o acabamento em cada corte com velocidade, replay, congelar, zoom de impacto, tremor e transições. A edição usa o corte como a Revisão deixou; ao aplicar, o app gera de novo só esse corte.',
+      etapas: {
+        abrir: {
+          titulo: '① Abra o corte',
+          texto: 'Na barra lateral, em Edição de Cortes, clique em Editar corte. Ou, na galeria do Pipeline, clique em Editar no card do corte: a página abre já com ele. O topo mostra o intervalo que a Revisão deixou.',
+        },
+        efeitos: {
+          titulo: '② Coloque os efeitos',
+          texto: 'Pare o vídeo no ponto e escolha um efeito na biblioteca: velocidade, rampa de velocidade, remover pedaço, replay (normal ou lento), congelar, zoom (no centro ou num canto), tremor ou uma transição. O bloco aparece na linha do tempo; clique nele para ajustar o começo, o fim e as opções, ou excluir.',
+        },
+        aplicar: {
+          titulo: '③ Aplicar',
+          texto: 'Aplicar Edição gera o corte de novo com os efeitos e substitui o vídeo salvo. As correções de texto, título, tempos e enquadramento feitas na Revisão continuam valendo.',
+        },
+      },
+      duvidas: {
+        ordem: {
+          pergunta: 'Preciso revisar antes de editar?',
+          resposta: 'Não, mas é o caminho mais tranquilo: acerte o texto e o início e o fim na Revisão e depois coloque os efeitos. Cada página aplica a sua parte, e uma não desfaz a outra.',
+        },
+        intervalo: {
+          pergunta: 'Mudei o início e o fim na Revisão. O que acontece com os efeitos?',
+          resposta: 'Eles ficam onde estavam no vídeo. Os que caírem fora do novo intervalo não somem: ficam guardados, o topo da Edição avisa quantos são, e eles voltam se o corte aumentar de novo.',
+        },
         previa: {
           pergunta: 'A prévia dos efeitos é igual ao corte final?',
           resposta: 'É uma prévia rápida, no vídeo original deitado, para você ver o momento e o efeito. O enquadramento vertical, a legenda e o resultado exato saem no Aplicar.',
         },
         emendas: {
-          pergunta: 'O que são as linhas tracejadas na aba Efeitos?',
+          pergunta: 'O que são as linhas tracejadas na linha do tempo?',
           resposta: 'Aparecem em cortes feitos com Juntar os trechos num vídeo só, no Meus trechos: marcam onde um trecho encontra o outro. São bons lugares para uma transição, como Flash ou Desfoque.',
         },
-        espera: {
-          pergunta: 'Posso gerar outros cortes enquanto a revisão renderiza?',
-          resposta: 'Espere terminar: a revisão usa o mesmo processamento do pipeline. Ao concluir, o aviso aparece na aba e o corte atualizado já está na galeria. Fechar o editor sem aplicar descarta as alterações.',
+        exportado: {
+          pergunta: 'Editei o corte, mas o arquivo exportado continua igual.',
+          resposta: 'A edição troca só o vídeo salvo na galeria; as cópias exportadas não mudam, para nada ser sobrescrito sem você saber. Depois de aplicar, selecione o corte na galeria e exporte de novo.',
         },
       },
     },

@@ -8,6 +8,7 @@ import { usePreferencia, so } from '../../preferencias';
 // Idiomas que o Whisper reconhece na live (os nomes ficam em pipeline.idiomasLive.*) e plataformas de link.
 import { IDIOMAS_LIVE, MODOS_CURADORIA, PLATAFORMAS_LINK, plataformaDoLink } from '../../opcoesPipeline';
 import { MeusTrechos } from './MeusTrechos';
+import { estiloModo } from './coresModo';
 
 // Pontos de partida editáveis (pipeline.presets.*). A IA recebe o texto como prioridade, não como molde.
 const PRESETS = ['nenhum', 'mmorpg', 'fps', 'chatting', 'podcast'];
@@ -104,21 +105,6 @@ export function PainelConfiguracoes({
       ? {t('estudio.comoFuncionaPodcast')}
     </button>
   );
-  // Só o nome do modo (o seletor fica estreito, no topo do card); a explicação está no "? Como Funciona".
-  const seletorModo = (
-    <select id="modo-curadoria" value={modoCuradoria} onChange={e => setModoCuradoria(e.target.value)} disabled={carregando}
-      aria-label={t('pipeline.selecaoCortes')}
-      // O seletor fica pequeno no topo: fundo escuro do app e borda metálica (degradê prata,
-        // como a borda em degradê do Apoiar), para não se perder no fundo. A lista aberta usa o mesmo fundo
-        // escuro (sem isso, o Windows a pinta com a cor do seletor).
-      className={'w-auto cursor-pointer rounded-lg border border-transparent py-1 pl-1.5 pr-0.5 text-[11px] font-semibold text-slate-100 [background:linear-gradient(#0e0a1a,#0e0a1a)_padding-box,linear-gradient(135deg,#e2e8f0,#64748b_40%,#cbd5e1_60%,#475569)_border-box] hover:brightness-125 focus-visible:outline-2 focus-visible:outline-cyan-400 disabled:opacity-50 [&>option]:bg-[#0e0a1a] [&>option]:text-slate-200'}>
-      <option value="hibrido">{t('pipeline.modosCurtos.hibrido')}</option>
-      <option value="contexto">{t('pipeline.modosCurtos.contexto')}</option>
-      <option value="picos">{t('pipeline.modosCurtos.picos')}</option>
-      <option value="manual">{t('pipeline.modosCurtos.manual')}</option>
-    </select>
-  );
-
   // Peças do painel: o painel completo usa todas; o Pipeline em etapas usa uma parte por passo.
   const chaveFonte = <>
           <div className={`flex shrink-0 whitespace-nowrap bg-[#05070b] rounded-lg border border-[#1b1528] gap-0.5 p-0.5`}>
@@ -224,9 +210,10 @@ export function PainelConfiguracoes({
         </div>}
   </>;
   const dicasModo = <>
-      <label className={`text-sm text-slate-400 flex flex-col gap-1 ${modoCuradoria !== 'contexto' && !marcaManual ? '' : 'mb-3'}`}>
+      {/* No painel completo, o quadro dos trechos já explica o Meus trechos; nas etapas a dica aparece aqui. */}
+      <label className={`text-sm text-slate-400 flex flex-col gap-1 ${modoCuradoria === 'contexto' || (marcaManual && parte !== 'tudo') ? 'mb-3' : ''}`}>
         {modoCuradoria === 'contexto' && <span className="text-sm">{t('pipeline.dicaContexto')}</span>}
-        {marcaManual && <span className="text-sm">{t('pipeline.dicaManual')}</span>}
+        {marcaManual && parte !== 'tudo' && <span className="text-sm">{t('pipeline.dicaManual')}</span>}
       </label>
   </>;
   const analiseAvancada = <>
@@ -292,7 +279,10 @@ export function PainelConfiguracoes({
         <button 
           onClick={iniciar}
           disabled={carregando}
-          className="w-full bg-gradient-to-r from-[#b3ff33] via-[#9333ea] to-[#00ffff] hover:opacity-90 disabled:from-slate-800 disabled:to-slate-800 text-[#05070b] font-black py-3 rounded-xl transition-all shadow-[0_0_20px_rgba(147,51,234,0.3)] flex items-center justify-center gap-2 uppercase text-sm tracking-wider cursor-pointer"
+          // Na cor do modo escolhido (as variáveis vêm de estiloModo, no card ou nas etapas).
+          className={`w-full font-black py-3 rounded-xl transition-all flex items-center justify-center gap-2 uppercase text-sm tracking-wider ${carregando
+            ? 'bg-slate-800 text-slate-400 cursor-not-allowed'
+            : 'bg-[linear-gradient(90deg,var(--cor),var(--cor2))] text-[#05070b] shadow-[0_0_20px_-4px_var(--brilho)] hover:brightness-110 cursor-pointer'}`}
         >
           {carregando ? t('pipeline.processando') : t('pipeline.iniciar')}
         </button>
@@ -332,32 +322,65 @@ export function PainelConfiguracoes({
     {analiseAvancada}
     {avancadas}
   </div>;
-  if (parte === 'acoes') return <div className="flex flex-col gap-2.5">{botoes}</div>;
+  if (parte === 'acoes') return <div style={estiloModo(modoCuradoria)} className="flex flex-col gap-2.5">{botoes}</div>;
 
-  // O card estica até a altura da linha: fica sempre da altura do Modo Estúdio.
+  // O card estica até a altura da linha: fica sempre da altura do Modo Estúdio. O carrossel de modos fica
+  // acima da grade (PipelineTab); o contorno do card e o Iniciar ficam na cor do modo.
   return (
-    <div className={`${cartao} self-stretch flex flex-col justify-between`}>
+    <div style={estiloModo(modoCuradoria)} className={`min-w-0 p-4 rounded-2xl relative overflow-hidden border-2 border-transparent self-stretch flex flex-col justify-between [background:linear-gradient(#0a0712,#0a0712)_padding-box,linear-gradient(135deg,var(--cor),var(--cor2))_border-box] shadow-[0_0_28px_-8px_var(--brilho)]`}>
       <div>
         {/* Quebra de linha: em janelas estreitas o seletor Arquivo | Link desce para
             baixo do título em vez de ser cortado pela borda do card (overflow-hidden). */}
         <div className={`flex flex-wrap justify-between items-center border-b border-[#1b1528] pb-3 mb-4 gap-y-2 gap-x-1.5`}>
-          {/* O título dá lugar à Seleção dos cortes e ao "? Como Funciona" (fica só para leitores de tela). */}
+          {/* O título fica só para leitores de tela; a Seleção dos cortes está no carrossel, acima do card. */}
           <div className="flex items-center gap-1.5">
             <h2 className="sr-only">{t('pipeline.configuracoes')}</h2>
-            {seletorModo}
             {botaoComoFunciona}
           </div>
           {chaveFonte}
         </div>
         {fontes}
-        {quantidade}
+        {/* A parte que muda com o modo fica na mesma célula que as silhuetas dos outros modos (invisíveis):
+            a célula tem a altura do maior em qualquer largura, então trocar de modo no carrossel não muda a
+            altura do card, e as avançadas e o Iniciar ficam no mesmo lugar. */}
+        <div data-parte-do-modo className="grid [&>*]:[grid-area:1/1]">
+          <div>
+            {quantidade}
+            {dicasModo}
+            {analiseAvancada}
+          </div>
+          <SilhuetasModos t={t} />
+        </div>
       </div>
-      {dicasModo}
-      {analiseAvancada}
-      {avancadas}
-      {botoes}
+      <div>
+        {avancadas}
+        {botoes}
+      </div>
     </div>
   );
+}
+
+// Texto só para ocupar o espaço: vem de um atributo e é desenhado pelo CSS, então não entra no texto da
+// página (nem em buscas por texto) e o leitor de tela não o lê (a silhueta inteira é aria-hidden).
+const ocupa = (texto, classe = '') => <span data-texto={texto} className={`block ${classe} before:content-[attr(data-texto)]`} />;
+
+/** Silhuetas da parte de cada modo no card: as mesmas caixas e os mesmos textos, sem nada clicável. */
+function SilhuetasModos({ t }) {
+  const barra = <div className="mb-4 h-[46px]" />;
+  return <div aria-hidden="true" inert className="invisible pointer-events-none grid [&>*]:[grid-area:1/1]">
+    {/* Aprofundado: a barra e a dica. */}
+    <div>{barra}{ocupa(t('pipeline.dicaContexto'), 'mb-3 text-sm')}</div>
+    {/* Híbrido: a barra e a Análise avançada fechada. */}
+    <div>{barra}<div className="mb-3 rounded-lg border p-3 text-sm">{ocupa(t('pipeline.analiseAvancada'), 'font-medium')}</div></div>
+    {/* Meus trechos: o quadro com o botão, a contagem e a dica. */}
+    <div className="mb-3 flex flex-col gap-2 rounded-lg border p-3">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        {ocupa(t('pipeline.manual.marcar'), 'shrink-0 rounded-lg border px-3 py-2 text-xs font-bold')}
+        {ocupa(t('pipeline.manual.resumo', { total: 0 }), 'text-sm font-semibold')}
+      </div>
+      {ocupa(t('pipeline.manual.dicaCard'), 'text-xs leading-snug')}
+    </div>
+  </div>;
 }
 
 /** Seleção dos cortes nas etapas: os quatro modos à vista, cada um com uma linha do que faz. */
