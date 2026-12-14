@@ -615,7 +615,9 @@ export default {
       intensidade: 'Intensity',
       intensidades: { leve: 'Light', medio: 'Medium', forte: 'Strong' },
       biblioteca: 'Effects library',
-      dicaBiblioteca: 'The effect goes where the video is stopped. Then adjust its start and end with the effect buttons.',
+      dicaBiblioteca: 'The effect goes where the video is stopped. Then drag the block\'s edges or use the effect buttons to adjust its start and end.',
+      arrastarInicio: 'Drag to change the start',
+      arrastarFim: 'Drag to change the end',
       grupos: { tempo: 'Time', impacto: 'Impact', transicao: 'Transitions', emBreve: 'Coming soon' },
       tipos: {
         velocidade: { nome: 'Speed', dica: 'Speeds up or slows down a part (0.5x to 4x). The speed changes all at once, at the start and at the end.' },
@@ -1120,7 +1122,7 @@ export default {
         },
         efeitos: {
           titulo: '② Add the effects',
-          texto: 'Pause the video at the spot and pick an effect in the library: speed, speed ramp, remove part, replay (normal or slow), freeze, zoom (at the center or a corner), shake or a transition. The block shows on the timeline; click it to adjust its start, end and options, or delete it.',
+          texto: 'Pause the video at the spot and pick an effect in the library: speed, speed ramp, remove part, replay (normal or slow), freeze, zoom (at the center or a corner), shake or a transition. The block shows on the timeline: drag its edges to change the start and end, or click it for the options and to delete it.',
         },
         aplicar: {
           titulo: '③ Apply',

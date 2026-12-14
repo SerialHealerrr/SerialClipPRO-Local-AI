@@ -3,7 +3,7 @@ import { apiFetch } from '../../api';
 import { useI18n } from '../../i18n/useI18n';
 import { NavIcon } from '../icons/Icons';
 import { BIBLIOTECA_TEMPO, CAMERA, FATORES, INTENSIDADES, PONTOS_ZOOM, SEGUNDOS_CONGELAR, TEMPO, TRANSICAO, TREMOR, ehPonto, novoEfeito,
-  previaNoTempo, problemaNoIntervalo, variante } from '../../efeitosCorte';
+  limitarBorda, noIntervalo, previaNoTempo, problemaNoIntervalo, variante } from '../../efeitosCorte';
 
 const botao = 'rounded-lg border px-2.5 py-1.5 text-xs font-bold focus-visible:outline-2 focus-visible:outline-cyan-400 disabled:opacity-40';
 const COR = {
@@ -165,10 +165,14 @@ export function ReviewEfeitos({ corte, mediaUrl, efeitos, onChange, visivel }) {
     if (congeladoAte.current) { congeladoAte.current = 0; setModo(null); }
     video.current?.pause();
   };
-  const pularPelaBarra = evento => {
+  /** O tempo do corte sob o ponteiro, na linha do tempo; null se ela ainda não tem tamanho. */
+  const tempoNoTrilho = evento => {
     const caixa = trilho.current?.getBoundingClientRect();
-    if (!caixa?.width) return;
-    irPara(inicio + (evento.clientX - caixa.left) / caixa.width * duracao);
+    return caixa?.width ? inicio + (evento.clientX - caixa.left) / caixa.width * duracao : null;
+  };
+  const pularPelaBarra = evento => {
+    const tempo = tempoNoTrilho(evento);
+    if (tempo !== null) irPara(tempo);
   };
 
   const alterar = (i, mudanca) => onChange(efeitos.map((e, n) => n === i ? { ...e, ...mudanca } : e));
@@ -185,8 +189,15 @@ export function ReviewEfeitos({ corte, mediaUrl, efeitos, onChange, visivel }) {
   };
   const marcar = (lado, valor) => {
     if (!selecionado) return;
-    const limite = Math.round(Math.max(inicio, Math.min(valor, fim)) * 1000) / 1000;
-    alterar(ativo, { [lado]: limite });
+    alterar(ativo, { [lado]: limitarBorda(selecionado, lado, valor, inicio, fim, efeitos) });
+  };
+  // Arrastar a borda de um bloco: a mesma regra dos botões, e a agulha acompanha para a prévia mostrar o ponto.
+  const arrastarBorda = (i, lado, evento) => {
+    const tempo = tempoNoTrilho(evento);
+    if (tempo === null) return;
+    const valor = limitarBorda(efeitos[i], lado, tempo, inicio, fim, efeitos);
+    if (valor !== efeitos[i][lado]) alterar(i, { [lado]: valor });
+    irPara(valor);
   };
   const relativo = segundos => `${Math.max(0, segundos - inicio).toFixed(1).replace('.', t('revisao.efeitos.decimal'))} s`;
   const numero = valor => String(valor).replace('.', t('revisao.efeitos.decimal'));
@@ -205,25 +216,47 @@ export function ReviewEfeitos({ corte, mediaUrl, efeitos, onChange, visivel }) {
 
   const bloco = (efeito, i) => {
     const pontual = ehPonto(efeito);
-    const de = pontual ? efeito.inicio : Math.max(efeito.inicio, inicio);
-    const ate = Math.min(efeito.fim, fim);
-    if (pontual ? de < inicio || de >= fim : ate <= de) return null;
+    if (!noIntervalo(efeito, inicio, fim)) return null;
+    // Um efeito curto (ou invertido, salvo antes do limite das bordas) aparece com a largura mínima, em âmbar.
+    const de = pontual ? efeito.inicio : Math.max(Math.min(efeito.inicio, efeito.fim), inicio);
+    const ate = Math.min(Math.max(efeito.inicio, efeito.fim), fim);
     const comProblema = problema?.indice === i;
     // Selecionado: a cor do tipo continua, com contorno branco; com problema, âmbar.
     const cor = comProblema ? 'border-amber-200 bg-amber-500/70 text-amber-50' : `${COR[efeito.tipo]} text-white`;
     const destaque = i === ativo ? 'z-10 ring-2 ring-white shadow-[0_0_10px_rgba(255,255,255,.45)]' : '';
     const detalhe = detalheDe(efeito);
     // O congelar é um instante: um marcador centrado no ponto, com a duração da pausa.
-    const posicao = pontual ? { left: `calc(${(de - inicio) / duracao * 100}% - 1.4rem)`, width: '2.8rem' }
-      : { left: `${(de - inicio) / duracao * 100}%`, width: `max(1.5rem, ${(ate - de) / duracao * 100}%)` };
+    // Um bloco tem o tamanho real do efeito: uma largura mínima maior mostrava um pedaço de 0,1 s como se
+    // tivesse 1 s e, ao arrastar o começo, o desenho passava do fim real. Só 4px de mínimo, centrados, para
+    // nunca sumir.
+    const esquerda = (de - inicio) / duracao * 100;
+    const largura = (ate - de) / duracao * 100;
+    const posicao = pontual ? { left: `calc(${esquerda}% - 1.4rem)`, width: '2.8rem' }
+      : { left: `calc(${esquerda + largura / 2}% - max(2px, ${largura / 2}%))`, width: `max(4px, ${largura}%)` };
     const rotulo = pontual ? t('revisao.efeitos.blocoPonto', { nome: `${nome(variante(efeito))} ${detalhe}`, inicio: relativo(efeito.inicio) })
       : t('revisao.efeitos.bloco', { nome: `${nome(variante(efeito))} ${detalhe}`.trim(), inicio: relativo(efeito.inicio), fim: relativo(efeito.fim) });
-    return <button key={i} type="button" aria-pressed={i === ativo} aria-label={rotulo}
+    const corpo = <button key={i} type="button" aria-pressed={i === ativo} aria-label={rotulo}
       onPointerDown={e => e.stopPropagation()} onClick={() => { setAtivo(i); irPara(efeito.inicio); }}
       style={posicao}
-      className={`absolute inset-y-1 flex items-center justify-center gap-1 overflow-hidden whitespace-nowrap rounded border px-1 text-[10px] font-bold ${cor} ${destaque}`}>
-      <NavIcon nome={variante(efeito)} metallic={false} className="h-3 w-3 shrink-0" />{detalhe && <span>{detalhe}</span>}
+      className={`@container absolute inset-y-1 flex items-center justify-center gap-1 overflow-hidden whitespace-nowrap rounded border text-[10px] font-bold ${cor} ${destaque}`}>
+      {/* Num bloco estreito demais para o ícone, fica só a cor (o nome está no rótulo e no painel embaixo). */}
+      <NavIcon nome={variante(efeito)} metallic={false} className="h-3 w-3 shrink-0 @max-[1.25rem]:hidden" />
+      {detalhe && <span className="@max-[2.5rem]:hidden">{detalhe}</span>}
     </button>;
+    if (pontual) return corpo;
+    // Alças nas duas bordas: arrastar muda o começo ou o fim. Para teclado e precisão ficam os botões
+    // Começa aqui / Termina aqui, por isso as alças não entram na ordem do Tab.
+    const borda = (lado, left) => <span key={`${i}-${lado}`} aria-hidden="true" data-testid={`borda-${lado}-${i}`}
+      title={t(lado === 'inicio' ? 'revisao.efeitos.arrastarInicio' : 'revisao.efeitos.arrastarFim')}
+      onPointerDown={e => { e.stopPropagation(); e.currentTarget.setPointerCapture?.(e.pointerId); setAtivo(i); }}
+      // Sem propagar: a linha do tempo, por baixo, levaria a agulha para o ponteiro em vez da borda.
+      onPointerMove={e => { e.stopPropagation(); if (e.buttons === 1) arrastarBorda(i, lado, e); }}
+      style={{ left }}
+      className="group absolute inset-y-0 z-20 flex w-3 -translate-x-1/2 cursor-ew-resize touch-none items-center justify-center">
+      <span className={`h-5 w-1 rounded-full bg-white shadow-[0_0_6px_rgba(255,255,255,.7)] transition-opacity ${i === ativo ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`} />
+    </span>;
+    // As alças ficam nas bordas reais do efeito, não nas do desenho.
+    return [corpo, borda('inicio', `${esquerda}%`), borda('fim', `${esquerda + largura}%`)];
   };
   const faixa = (tipos, rotulo, comOnda = false) => <div className="grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-2">
     <span className="text-[10px] font-bold uppercase leading-tight tracking-wide text-slate-400">{rotulo}</span>
@@ -326,10 +359,17 @@ export function ReviewEfeitos({ corte, mediaUrl, efeitos, onChange, visivel }) {
     <aside aria-labelledby="titulo-biblioteca" className="flex flex-col gap-2.5 rounded-xl border border-purple-700/60 bg-[#0b0816] p-3">
       <h4 id="titulo-biblioteca" className="text-sm font-bold text-purple-100">{t('revisao.efeitos.biblioteca')}</h4>
       {/* Uma caixa só de dica: a descrição do efeito sob o mouse ou com foco; sem nenhum, como a biblioteca funciona. */}
-      <p data-testid="dica-biblioteca" className="min-h-[4.2rem] rounded-lg border border-purple-800/60 bg-[#120d22] px-2.5 py-2 text-[11px] leading-snug text-slate-300">
-        {emDestaque ? <><span className="font-bold text-white">{nome(emDestaque)}: </span>{t(`revisao.efeitos.tipos.${emDestaque}.dica`)}</>
-          : t('revisao.efeitos.dicaBiblioteca')}
-      </p>
+      {/* Altura fixa, a da dica mais longa: todas ficam na mesma célula, invisíveis, e a caixa não muda de
+          tamanho ao passar o mouse (os botões embaixo pulavam). O texto delas vem do CSS, fora da leitura de tela. */}
+      <div className="grid rounded-lg border border-purple-800/60 bg-[#120d22] px-2.5 py-2 text-[11px] leading-snug text-slate-300 [&>*]:[grid-area:1/1]">
+        <p data-testid="dica-biblioteca">
+          {emDestaque ? <><span className="font-bold text-white">{nome(emDestaque)}: </span>{t(`revisao.efeitos.tipos.${emDestaque}.dica`)}</>
+            : t('revisao.efeitos.dicaBiblioteca')}
+        </p>
+        {[t('revisao.efeitos.dicaBiblioteca'), ...BIBLIOTECA.flatMap(([, tipos]) => tipos)
+          .map(tipo => `${nome(tipo)}: ${t(`revisao.efeitos.tipos.${tipo}.dica`)}`)]
+          .map(texto => <span key={texto} aria-hidden="true" data-texto={texto} className="invisible font-semibold before:content-[attr(data-texto)]" />)}
+      </div>
       {BIBLIOTECA.map(([grupo, tipos]) => <div key={grupo} className="flex flex-col gap-1.5">
         <p className="text-[10px] font-bold uppercase tracking-wide text-slate-500">{t(`revisao.efeitos.grupos.${grupo}`)}</p>
         <div className="grid grid-cols-2 gap-1.5">

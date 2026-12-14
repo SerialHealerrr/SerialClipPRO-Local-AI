@@ -61,6 +61,12 @@ def _parte(p):
     return p if isinstance(p, Parte) else Parte(*p)
 
 
+def curto(duracao):
+    """Curto demais: abaixo do mínimo, com folga para o arredondamento (10.6 - 10.3 dá 0.29999...).
+    Toda comparação com o mínimo passa por aqui, igual a ``curto`` de frontend/src/efeitosCorte.js."""
+    return duracao < DURACAO_MINIMA - 1e-6
+
+
 def ajustar(efeitos, inicio, fim):
     """Efeitos já salvos depois de o corte mudar de tamanho: aparados ao novo intervalo; os que ficaram de
     fora (ou curtos demais) saem. Assim mudar o início ou o fim na aba ① nunca trava o Aplicar."""
@@ -71,7 +77,7 @@ def ajustar(efeitos, inicio, fim):
                 ajustados.append(dict(efeito))
             continue
         a, b = max(efeito.get('inicio', 0), inicio), min(efeito.get('fim', 0), fim)
-        if b - a >= DURACAO_MINIMA:
+        if not curto(b - a):
             ajustados.append({**efeito, 'inicio': a, 'fim': b})
     return ajustados
 
@@ -89,7 +95,7 @@ def _conferir(efeito, inicio, fim):
             raise ValueError(tr('efeitos.invalido'))
         ponto = round(max(a, inicio), 3)
         return {'tipo': tipo, 'inicio': ponto, 'fim': ponto, 'segundos': float(efeito['segundos'])}
-    if b - a < DURACAO_MINIMA - 1e-6:
+    if curto(b - a):
         from core.interface import idioma
         minimo = f'{DURACAO_MINIMA:g}'
         raise ValueError(tr('efeitos.curto', minimo=minimo if idioma() == 'en' else minimo.replace('.', ',')))

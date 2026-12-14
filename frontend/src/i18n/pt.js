@@ -615,7 +615,9 @@ export default {
       intensidade: 'Intensidade',
       intensidades: { leve: 'Leve', medio: 'Médio', forte: 'Forte' },
       biblioteca: 'Biblioteca de efeitos',
-      dicaBiblioteca: 'O efeito entra onde o vídeo está parado. Depois, ajuste o começo e o fim com os botões do efeito.',
+      dicaBiblioteca: 'O efeito entra onde o vídeo está parado. Depois, arraste as bordas do bloco ou use os botões do efeito para ajustar o começo e o fim.',
+      arrastarInicio: 'Arraste para mudar o começo',
+      arrastarFim: 'Arraste para mudar o fim',
       grupos: { tempo: 'Tempo', impacto: 'Impacto', transicao: 'Transições', emBreve: 'Em breve' },
       tipos: {
         velocidade: { nome: 'Velocidade', dica: 'Acelera ou deixa em câmera lenta um trecho (0,5x a 4x). A velocidade muda de uma vez, no começo e no fim.' },
@@ -1120,7 +1122,7 @@ export default {
         },
         efeitos: {
           titulo: '② Coloque os efeitos',
-          texto: 'Pare o vídeo no ponto e escolha um efeito na biblioteca: velocidade, rampa de velocidade, remover pedaço, replay (normal ou lento), congelar, zoom (no centro ou num canto), tremor ou uma transição. O bloco aparece na linha do tempo; clique nele para ajustar o começo, o fim e as opções, ou excluir.',
+          texto: 'Pare o vídeo no ponto e escolha um efeito na biblioteca: velocidade, rampa de velocidade, remover pedaço, replay (normal ou lento), congelar, zoom (no centro ou num canto), tremor ou uma transição. O bloco aparece na linha do tempo: arraste as bordas para mudar o começo e o fim, ou clique nele para as opções e para excluir.',
         },
         aplicar: {
           titulo: '③ Aplicar',

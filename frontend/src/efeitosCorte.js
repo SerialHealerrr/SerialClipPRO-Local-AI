@@ -19,6 +19,9 @@ export const TREMOR = { leve: 10, forte: 24 };
 /** Pontos da grade do Zoom num ponto (% do corte vertical). */
 export const PONTOS_ZOOM = [0, 50, 100];
 export const DURACAO_MINIMA = 0.3;
+/** Curto demais: abaixo do mínimo, com folga para o arredondamento (10,6 − 10,3 dá 0,29999…), como
+ *  core/efeitos.curto. Toda comparação com o mínimo passa por aqui. */
+export const curto = duracao => duracao < DURACAO_MINIMA - 1e-6;
 export const MAXIMO = 40;
 const SOBRA_MINIMA = 1;
 
@@ -57,9 +60,41 @@ export function novoEfeito(tipo, agora, inicio, fim) {
   }
   const de = Math.max(inicio, Math.min(agora, fim - DURACAO_MINIMA));
   const ate = Math.min(fim, de + DURACAO_INICIAL[tipo]);
-  if (ate - de < DURACAO_MINIMA) return null;
+  if (curto(ate - de)) return null;
   return { tipo, inicio: arredondar(de), fim: arredondar(ate), ...PADRAO[tipo] };
 }
+
+/** Novo começo (``lado`` 'inicio') ou fim ('fim') de um efeito, no ponto ``valor``: dentro do corte, sem deixar
+ *  o efeito com menos de DURACAO_MINIMA e, num efeito de tempo, sem entrar no efeito de tempo vizinho (``outros``
+ *  é a lista inteira). A borda para no limite em vez de passar dele. Os botões Começa aqui / Termina aqui e o
+ *  arrastar das bordas usam esta mesma regra. */
+export function limitarBorda(efeito, lado, valor, inicio, fim, outros = []) {
+  let [baixo, alto] = [inicio, fim];
+  if (TEMPO.includes(efeito.tipo)) {
+    for (const outro of outros) {
+      if (outro === efeito || !TEMPO.includes(outro.tipo)) continue;
+      if (outro.fim <= efeito.inicio + 1e-6) baixo = Math.max(baixo, outro.fim);
+      else if (outro.inicio >= efeito.fim - 1e-6) alto = Math.min(alto, outro.inicio);
+    }
+  }
+  if (lado === 'inicio') return arredondar(Math.max(baixo, Math.min(valor, Math.min(efeito.fim, alto) - DURACAO_MINIMA)));
+  return arredondar(Math.min(alto, Math.max(valor, Math.max(efeito.inicio, baixo) + DURACAO_MINIMA)));
+}
+
+/** O efeito vale no intervalo ``inicio``–``fim`` do corte: aparece na linha do tempo, conta no total e é
+ *  conferido. Um efeito curto demais por si (ou invertido) dentro do corte vale também, para a tela mostrar o
+ *  problema em vez de sumir com ele. O que ficou curto só por cair em parte fora do corte não vale: fica
+ *  guardado para quando o corte aumentar, como em ajustarEfeitos. */
+export function noIntervalo(efeito, inicio, fim) {
+  if (ehPonto(efeito)) return efeito.inicio >= inicio && efeito.inicio < fim;
+  const a = Math.min(efeito.inicio, efeito.fim);
+  const b = Math.max(efeito.inicio, efeito.fim);
+  if (curto(b - a)) return b >= inicio && a < fim;
+  return !curto(Math.min(b, fim) - Math.max(a, inicio));
+}
+
+/** Quantos efeitos valem no intervalo atual (veja noIntervalo). */
+export const totalNoIntervalo = (efeitos, inicio, fim) => efeitos.filter(e => noIntervalo(e, inicio, fim)).length;
 
 /** Degraus da Velocidade em rampa: [[de, até, fator]], subindo de 1x ao fator e voltando, como core/efeitos. */
 export function degrausDaRampa(a, b, fator) {
@@ -108,7 +143,7 @@ export function problemaDosEfeitos(efeitos, inicio, fim) {
       if (e.inicio < inicio - 0.01 || e.inicio >= fim) return { chave: 'fora', indice: i };
       continue;
     }
-    if (e.fim - e.inicio < DURACAO_MINIMA - 1e-6) return { chave: 'curto', indice: i };
+    if (curto(e.fim - e.inicio)) return { chave: 'curto', indice: i };
     if (e.inicio < inicio - 0.01 || e.fim > fim + 0.01) return { chave: 'fora', indice: i };
   }
   const tempo = efeitos.map((e, i) => [e, i]).filter(([e]) => TEMPO.includes(e.tipo));
@@ -182,7 +217,7 @@ export function ajustarEfeitos(efeitos, inicio, fim) {
     if (ehPonto(e)) return e.inicio >= inicio && e.inicio < fim ? [{ ...e }] : [];
     const de = Math.max(e.inicio, inicio);
     const ate = Math.min(e.fim, fim);
-    return ate - de >= DURACAO_MINIMA ? [{ ...e, inicio: de, fim: ate }] : [];
+    return curto(ate - de) ? [] : [{ ...e, inicio: de, fim: ate }];
   });
 }
 
@@ -193,8 +228,11 @@ export function problemaNoIntervalo(efeitos, inicio, fim) {
   const visiveis = [];
   const indices = [];
   efeitos.forEach((e, i) => {
+    if (!noIntervalo(e, inicio, fim)) return;
+    // Curto por si: vai como está, para a conferência apontar o "curto" (ajustarEfeitos o descartaria).
     const [ajustado] = ajustarEfeitos([e], inicio, fim);
-    if (ajustado) { visiveis.push(ajustado); indices.push(i); }
+    visiveis.push(ajustado ?? e);
+    indices.push(i);
   });
   const problema = problemaDosEfeitos(visiveis, inicio, fim);
   return problema && { ...problema, indice: problema.indice === null ? null : indices[problema.indice] };

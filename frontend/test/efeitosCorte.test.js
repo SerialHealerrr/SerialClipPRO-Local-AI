@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ajustarEfeitos, degrausDaRampa, duracaoFinal, novoEfeito, previaNoTempo, problemaDosEfeitos, variante } from '../src/efeitosCorte';
+import { ajustarEfeitos, degrausDaRampa, duracaoFinal, limitarBorda, novoEfeito, previaNoTempo, problemaDosEfeitos,
+  problemaNoIntervalo, totalNoIntervalo, variante } from '../src/efeitosCorte';
 
 // Regras dos efeitos da aba ③ (as mesmas de core/efeitos.py) e o que a prévia faz em cada ponto.
 
@@ -86,5 +87,44 @@ describe('efeitos do corte', () => {
     expect(previaNoTempo(desfoque, 12.05, 10, 20).desfoque).toBe(5);
     expect(previaNoTempo(desfoque, 12.5, 10, 20).desfoque).toBe(25);
     expect(novoEfeito('escurecer', 10, 10, 20)).toEqual({ tipo: 'escurecer', inicio: 10, fim: 10.8 });
+  });
+
+  it('Começa aqui e Termina aqui param no mínimo de 0,3 s e no corte, sem inverter o efeito', () => {
+    const remover = { tipo: 'remover', inicio: 17.7, fim: 18.7 };
+    expect(limitarBorda(remover, 'fim', 17.7, 10, 30)).toBe(18);         // o caso relatado: fim no começo
+    expect(limitarBorda(remover, 'fim', 15, 10, 30)).toBe(18);           // antes do começo também para
+    expect(limitarBorda(remover, 'inicio', 25, 10, 30)).toBe(18.4);      // começo depois do fim
+    expect(limitarBorda(remover, 'inicio', 17, 10, 30)).toBe(17);        // longe do limite, vai onde pediu
+    expect(limitarBorda(remover, 'fim', 40, 10, 30)).toBe(30);           // não sai do corte
+    expect(limitarBorda(remover, 'inicio', 5, 10, 30)).toBe(10);
+  });
+
+  it('um efeito de tempo para na borda do vizinho de tempo; os de imagem e transição passam por cima', () => {
+    const efeitos = [{ tipo: 'remover', inicio: 12, fim: 14 }, { tipo: 'velocidade', inicio: 16, fim: 18, fator: 2 },
+      { tipo: 'congelar', inicio: 21, fim: 21, segundos: 1 }, { tipo: 'zoom', inicio: 13, fim: 20, intensidade: 'leve' }];
+    expect(limitarBorda(efeitos[1], 'inicio', 11, 10, 30, efeitos)).toBe(14);   // não entra no Remover
+    expect(limitarBorda(efeitos[1], 'fim', 25, 10, 30, efeitos)).toBe(21);      // nem passa do Congelar
+    expect(limitarBorda(efeitos[0], 'fim', 17, 10, 30, efeitos)).toBe(16);
+    expect(limitarBorda(efeitos[3], 'fim', 25, 10, 30, efeitos)).toBe(25);      // o zoom pode cruzar os de tempo
+  });
+
+  it('efeito curto dentro do corte é apontado e contado, em vez de sumir da conferência', () => {
+    // Salvo antes do limite das bordas: a tela aceitava e o servidor recusava no Aplicar.
+    const efeitos = [{ tipo: 'remover', inicio: 23.8, fim: 24.8 }, { tipo: 'remover', inicio: 17.7, fim: 17.74 }];
+    expect(problemaNoIntervalo(efeitos, 10, 60)).toEqual({ chave: 'curto', indice: 1 });
+    expect(totalNoIntervalo(efeitos, 10, 60)).toBe(2);
+    const invertido = [{ tipo: 'remover', inicio: 20, fim: 19.5 }];
+    expect(problemaNoIntervalo(invertido, 10, 60)).toEqual({ chave: 'curto', indice: 0 });
+    // Curto só por cair em parte fora do corte: fica guardado sem travar o Aplicar, e não conta.
+    const aparado = [{ tipo: 'zoom', inicio: 8, fim: 10.2, intensidade: 'leve' }];
+    expect(problemaNoIntervalo(aparado, 10, 60)).toBeNull();
+    expect(totalNoIntervalo(aparado, 10, 60)).toBe(0);
+  });
+
+  it('efeito de exatos 0,3 s vale, apesar do arredondamento (10,6 − 10,3 = 0,29999…)', () => {
+    const pedaco = [{ tipo: 'remover', inicio: 10.3, fim: 10.6 }];
+    expect(totalNoIntervalo(pedaco, 0, 83.1)).toBe(1);
+    expect(ajustarEfeitos(pedaco, 0, 83.1)).toEqual(pedaco);
+    expect(problemaNoIntervalo(pedaco, 0, 83.1)).toBeNull();
   });
 });

@@ -13,7 +13,7 @@ import { TituloCompacto } from '../layout/TituloCompacto';
 import { ReviewCutRange } from './ReviewCutRange';
 import { useLargura, useTelaLarga } from '../studio/useEstudioHorizontal';
 import { ReviewEfeitos } from './ReviewEfeitos';
-import { ajustarEfeitos, duracaoFinal as duracaoComEfeitos, problemaNoIntervalo } from '../../efeitosCorte';
+import { ajustarEfeitos, duracaoFinal as duracaoComEfeitos, problemaNoIntervalo, totalNoIntervalo } from '../../efeitosCorte';
 
 function TempoLegenda({ label, value, onChange }) {
   const [draft, setDraft] = useState(null);
@@ -283,7 +283,7 @@ export function ReviewTab({ detalhesClips = {}, ordenarPorNota = false, modo = '
         <p role="status" className="text-cyan-300">{message}</p>
         {naEdicao ? (() => {
           // A Edição trabalha sobre o intervalo que a Revisão deixou; mudar o início e o fim é lá.
-          const vale = ajustarEfeitos(corte.efeitos, corte.inicio_corte, corte.fim_corte).length;
+          const vale = totalNoIntervalo(corte.efeitos, corte.inicio_corte, corte.fim_corte);
           return <p className="mb-3 rounded-lg border border-cyan-400/35 bg-cyan-950/40 px-3 py-2 text-xs text-cyan-100">
             {t('edicao.intervalo', { inicio: decimal(corte.inicio_corte, 1), fim: decimal(corte.fim_corte, 1),
               duracao: decimal(corte.fim_corte - corte.inicio_corte, 1) })}
@@ -295,8 +295,8 @@ export function ReviewTab({ detalhesClips = {}, ordenarPorNota = false, modo = '
           <EtapasCorte etapa={etapa} onEtapa={proxima => { if (proxima !== 'texto') player.current?.pause(); setEtapa(proxima); }}
             enquadramentoAlterado={enquadramentoAlterado} />
           {/* Os efeitos que o corte já tem continuam; quem mexe neles é a Edição de Cortes. */}
-          {ajustarEfeitos(corte.efeitos, corte.inicio_corte, corte.fim_corte).length > 0 &&
-            <p className="mb-3 text-xs text-cyan-200">{t('revisao.temEfeitos', { total: ajustarEfeitos(corte.efeitos, corte.inicio_corte, corte.fim_corte).length })}</p>}
+          {totalNoIntervalo(corte.efeitos, corte.inicio_corte, corte.fim_corte) > 0 &&
+            <p className="mb-3 text-xs text-cyan-200">{t('revisao.temEfeitos', { total: totalNoIntervalo(corte.efeitos, corte.inicio_corte, corte.fim_corte) })}</p>}
         </>}
         <div className="flex flex-col gap-3">
           {!naEdicao && <>

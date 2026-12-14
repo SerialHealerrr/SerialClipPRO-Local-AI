@@ -286,6 +286,42 @@ describe('Revisão de Cortes: edição', () => {
     ]);
   });
 
+  it('Efeitos: Termina aqui no começo do bloco para em 0,3 s, e o pedaço vai válido no Aplicar', async () => {
+    const { aplicados } = backend();
+    const { janela, painel } = await editarCorte1();
+    // O caso relatado: o fim marcado em cima do começo deixava o pedaço com 0 s; a tela não avisava e o
+    // servidor recusava no Aplicar.
+    fireEvent.click(painel.getByRole('button', { name: /^Remover pedaço/ }));
+    fireEvent.click(painel.getByRole('button', { name: /Termina aqui/ }));
+    expect(painel.getByRole('button', { name: 'Remover pedaço, de 0,0 s a 0,3 s' })).toBeTruthy();
+    fireEvent.click(within(janela).getByRole('button', { name: 'Aplicar Edição' }));
+    await waitFor(() => expect(aplicados).toHaveLength(1));
+    expect(aplicados[0].efeitos).toEqual([{ tipo: 'remover', inicio: 15, fim: 15.3 }]);
+  });
+
+  it('Efeitos: arrastar as bordas do bloco muda o começo e o fim, com o mínimo de 0,3 s', async () => {
+    const { aplicados } = backend();
+    const { janela, painel } = await editarCorte1();
+    painel.getByTestId('trilho-efeitos').getBoundingClientRect = () => ({ left: 0, width: 900, top: 0, height: 100 });
+    const ponto = segundos => (segundos - 15) / 30 * 900;   // o corte 1 vai de 15 s a 45 s
+    fireEvent.click(painel.getByRole('button', { name: /^Remover pedaço/ }));   // 15 s a 16 s
+    const arrastar = (lado, segundos) => {
+      const borda = painel.getByTestId(`borda-${lado}-0`);
+      fireEvent.pointerDown(borda, { clientX: 0, buttons: 1 });
+      fireEvent.pointerMove(borda, { clientX: ponto(segundos), buttons: 1 });
+      fireEvent.pointerUp(borda);
+    };
+    arrastar('fim', 20);
+    expect(painel.getByRole('button', { name: 'Remover pedaço, de 0,0 s a 5,0 s' })).toBeTruthy();
+    arrastar('inicio', 17);
+    expect(painel.getByRole('button', { name: 'Remover pedaço, de 2,0 s a 5,0 s' })).toBeTruthy();
+    arrastar('inicio', 25);   // além do fim: para a 0,3 s dele
+    expect(painel.getByRole('button', { name: 'Remover pedaço, de 4,7 s a 5,0 s' })).toBeTruthy();
+    fireEvent.click(within(janela).getByRole('button', { name: 'Aplicar Edição' }));
+    await waitFor(() => expect(aplicados).toHaveLength(1));
+    expect(aplicados[0].efeitos).toEqual([{ tipo: 'remover', inicio: 19.7, fim: 20 }]);
+  });
+
   it('Efeitos: Rampa de velocidade, Replay lento, congelar e zoom num canto vão com as opções no Aplicar', async () => {
     const { aplicados } = backend();
     const { janela, painel } = await editarCorte1();

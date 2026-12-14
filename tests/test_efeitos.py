@@ -82,6 +82,13 @@ class EfeitosTests(TestCase):
                          [efeito('congelar', 12, 12, segundos=3.0)])
         self.assertEqual(efeitos.ajustar([efeito('congelar', 12, 12, segundos=3.0)], 12.5, 13), [])
 
+    def test_efeito_de_exatos_0_3_s_fica_apesar_do_arredondamento(self):
+        # 10.6 - 10.3 dá 0.29999...: o bloco que parou no mínimo sumia do render sem aviso.
+        pedaco = efeito('remover', 10.3, 10.6)
+        self.assertEqual(efeitos.ajustar([pedaco], 0, 83.1), [pedaco])
+        self.assertEqual(efeitos.validar([pedaco], 0, 83.1), [pedaco])
+        self.assertTrue(efeitos.curto(0.2999) and not efeitos.curto(10.6 - 10.3))
+
     def test_recorte_com_congelado_e_zoom_num_ponto(self):
         partes = efeitos.pedacos([efeito('congelar', 12, 12, segundos=1.0)], 10, 14)
         recorte = efeitos.filtro_recorte(partes, '30')
@@ -318,6 +325,8 @@ class EfeitosApiTests(TestCase):
                 patch.object(api_review, 'reservar_manutencao') as reservar, patch('core.interface.idioma', return_value='pt-BR'):
             resposta = TestClient(app).post('/api/revisao/clips/' + 'a' * 32, json={
                 'revisao': 0, 'legendas': [], 'efeitos': [efeito('remover', 10, 19.8)]})
+            # A frase esperada no mesmo idioma da resposta, qualquer que seja o da pasta de dados da máquina.
+            esperado = tr('efeitos.sem_sobra')
         self.assertEqual(resposta.status_code, 422)
-        self.assertEqual(resposta.json()['detail'], tr('efeitos.sem_sobra'))
+        self.assertEqual(resposta.json()['detail'], esperado)
         reservar.assert_not_called()
