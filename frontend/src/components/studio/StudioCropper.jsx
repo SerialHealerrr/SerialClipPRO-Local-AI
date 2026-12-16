@@ -185,8 +185,8 @@ export function StudioCropper({ source, previewPronto, buscandoPreview = false, 
   if (horizontal) {
     // A chave, o aviso do preview e o título numa linha só: a altura fica para o vídeo e os celulares.
     return (
-      // O card não aumenta a linha além do mínimo confortável (470 px): ocupa a altura que ela tem
-      // (posição absoluta), e o editor ajusta o vídeo para caber nela.
+      // Quem usa define a altura (no mínimo 470 px, confortável): o card a ocupa inteira (posição
+      // absoluta), e o editor ajusta o vídeo para caber nela.
       <div className="relative h-full min-h-[470px] shrink-0" style={{ width: larguraEditor + MOLDURA_CARD }}>
         <div className="absolute inset-0 bg-[#0a0712] border border-[#1b1528] p-4 rounded-2xl shadow-2xl flex flex-col gap-2 overflow-hidden text-slate-200">
           <div className="flex items-center gap-3">

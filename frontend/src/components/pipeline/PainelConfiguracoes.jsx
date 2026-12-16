@@ -38,6 +38,8 @@ export function PainelConfiguracoes({
   carregando, iniciar, statusInfo, manual,
   // 'tudo' = o painel completo; 'origem', 'analise' e 'acoes' = um passo do Pipeline em etapas.
   parte = 'tudo',
+  // Painel completo: a altura do card com as seções fechadas (a do Modo Estúdio) e se há seção aberta.
+  onAlturaFechada, onExpandido,
 }) {
   // "Eu marco os trechos": a IA não escolhe; o limite de cortes, o foco e a abertura não se aplicam.
   const marcaManual = modoCuradoria === 'manual' && Boolean(manual);
@@ -52,6 +54,28 @@ export function PainelConfiguracoes({
     termosJogo.trim() && t('pipeline.resumo.termos'),
     !marcaManual && Number(ignorarInicio) > 0 && t('pipeline.resumo.abertura', { segundos: Number(ignorarInicio) }),
   ].filter(Boolean).join(' · ');
+  // Seções que abrem no card. Controladas aqui para a página se ajustar no mesmo quadro em que elas abrem.
+  const [abertas, setAbertas] = React.useState({ analise: false, avancadas: false });
+  const expandido = abertas.avancadas || (abertas.analise && modoCuradoria === 'hibrido');
+  const alternar = secao => evento => {
+    evento.preventDefault();
+    setAbertas(atual => ({ ...atual, [secao]: !atual[secao] }));
+  };
+  const cartaoRef = React.useRef(null);
+  // Só mede com tudo fechado: aberto, o card cresce sozinho e o Modo Estúdio fica como está.
+  React.useLayoutEffect(() => {
+    const elemento = cartaoRef.current;
+    if (expandido || !onAlturaFechada || !elemento || typeof ResizeObserver === 'undefined') return undefined;
+    const medir = () => onAlturaFechada(elemento.offsetHeight);
+    medir();
+    const observador = new ResizeObserver(medir);
+    observador.observe(elemento);
+    return () => observador.disconnect();
+  }, [expandido, onAlturaFechada]);
+  React.useLayoutEffect(() => {
+    onExpandido?.(expandido);
+    return () => onExpandido?.(false);
+  }, [expandido, onExpandido]);
   const [selecionandoArquivo, setSelecionandoArquivo] = React.useState(false);
   const entradas = React.useRef({ arquivo: '', url: '' });
   // A plataforma do último link fica lembrada: quem faz live na Twitch não precisa trocar a cada vez.
@@ -217,8 +241,8 @@ export function PainelConfiguracoes({
       </label>
   </>;
   const analiseAvancada = <>
-      {modoCuradoria === 'hibrido' && <details className="text-sm text-slate-400 mb-3 border border-[#1f1633] rounded-lg p-3">
-        <summary className="cursor-pointer font-medium text-slate-300">{t('pipeline.analiseAvancada')}</summary>
+      {modoCuradoria === 'hibrido' && <details open={abertas.analise} className="text-sm text-slate-400 mb-3 border border-[#1f1633] rounded-lg p-3">
+        <summary onClick={alternar('analise')} className="cursor-pointer font-medium text-slate-300">{t('pipeline.analiseAvancada')}</summary>
         <label className="mt-3 flex flex-col gap-2">
           {t('pipeline.limiteAmostras')}
           <input type="number" min="10" max="80" value={limiteAmostras} disabled={carregando}
@@ -230,8 +254,8 @@ export function PainelConfiguracoes({
   </>;
   const avancadas = <>
       {/* Idioma e foco ficam salvos entre execuções: o título mostra o idioma e o que está fora do padrão. */}
-      <details className="text-sm text-slate-400 mb-3 border border-[#1f1633] rounded-lg p-3">
-        <summary className="cursor-pointer font-medium text-slate-300">
+      <details open={abertas.avancadas} className="text-sm text-slate-400 mb-3 border border-[#1f1633] rounded-lg p-3">
+        <summary onClick={alternar('avancadas')} className="cursor-pointer font-medium text-slate-300">
           {t('pipeline.configuracoesAvancadas')}
           {resumoAvancado && <span className="ml-2 text-xs font-normal text-cyan-300/80">· {resumoAvancado}</span>}
         </summary>
@@ -324,10 +348,11 @@ export function PainelConfiguracoes({
   </div>;
   if (parte === 'acoes') return <div style={estiloModo(modoCuradoria)} className="flex flex-col gap-2.5">{botoes}</div>;
 
-  // O card estica até a altura da linha: fica sempre da altura do Modo Estúdio. O carrossel de modos fica
-  // acima da grade (PipelineTab); o contorno do card e o Iniciar ficam na cor do modo.
+  // Em tela larga o card tem a própria altura (no mínimo 470 px, a do Modo Estúdio) e só ele cresce ao abrir
+  // uma seção; nas menores, estica até a altura da linha. O carrossel de modos fica acima da grade
+  // (PipelineTab); o contorno do card e o Iniciar ficam na cor do modo.
   return (
-    <div style={estiloModo(modoCuradoria)} className={`min-w-0 p-4 rounded-2xl relative overflow-hidden border-2 border-transparent self-stretch flex flex-col justify-between [background:linear-gradient(#0a0712,#0a0712)_padding-box,linear-gradient(135deg,var(--cor),var(--cor2))_border-box] shadow-[0_0_28px_-8px_var(--brilho)]`}>
+    <div ref={cartaoRef} data-card="pipeline" style={estiloModo(modoCuradoria)} className={`min-w-0 p-4 rounded-2xl relative overflow-hidden border-2 border-transparent self-stretch xl:self-start xl:min-h-[470px] xl:col-start-1 xl:row-start-2 ${expandido ? 'xl:row-span-2' : ''} flex flex-col justify-between [background:linear-gradient(#0a0712,#0a0712)_padding-box,linear-gradient(135deg,var(--cor),var(--cor2))_border-box] shadow-[0_0_28px_-8px_var(--brilho)]`}>
       <div>
         {/* Quebra de linha: em janelas estreitas o seletor Arquivo | Link desce para
             baixo do título em vez de ser cortado pela borda do card (overflow-hidden). */}

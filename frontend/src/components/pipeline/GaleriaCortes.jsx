@@ -9,7 +9,7 @@ import { CartaoCorte } from './CartaoCorte';
 export function GaleriaCortes({
   statusInfo, detalhesClips, ordenarPorNota, setOrdenarPorNota,
   selecionados, toggleCheckbox, marcarVarios, exportarSelecionados,
-  selecionarTodos, limparSelecao, deletarSelecionados,
+  selecionarTodos, limparSelecao, deletarSelecionados, aoLado = false,
 }) {
   const { notify } = useDialog();
   const { t } = useI18n();
@@ -55,7 +55,8 @@ export function GaleriaCortes({
   };
 
   return (
-    <div className="md:col-span-full min-w-0 mx-1 sm:mx-3 bg-[#0a0712] border border-[#1b1528] p-4 sm:p-5 rounded-2xl shadow-xl flex flex-col gap-4">
+    // Com o card do Pipeline expandido, a Galeria abre espaço: fica ao lado dele, sob as outras duas colunas.
+    <div data-card="galeria" className={`min-w-0 ${aoLado ? 'col-start-2 col-end-4 row-start-3 self-stretch' : 'md:col-span-full mx-1 sm:mx-3'} bg-[#0a0712] border border-[#1b1528] p-4 sm:p-5 rounded-2xl shadow-xl flex flex-col gap-4`}>
       {/* Dois blocos que quebram inteiros: título e ajuda à esquerda, seleção e ações à direita.
           Assim a arrumação é a mesma em qualquer idioma, mesmo com textos de tamanhos diferentes. */}
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-[#1b1528] pb-3">

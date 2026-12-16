@@ -43,6 +43,11 @@ export function PipelineTab({
   const telaLarga = useTelaLarga();
   const estudioHorizontal = telaLarga;
   const larguraGrade = useLargura(gradeRef, estudioHorizontal);
+  // O Estúdio tem a altura do card do Pipeline fechado. Com uma seção aberta, só o Pipeline cresce, e a
+  // Galeria passa para o lado dele.
+  const [alturaEstudio, setAlturaEstudio] = React.useState(0);
+  const [pipelineExpandido, setPipelineExpandido] = React.useState(false);
+  const galeriaAoLado = estudioHorizontal && visao === 'completo' && pipelineExpandido;
   const iniciar = async () => {
     if (prepararEstudioRef.current && !await prepararEstudioRef.current()) return;
     iniciarGeracao();
@@ -89,7 +94,7 @@ export function PipelineTab({
       statusInfo={statusInfo} detalhesClips={detalhesClips} ordenarPorNota={ordenarPorNota} setOrdenarPorNota={setOrdenarPorNota}
       selecionados={selecionados} toggleCheckbox={toggleCheckbox} marcarVarios={marcarVarios}
       exportarSelecionados={exportarSelecionados} selecionarTodos={selecionarTodos} limparSelecao={limparSelecao}
-      deletarSelecionados={deletarSelecionados}
+      deletarSelecionados={deletarSelecionados} aoLado={galeriaAoLado}
     />
   );
 
@@ -146,7 +151,7 @@ export function PipelineTab({
   return (
     <div className="flex flex-col gap-6">
       {/* Três colunas: Configurações, Monitoramento e Estúdio (o Hardware & Pastas fica em Primeiros Passos). */}
-      <div ref={gradeRef} className={`grid grid-cols-1 md:grid-cols-2 gap-3 items-start ${estudioHorizontal
+      <div ref={gradeRef} className={`grid grid-cols-1 md:grid-cols-2 gap-3 items-start ${galeriaAoLado ? 'grid-rows-[auto_auto_1fr]' : ''} ${estudioHorizontal
         ? 'xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]'
         : 'xl:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)_minmax(0,1.6fr)]'}`}>
 
@@ -160,16 +165,15 @@ export function PipelineTab({
         </button>
 
         {/* 1. CONFIGURAÇÕES */}
-        <PainelConfiguracoes {...propsConfiguracoes} />
-
+        <PainelConfiguracoes {...propsConfiguracoes} onAlturaFechada={setAlturaEstudio} onExpandido={setPipelineExpandido} />
 
         {/* 2. MONITORAMENTO EM TEMPO REAL */}
         <PainelMonitoramento statusInfo={statusInfo} carregando={carregando} estimativa={estimativa} />
 
-        <div className={`min-w-0 flex flex-col gap-3 ${estudioHorizontal ? 'self-stretch' : ''}`}>
-        {/* 3. MODO ESTÚDIO COMPONENTIZADO (em tela larga, na horizontal: altura da linha, até metade da largura) */}
-        <div className={`flex flex-col ${estudioHorizontal ? 'h-full' : ''}`}>
-          <StudioCropper 
+        {/* 3. MODO ESTÚDIO COMPONENTIZADO (em tela larga, na horizontal: até metade da largura e a altura do
+            card do Pipeline fechado; abrir uma seção de outro card não muda a dele) */}
+        <div data-card="estudio" className="min-w-0 flex flex-col" style={estudioHorizontal && alturaEstudio ? { height: alturaEstudio } : undefined}>
+          <StudioCropper
             source={entrada}
             previewPronto={previewPronto}
             buscandoPreview={carregandoPreview}
@@ -178,8 +182,6 @@ export function PipelineTab({
             horizontal={estudioHorizontal}
             larguraMaxima={larguraGrade ? larguraGrade / 2 : 800}
           />
-        </div>
-
         </div>
         {/* GALERIA */}
         {galeria}
